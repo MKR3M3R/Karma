@@ -1,6 +1,6 @@
 ﻿# Karma — Implementation Progress
 
-Last updated: 2026-11-28 (America/Sao_Paulo)
+Last updated: 2026-11-29 (America/Sao_Paulo)
 
 ## Repository baseline
 
@@ -34,12 +34,20 @@ Status as of 2026-11-28. Rows say what was actually run; anything not listed as 
 | Regression and platform compatibility | Done for the suites | Frontend 10,258 passed, 0 failed (912 files); API 1,095 tests: 1,092 passed, 0 failed, 3 skipped (they skip when run as root, and pass as a normal user); locale parity, source-strings strict check, production build, `app-icons --check` and `git diff --check` all clean. The full frontend suite was not repeated after the contrast change (134 directly affected tests pass). |
 | Docker image with the new CSP | Not run | The CSP hash in `web/Dockerfile` matches `frontend/index.html` (checked by calculation and by `csp.test.js`); the container itself was not started. |
 | Builds, signing, distribution | Not done | Android variants, Wear OS, iOS/Watch targets, workflows and release scripts exist. No Android/iOS build, signing, install or publication has been run for this branch. |
-| CLA | OPEN, not resolved | The CLA check failed on PR #11 on 2026-11-27 (contributor signature missing; the `cla-signatures` branch the workflow expects was reported missing). It needs the contributor's own signature and maintainer setup. Nothing was signed on anyone's behalf, and the current state has not been re-checked (GitHub write/API access is refused in this session). |
-| Commit and PR update | Not done | Nothing is committed. PR #11's remote head is still `8fcc637d87b78fccd8f230591b246190771731a5`. Awaiting the owner's authorization. |
+| CLA | Signed; check passing | The contributor (`MKR3M3R`) posted the CLA signature comment on PR #11 on 2026-11-29 at 17:14 UTC (14:14 in São Paulo) and a `recheck` comment at 17:18 UTC. The CLA Assistant Lite check `cla` on the PR head `8fcc637` then completed with `success` at 17:18:41 UTC. This replaces the failure seen on 2026-11-27. The signature was made by the contributor in person; nothing was signed by Claude or on anyone's behalf. |
+| Commit and PR update | PR merged without the fixes; fixes committed locally, not pushed | PR #11 was merged into `main` on 2026-11-29 at 17:18:29 UTC as `96507bed`, with the original head `8fcc637` and without the audit fixes. The fixes are two local commits on `claude/karma-pr11-integration` (`19ec35ec`, then a second one with the regenerated `website/api.html` and this record). Nothing has been pushed, no new PR is open, and `main` is unchanged by Claude. Publishing needs the owner's authorization. |
+| CI of the merged PR head | Three failures, causes known | `frontend`: the five tests (`boot-lang` x3, `csp`, `locale-fa`), fixed in `19ec35ec` and re-run locally. `api`: the step "Generated API docs are current" (`website/api.html` was not regenerated after the new route), fixed by regenerating the file; `node scripts/build-api-docs.mjs --check` passes after that. `tests-ok` only aggregates the two. `main` still has these failures until the fixes are published; the CI run on the merge commit had not finished when last looked at. |
 
 ## Work log
 
 Entries dated 2026-11-26 and 2026-11-27 below are the Codex-environment record (Windows host, little disk space, browser access denied), kept as history. Where they disagree with the 2026-11-28 entry or with the stage log above, the newer information wins. Superseded in particular: the browser being blocked, the ENOSPC and Windows permission failures (not seen since), "no full suite is claimed", the stated working branch, and the "next action" lines.
+
+### 2026-11-29 — PR #11 merged; CI findings and follow-up commits
+
+- PR #11 was signed (CLA) and merged by the contributor on 2026-11-29 (CLA comment 17:14 UTC, `recheck` 17:18 UTC, merge `96507bed` at 17:18:29 UTC). The merged tree equals the PR head `8fcc637`; the audit fixes were not part of it. `19ec35ec` has `8fcc637` (now an ancestor of `main`) as its parent, so it applies on top of `main` without conflict.
+- CI logs of the PR head were read: `frontend` failed on the same five tests the local audit found; `api` failed only on the generated-docs step (`website/api.html is out of date`), which the local audit had missed because that check had not been run; `tests-ok` failed as the aggregate. All three causes reproduce locally on `main`'s tree.
+- Second local commit: `website/api.html` regenerated with `node scripts/build-api-docs.mjs` (178 endpoints, 37 schemas), and this document updated. The other generated-file checks (`build-coach-assets --check`, `catalogue/build.mjs --check`) pass.
+- Nothing was pushed or published, no PR was opened, and the other worktrees and the backup were not touched.
 
 ### 2026-11-28 — Integration in Claude and final adjustments
 
@@ -108,7 +116,7 @@ Entries dated 2026-11-26 and 2026-11-27 below are the Codex-environment record (
 
 ## Current working tree
 
-- Branch: `claude/karma-pr11-integration`, worktree `work/karma-integration`, at PR #11's head `8fcc637d87b78fccd8f230591b246190771731a5` (base `dbb2abd764e9333a8e6f952549e0cbf38380539c`), with uncommitted changes only: the 35 Codex files (24 locale packs among them) plus the Claude fixes listed in the 2026-11-28 entry. The Claude fixes touch, besides those files: `api/food-search.js`, `api/test/food-search.test.js`, `docs/NUTRITION-FOOD-SEARCH.md`, `web/Dockerfile`, `frontend/src/lib/boot-lang.test.js`, `boot-watchdog.test.js`, `locale-fa.test.js`, `pt-br-locale.test.js`, `print-doc.test.js`, `report-print.js`, `plan-share.js`, `frontend/src/components/ShareWorkout.jsx`, `frontend/src/locales/pt-BR.js`, `frontend/src/index.css`, `frontend/src/lib/format.js` and this document.
-- PR #11: draft, unmerged, one commit (`Add nutrition search and violet pt-BR defaults`), 29 files, 489 additions and 103 deletions on the remote. It was created through the GitHub API from the Codex environment. GitHub Actions on that head, as last seen on 2026-11-27: `gate` and `changes` succeeded, the simulator, device archive and UI test jobs were skipped by workflow conditions, and the CLA check failed (see the CLA row above; still open).
+- Branch: `claude/karma-pr11-integration`, worktree `work/karma-integration`, two local commits on top of PR #11's head `8fcc637d87b78fccd8f230591b246190771731a5` (base `dbb2abd764e9333a8e6f952549e0cbf38380539c`): `19ec35ec` (the 35 Codex files plus the Claude audit fixes listed in the 2026-11-28 entry) and a second commit (regenerated `website/api.html` and this document). The branch has no upstream and has not been pushed.
+- PR #11: merged into `main` on 2026-11-29 (17:18:29 UTC, `96507bed`); one commit (`Add nutrition search and violet pt-BR defaults`), 29 files, 489 additions and 103 deletions. It was created through the GitHub API from the Codex environment. CI on its head: `gate`, `changes`, `mcp`, `images`, `report` and `cla` succeeded; `frontend`, `api` and `tests-ok` failed (causes in the stage log); the simulator, device archive, UI test, Android, catalogue and routines jobs were skipped by workflow conditions.
 - Other worktrees kept for reference, intact: `work/pr11-audit` (PR #11 head plus six uncommitted audit fixes), `work/base-audit` (`dbb2abd`), and the original checkout `opengym-copy` with seven uncommitted local files that overlap PR #11's violet and pt-BR defaults and are deliberately not merged.
-- Next steps, each needing the owner's authorization: a local commit; updating PR #11 (needs GitHub write access, currently refused in this session); a decision on the remaining lime greens; the CLA signature by the contributor; Docker, live-provider and native-build validation.
+- Next steps, each needing the owner's authorization: push the follow-up branch and open a new PR to `main` (PR #11 is closed); a decision on the remaining lime greens; Docker, live-provider and native-build validation.
