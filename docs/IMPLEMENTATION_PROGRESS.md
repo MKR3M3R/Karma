@@ -1,14 +1,14 @@
 ﻿# Karma — Implementation Progress
 
-Last updated: 2026-11-26 (America/Sao_Paulo)
+Last updated: 2026-11-28 (America/Sao_Paulo)
 
 ## Repository baseline
 
 - Repository: `MKR3M3R/Karma`
 - Base branch: `main`
 - Baseline commit inspected: `dbb2abd764e9333a8e6f952549e0cbf38380539c` (merge PR #10, "Programme export (JSON, CSV) and CSV column matching")
-- Working branch: `codex/karma-audit-visual-validation`
-- Initial workspace had no checkout or attached worktree. Created a shallow, sparse local checkout under `work/karma-checkout` from GitHub. Working tree clean at branch creation.
+- Working branch (2026-11-26/27, Codex environment, now retired): `codex/karma-audit-visual-validation`. Since 2026-11-28 development continues in Claude on `claude/karma-pr11-integration` (see "Current working tree"); the Codex work is preserved in a verified backup and integrated there.
+- At the start (2026-11-26) the workspace had no checkout or attached worktree; a shallow, sparse checkout was created from GitHub (Codex environment, Windows host).
 - Remote branch `codex/environment-check-2026-11-26` points to the same baseline commit as `main`.
 - GitHub audit found PRs #1–#10, all merged to main. The observed remote branches include `feat/dashboard`, `feat/goals`, `feat/mobility`, `feat/nutrition`, `feat/onboarding`, `feat/program-io`, `feat/programme-file-import`, `fix/wrapped-copy-karma`, `rename-karma`, and the environment-check branch.
 
@@ -21,17 +21,51 @@ Last updated: 2026-11-26 (America/Sao_Paulo)
 
 ## Stage log
 
+Status as of 2026-11-28. Rows say what was actually run; anything not listed as run was not run.
+
 | Stage | Status | Evidence / next action |
 |---|---|---|
-| Audit checkout, branch, history, PRs | Inspected | Baseline SHA and PR status recorded above. |
-| Resume real-browser validation | Blocked | API and Vite were started; the browser-control gate denied access to `http://localhost:8080` after the user declined the origin request. No browser workaround was used. A user-authorized browser session/origin grant is needed. |
-| UI fixes, purple theme, pt-BR default | Implemented in source; partly verified | New profiles now start with violet and pt-BR; saved accents/languages remain. Deterministic PWA/alternate icons were regenerated and `app-icons.mjs --check` passed. Main native launcher assets still need the Capacitor generator. |
-| External nutrition search | Implemented; provider verification partial | Added USDA and Open Food Facts search, barcode lookup, meal-direct selection, library prefill, provenance, cache, rate limits, and manual/offline fallback. Unit/API tests pass. A live Open Food Facts request returned HTTP 503; no USDA key is configured. |
-| Regression/platform compatibility | In progress | Focused API tests: 9/9 pass. Focused frontend domain/UI tests: 71/71 pass. Full frontend run: 1,269 passed, 10 failed, 860 suites could not start because Vitest hit `ENOSPC` while writing transform cache. Full API suite had existing Windows permission-mode failures; rerun is pending when resources allow. |
-| Builds, signing, distribution | Inspected; not built here | Existing Android variants, Wear OS, iOS/Watch targets, CI workflows and release scripts are present. No current-branch Android/iOS signed distribution build or install was executed. The Windows host has no Xcode environment. |
-| Final report and PR | Not started | Current changes are uncommitted on the feature branch. Complete native icon generation, remaining checks, review and PR after resolving blockers. |
+| Audit of repository, history and PRs | Done | Baseline SHA and PR status recorded above. |
+| Real-browser validation | Partly done | Chromium (Playwright) against the production build: login (phone and desktop, dark and light), boot screen, boot-failure screens (pt-BR and English), accent and language migration of saved profiles, and PDFs of the report, workout and plan printouts. Not yet seen in a browser: inner screens (training, nutrition, goals) in the light theme, printouts in pt-BR, a superset in a printout. |
+| Violet default, pt-BR default | Done in source; verified by tests and in the browser | New profiles start violet and pt-BR; saved accents and languages are kept (verified in the browser: `brand`, no accent, `sky` + `de`). RTL languages are kept when selected. Native launcher icons were NOT regenerated (`@capacitor/assets` could not run in the Codex environment and has not been run since). |
+| Karma identity (login, boot, printouts) | Done; verified in the browser | Karma wordmark and violet mark on login, boot screen and printouts; no `openGym`/`opengym.ch` left in the printed output; lime greens elsewhere (share cards, widgets) intentionally untouched, pending a product decision. |
+| Primary button contrast | Done; verified by calculation and in the browser | Violet filled-button label is now `#0c0e12`: 5.48:1 (dark), 4.68:1 (light), measured on the real button. Increased Contrast: 9.75:1 (dark, black), 5.21:1 (light, white). |
+| External nutrition search | Implemented; live providers NOT verified | USDA and Open Food Facts search, barcode, meal-direct add, library prefill, provenance, cache and limits. API tests use simulated responses. The sandbox cannot reach either service; the last live Open Food Facts call (Codex, 2026-11-26) returned HTTP 503 and no USDA key has ever been configured. kcal now reads nutrient 1008 first (kJ 1062 is never taken as kcal). |
+| Regression and platform compatibility | Done for the suites | Frontend 10,258 passed, 0 failed (912 files); API 1,095 tests: 1,092 passed, 0 failed, 3 skipped (they skip when run as root, and pass as a normal user); locale parity, source-strings strict check, production build, `app-icons --check` and `git diff --check` all clean. The full frontend suite was not repeated after the contrast change (134 directly affected tests pass). |
+| Docker image with the new CSP | Not run | The CSP hash in `web/Dockerfile` matches `frontend/index.html` (checked by calculation and by `csp.test.js`); the container itself was not started. |
+| Builds, signing, distribution | Not done | Android variants, Wear OS, iOS/Watch targets, workflows and release scripts exist. No Android/iOS build, signing, install or publication has been run for this branch. |
+| CLA | OPEN, not resolved | The CLA check failed on PR #11 on 2026-11-27 (contributor signature missing; the `cla-signatures` branch the workflow expects was reported missing). It needs the contributor's own signature and maintainer setup. Nothing was signed on anyone's behalf, and the current state has not been re-checked (GitHub write/API access is refused in this session). |
+| Commit and PR update | Not done | Nothing is committed. PR #11's remote head is still `8fcc637d87b78fccd8f230591b246190771731a5`. Awaiting the owner's authorization. |
 
 ## Work log
+
+Entries dated 2026-11-26 and 2026-11-27 below are the Codex-environment record (Windows host, little disk space, browser access denied), kept as history. Where they disagree with the 2026-11-28 entry or with the stage log above, the newer information wins. Superseded in particular: the browser being blocked, the ENOSPC and Windows permission failures (not seen since), "no full suite is claimed", the stated working branch, and the "next action" lines.
+
+### 2026-11-28 — Integration in Claude and final adjustments
+
+- Claude became the single development environment. The 35 uncommitted Codex changes were received as `karma-branch-preservation-20261127.zip` (SHA-256 `fa4669ac35b05568a58c7cb342b01afc1ffb8b4ea1817b0ef9ab88e556c2eb3e`, verified), and the manifest checked out: 35 of 35 file hashes, the Git bundle and the index snapshot. The Codex commit `27261e9` and PR #11's `8fcc637` have the same tree, so the files applied without conflict on `claude/karma-pr11-integration`. The files had Windows line endings (CRLF); they were converted to LF to match the repository.
+- Fixes found by the audit and applied: CSP hash in `web/Dockerfile` (the inline script changed); `boot-lang`, `locale-fa` and `boot-watchdog` tests now pin the language (RTL kept for a saved Arabic or Persian profile; a profile with none starts in pt-BR); `ShareWorkout.jsx` uses the renamed `Lime green` key; `report-print.js` and `plan-share.js` moved from the removed `--lime*` to `--brand*` and from lime to the violet palette (a guard test now forbids undefined print variables and lime); pt-BR gets an explicit `Lime green` override, `Verde-limão` (the inherited pt-PT `Verde lima` is not Brazilian usage), and the pt-BR inheritance fingerprint was reviewed and updated to `2daa4b97fcb47af1a2f841f5e700cf62bb24b5de3a1ff07324b711c276cecdd4` (the only inherited entry that left is `Karma green`); USDA energy reads nutrient 1008 before any name match, with kJ-only converted by 4.184.
+- Contrast: white on the violet fill measured 3.52:1 (dark) and 4.13:1 (light). The filled-button label for violet is now `#0c0e12` (`frontend/src/index.css`, `ACCENT_INK` in `frontend/src/lib/format.js`); the fill, the logo and the accent are unchanged. Under Increased Contrast the light theme keeps white. Because the label is a per-accent setting, a profile that chose the Purple accent also gets the darker label.
+- Limits of the food search are now documented in `docs/NUTRITION-FOOD-SEARCH.md` (shared Open Food Facts spacing, shared USDA hourly budget, per-address limit, kcal rule, live providers unverified).
+- Tests run: full frontend 10,258 passed / 0 failed (912 files); API 1,095 (1,092 passed, 0 failed, 3 skipped). The 3 skipped API tests skip themselves when the process is root (a read-only directory is still writable for root); run as an unprivileged user, those two files pass 4 of 4. After the contrast change, 10 files and 134 tests (accent, design review, contrast, Settings accent, brand logo, format) passed; the full suite was not repeated.
+- Real-browser checks (Chromium via Playwright, production build): login in three viewports (violet mark, Karma title, `lang=pt-BR`, `dir=ltr`, no page errors); light theme login (dark wordmark, violet mark); boot screen; boot-failure and slow-start screens in pt-BR and English; migration (`accent: brand` kept lime-green, no accent kept classic green `#30d158` with `lang=en`, `sky` + `de` kept); report, workout and plan PDFs (violet, `Karma` footer, no `--lime`, no `openGym`).
+- Not run: the Docker container with the new CSP, live USDA and Open Food Facts calls, printouts in pt-BR, inner screens in the light theme, native launcher icon generation, any Android/iOS/Wear/Watch build.
+- Open decisions: the remaining lime greens outside printing (share cards, widgets, `card-draw.js`, `share-image.js`); the CLA signature.
+- Nothing was committed, pushed or merged, and PR #11 was not touched. The other worktrees and the backup were left intact.
+
+### 2026-11-27 — Login mark and printed identity follow-up
+
+- Rechecked branch and PR state before editing. Local `HEAD` is `27261e93a66e87e456ec82aa25c02a5bbc458874`, branch `codex/karma-audit-visual-validation`, based at `dbb2abd`; local `main` remains at the base. GitHub PR #11 is still open, draft, unmerged, with one commit and 29 files on remote head `8fcc637d87b78fccd8f230591b246190771731a5` before this turn's edits. No new PR was created.
+- Inspected the existing PR implementation and confirmed that violet defaults, pt-BR defaults, USDA/OFF lookup, barcode path, direct meal add, personal library prefill, per-100-g nutrient storage, source/barcode provenance, provider cache/rate limits, partial errors and offline/manual fallback are already in this branch. No duplicate nutrition implementation was added.
+- Replaced the old green `openGym` wordmark in `frontend/src/components/BrandLogo.jsx` with a Karma wordmark, kept the existing mark geometry and fixed violet brand color independent of per-profile accents, and added CSS for the dark/light wordmark colors and intrinsic mark ratio. Changed the inline boot/loading mark in `frontend/index.html` to violet and made the failed-load text pt-BR when the document language is Portuguese.
+- Kept the saved legacy `brand` accent key for compatibility, but renamed its exposed label from “Karma green” to “Lime green” and updated locale packs and its migration expectation.
+- The print shell also still output an openGym logo, lime mark and old domain. Changed its masthead to Karma/violet and removed the legacy domain from the printed footer and native footer label. Added assertions for the PDF identity.
+- Added a brand/boot regression test and two nutrition UI tests: external result selection with quantity-scaled meal macros/provenance/barcode, and external lookup prefill/save into the personal food library. Source review covered Login, Home, Mobility, Nutrition, Goals and Settings; the existing view behavior was not changed apart from brand rendering.
+- Tests: `BrandLogo`, format/accent/language and boot checks passed 38/38. A subsequent serial focused run passed 20 files and 108 tests (including Nutrition UI) but Home.queue could not load `happy-dom`. Another serial run passed 17 files / 86 tests including print identity, brand, Login, Home, Mobility, Nutrition, Goals and theme checks; Settings accent failed to load `happy-dom`, and `format-names` hit `ENOSPC`. One earlier nutrition assertion expected calculated values at the wrong persistence level; it was corrected to assert stored per-100-g values and separately verify scaled macros. No full suite is claimed.
+- Disk check after these runs showed only about 28 MB free on C:. The repository and temporary directory were inspected for large recent test artifacts; the only 63 MB temp file did not have an attributable name/source, so it was left untouched. Further testing/building needs disk space without deleting unrelated user data. The `happy-dom` package exists in `node_modules`, but Vite intermittently could not resolve it during these space-constrained runs.
+- Browser access remains denied from the prior attempt; no browser route was attempted or bypassed. Therefore the visual review is code/test-level only, not real-browser validation. Live providers were not rechecked; the prior OFF 503 and missing USDA key remain the latest evidence.
+- No commit has been created in this turn; all edits remain local and uncommitted. No files in `main` changed; no PR metadata or remote branch changed.
+- Next action: recover disk space through an authorized environment cleanup or a roomier checkout, rerun the focused and full tests plus production build, then perform browser visual validation only if the browser/origin permission is granted. Commit and update PR #11 only after that review.
 
 ### 2026-11-26 — Initial repository audit
 
@@ -74,10 +108,7 @@ Last updated: 2026-11-26 (America/Sao_Paulo)
 
 ## Current working tree
 
-- Branch: `codex/karma-audit-visual-validation` (base `dbb2abd764e9333a8e6f952549e0cbf38380539c`).
-- Modified: `.env.example`, `api/server.js`, `api/test/server-config-session.test.js`, frontend default language/accent code and tests, nutrition UI/data/tests, icon source/generator and generated PWA/alternate assets.
-- Added: `api/food-search.js`, `api/test/food-search.test.js`, `docs/NUTRITION-FOOD-SEARCH.md`, this progress file.
-- Commit: `Add nutrition search and violet pt-BR defaults`. The matching remote branch commit was created through the authenticated GitHub API because native HTTPS push did not complete in this environment; its tree was verified identical to the local commit tree after using Git-normalized blobs.
-- Draft PR: [#11](https://github.com/MKR3M3R/Karma/pull/11), targeting `main`, not merged. The remote compare reports one commit, 29 files, 489 additions and 103 deletions.
-- GitHub Actions on the checked PR head: `gate` and `changes` succeeded; simulator, device archive and UI test jobs were skipped by workflow conditions. CLA check failed because the contributor must sign, and the workflow reports that its configured `cla-signatures` branch is missing. This needs a human CLA signature and repository maintainer setup; no signature was made on the contributor's behalf.
-- Immediate next action: continue the visual/native/platform validation when the browser gate and disk-space constraints permit; keep PR #11 draft until those gates are resolved or accurately waived by project maintainers.
+- Branch: `claude/karma-pr11-integration`, worktree `work/karma-integration`, at PR #11's head `8fcc637d87b78fccd8f230591b246190771731a5` (base `dbb2abd764e9333a8e6f952549e0cbf38380539c`), with uncommitted changes only: the 35 Codex files (24 locale packs among them) plus the Claude fixes listed in the 2026-11-28 entry. The Claude fixes touch, besides those files: `api/food-search.js`, `api/test/food-search.test.js`, `docs/NUTRITION-FOOD-SEARCH.md`, `web/Dockerfile`, `frontend/src/lib/boot-lang.test.js`, `boot-watchdog.test.js`, `locale-fa.test.js`, `pt-br-locale.test.js`, `print-doc.test.js`, `report-print.js`, `plan-share.js`, `frontend/src/components/ShareWorkout.jsx`, `frontend/src/locales/pt-BR.js`, `frontend/src/index.css`, `frontend/src/lib/format.js` and this document.
+- PR #11: draft, unmerged, one commit (`Add nutrition search and violet pt-BR defaults`), 29 files, 489 additions and 103 deletions on the remote. It was created through the GitHub API from the Codex environment. GitHub Actions on that head, as last seen on 2026-11-27: `gate` and `changes` succeeded, the simulator, device archive and UI test jobs were skipped by workflow conditions, and the CLA check failed (see the CLA row above; still open).
+- Other worktrees kept for reference, intact: `work/pr11-audit` (PR #11 head plus six uncommitted audit fixes), `work/base-audit` (`dbb2abd`), and the original checkout `opengym-copy` with seven uncommitted local files that overlap PR #11's violet and pt-BR defaults and are deliberately not merged.
+- Next steps, each needing the owner's authorization: a local commit; updating PR #11 (needs GitHub write access, currently refused in this session); a decision on the remaining lime greens; the CLA signature by the contributor; Docker, live-provider and native-build validation.

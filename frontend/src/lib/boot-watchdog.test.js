@@ -5,13 +5,17 @@
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { hideBoot } from './boot.js'
 
 const html = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../../index.html'), 'utf8')
 const inline = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1])
 const bootMarkup = html.match(/<div id="boot"[\s\S]*?<\/svg>\s*<\/div>/)[0]
 
+// The watchdog reads the language on <html>, which index.html's first inline script sets from the
+// saved profile (a profile with none starts in pt-BR). The tests save the profile's language, so the
+// real first script decides, and nothing depends on what another test file left behind.
+let htmlLang = 'en'
 let added = []
 const realAdd = window.addEventListener.bind(window)
 beforeEach(() => {
@@ -19,6 +23,7 @@ beforeEach(() => {
   added = []
   // Each test runs the script afresh; its listeners are taken off again afterwards.
   vi.spyOn(window, 'addEventListener').mockImplementation((type, fn, opts) => { added.push([type, fn, opts]); realAdd(type, fn, opts) })
+  localStorage.setItem('gym_state_v1', JSON.stringify({ lang: htmlLang }))
   document.body.innerHTML = bootMarkup + '<div id="root"></div>'
   for (const body of inline) new Function(body)()
 })
@@ -26,6 +31,7 @@ afterEach(() => {
   for (const [type, fn, opts] of added) window.removeEventListener(type, fn, opts)
   vi.restoreAllMocks()
   vi.useRealTimers()
+  localStorage.removeItem('gym_state_v1')
 })
 
 const boot = () => document.getElementById('boot')
@@ -99,5 +105,45 @@ describe('boot watchdog', () => {
     hideBoot()
     vi.advanceTimersByTime(1000)
     expect(document.getElementById('boot')).toBeNull()
+  })
+})
+
+// The failure screen follows the language on <html> without needing the bundle: Portuguese for pt
+// and pt-BR, English for every other language (the packs live in the bundle that did not load).
+describe('boot watchdog language', () => {
+  describe.each(['pt-BR', 'pt'])('saved language %s', lang => {
+    beforeAll(() => { htmlLang = lang })
+    afterAll(() => { htmlLang = 'en' })
+    it('shows the failure in Brazilian Portuguese', () => {
+      window.dispatchEvent(syntaxError())
+      const b = boot()
+      expect(b.className).toBe('fail')
+      expect(b.textContent).toContain('O Karma não conseguiu iniciar neste navegador.')
+      expect(b.textContent).toContain('Recarregar costuma ajudar.')
+      expect(b.querySelector('button').textContent).toBe('Recarregar')
+    })
+    it('says it is taking too long, in Portuguese', () => {
+      vi.advanceTimersByTime(10000)
+      expect(boot().textContent).toContain('O Karma está demorando para iniciar.')
+    })
+    it('says which script could not be loaded, in Portuguese', () => {
+      const s = document.createElement('script')
+      s.type = 'text/plain'
+      s.src = 'https://gym.test/assets/index-B93PyrcZ.js'
+      document.body.appendChild(s)
+      s.dispatchEvent(new Event('error'))
+      expect(boot().querySelector('code').textContent).toContain('Não foi possível carregar https://gym.test/assets/index-B93PyrcZ.js')
+    })
+  })
+
+  describe.each(['en', 'de', 'ar', 'fa', 'es'])('saved language %s', lang => {
+    beforeAll(() => { htmlLang = lang })
+    afterAll(() => { htmlLang = 'en' })
+    it('keeps the English failure screen, whatever the app language', () => {
+      window.dispatchEvent(syntaxError())
+      const b = boot()
+      expect(b.textContent).toContain('Karma could not start on this browser.')
+      expect(b.querySelector('button').textContent).toBe('Reload')
+    })
   })
 })
