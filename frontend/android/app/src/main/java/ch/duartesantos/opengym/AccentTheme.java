@@ -9,8 +9,8 @@ import android.content.SharedPreferences;
  * by Android from the activity theme (colorAccent / colorControlActivated), where the page's CSS
  * cannot reach (#980). The page passes its accent here (lib/system-bars.js); it is kept in the
  * preferences and laid over the theme as one of nine overlays (styles.xml, Accent.*), now and at
- * every start. Nothing saved yet (a new install, before the page has said) is the brand's green, a
- * new profile's accent since 1.4.5. A colour of the user's own takes the preset closest to it: a theme is fixed in
+ * every start. Nothing saved yet (a new install, before the page has said) is Karma violet, a
+ * new profile's accent; the lime presets stay as choices. A colour of the user's own takes the preset closest to it: a theme is fixed in
  * resources, and the selection highlight drawn by the page itself is the exact colour anyway.
  */
 final class AccentTheme {
@@ -22,6 +22,8 @@ final class AccentTheme {
     // The same presets as lib/format.js ACCENTS, in that order.
     static final String[] NAMES = { "brand", "lime", "sky", "orange", "violet", "pink", "red", "teal", "gold" };
     static final int[] COLORS = { 0xa3e635, 0x30d158, 0x0a84ff, 0xff9f0a, 0xbf5af2, 0xff375f, 0xff453a, 0x40c8e0, 0xffd60a };
+    /** What nothing saved (or anything unusable) wears: Karma violet, index 4 above. */
+    static final int DEFAULT_PRESET = 4;
 
     /** The preset index for a preset key or a '#rrggbb' colour, or -1 for anything else. */
     static int presetFor(String accent) {
@@ -45,6 +47,7 @@ final class AccentTheme {
 
     private static int styleRes(int preset) {
         switch (preset) {
+            case 0: return R.style.Accent_Brand;   // the Lime green preset, still a choice
             case 1: return R.style.Accent_Lime;
             case 2: return R.style.Accent_Sky;
             case 3: return R.style.Accent_Orange;
@@ -53,7 +56,7 @@ final class AccentTheme {
             case 6: return R.style.Accent_Red;
             case 7: return R.style.Accent_Teal;
             case 8: return R.style.Accent_Gold;
-            default: return R.style.Accent_Brand;
+            default: return R.style.Accent_Violet;
         }
     }
 
@@ -61,12 +64,12 @@ final class AccentTheme {
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, accent).apply();
     }
 
-    /** Lays the saved accent over the activity's theme; nothing saved yet takes the brand's green. */
+    /** Lays the saved accent over the activity's theme; nothing saved yet takes Karma violet. */
     static void apply(Activity activity) {
         if (activity == null) return;
         SharedPreferences p = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         int preset = presetFor(p.getString(KEY, null));
-        if (preset < 0) preset = 0;
+        if (preset < 0) preset = DEFAULT_PRESET;
         activity.getTheme().applyStyle(styleRes(preset), true);
     }
 }
