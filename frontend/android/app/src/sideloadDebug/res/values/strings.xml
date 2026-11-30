@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The sideload debug APK (the one built for trying Karma on a phone) is Karma: its name here,
+         over the debug overlay's "openGym Test", and the violet icon beside it (mipmap-*). The
+         variant overlay is the highest priority, so only sideloadDebug changes: the package keeps
+         its ".test" suffix (app/build.gradle) and installs next to a store copy, and the play,
+         F-Droid and Offline debug builds keep their own names. -->
+    <string name="app_name">Karma</string>
+    <string name="title_activity_main">Karma</string>
+</resources>
