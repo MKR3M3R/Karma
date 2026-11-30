@@ -535,6 +535,27 @@ jobs:
       # openGym Offline (flavour "offline"): no INTERNET permission, no network SDK, no Google.
       - name: openGym Offline has no network
         run: scripts/android/check-offline.sh
+      # Karma itself for trying on a phone: the sideload debug build (the normal app: network sync,
+      # barcode scanner, Wear OS and Garmin links). Debug-signed, so a phone installs it directly;
+      # its own package (ch.duartesantos.opengym.test) lets it sit next to a store copy. The name
+      # carries the app version, its code and the commit that was built (on a pull request the PR's
+      # head, not GitHub's test merge). 180 px animations only; the release APK is signed on the
+      # release machine (scripts/android/build-release.sh), never here.
+      - name: Name the sideload APK
+        id: apk
+        working-directory: frontend/android
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          v=$(sed -n 's/^ *versionName "\(.*\)"/\1/p' app/build.gradle | head -1)
+          c=$(sed -n 's/^ *versionCode \([0-9]*\)/\1/p' app/build.gradle | head -1)
+          echo "tag=v${v}-code${c}-${HEAD_SHA::7}" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: karma-sideload-debug-apk-${{ steps.apk.outputs.tag }}
+          path: frontend/android/app/build/outputs/apk/sideload/debug/*.apk
+          retention-days: 14
+          if-no-files-found: error
       # For trying it on a phone: a debug build (its own package, ch.duartesantos.opengym.offline.test),
       # with the repository's 180 px animations only, kept a week.
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
