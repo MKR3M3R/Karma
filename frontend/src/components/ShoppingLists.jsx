@@ -104,7 +104,7 @@ function ListSheet({ id, close }) {
   </div>
   return <>
     <TextField value={name} maxLength={80} onChange={e => setName(e.target.value)} onBlur={rename} aria-label={nt('renameList')} />
-    <div className="muted small" role="status" style={{ margin: '8px 0' }}>{nt('listsOfN', done.length, items.length)}{list.from ? ' · ' + nt('fromPlansList', list.from.join(', ')) : ''}{list.days ? ' · ' + list.days + ' ' + nt('listDays').toLowerCase() : ''}{list.people ? ' · ' + list.people + ' ' + nt('listPeople').toLowerCase() : ''}</div>
+    <div className="muted small" role="status" style={{ margin: '8px 0' }}>{nt('listsOfN', done.length, items.length)}{list.from ? ' · ' + nt('fromPlansList', list.from.join(', ')) : ''}{list.days ? ' · ' + nt('listDays') + ': ' + list.days : ''}{list.people ? ' · ' + nt('listPeople') + ': ' + list.people : ''}</div>
     <div className="row" style={{ gap: 8, marginBottom: 10 }}>
       <TextField value={add} placeholder={nt('itemPlaceholder')} aria-label={nt('addItem')} onChange={e => setAdd(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') addItem() }} />
       <Button variant="tinted" disabled={!add.trim()} onClick={addItem}>{nt('addItem')}</Button>
