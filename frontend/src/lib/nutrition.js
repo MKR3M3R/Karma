@@ -17,6 +17,7 @@
 //   An item carries a copy of the food's figures, so editing or deleting a food never rewrites
 //   what you ate. Nothing is a default: no targets, no goal, until the person sets them.
 import { REFERENCE_FOODS, referenceFood, foodName } from './nutrition-foods.js'
+import { exportShopping } from './shopping.js'
 
 export const SLOTS = ['breakfast', 'lunch', 'dinner', 'snack']
 export const BASES = ['g', 'ml']
@@ -27,7 +28,8 @@ export const MAX_NOTE = 500
 export const MAX_ITEMS = 40
 export const MAX_AMT = 5000
 export const MAX_WATER_ML = 10000
-export const MAX_MEALS_PLAN = 8
+export const MAX_MEALS_PLAN = 10
+export const MAX_LOOSE = 40
 
 const isMap = v => !!v && typeof v === 'object' && !Array.isArray(v)
 const ISO = /^\d{4}-\d{2}-\d{2}$/
@@ -134,6 +136,25 @@ export function readItem(raw) {
   if (source) out.source = source
   const barcode = text(raw.barcode, 32)
   if (/^\d{8,14}$/.test(barcode)) out.barcode = barcode
+  const note = text(raw.note, 120)
+  if (note) out.note = note
+  return out
+}
+
+/** A food a plan names without figures to count: { name, n?, unit?, raw?, note? } or null. Imported plans keep what they could not turn into grams or millilitres here, as written. */
+export function readLoose(raw) {
+  if (!isMap(raw)) return null
+  const name = text(raw.name, MAX_NAME)
+  if (!name) return null
+  const out = { name }
+  const n = num(raw.n, 100000, 2)
+  if (n) out.n = n
+  const unit = text(raw.unit, 30)
+  if (unit) out.unit = unit
+  const asWritten = text(raw.raw, 200)
+  if (asWritten) out.raw = asWritten
+  const note = text(raw.note, 200)
+  if (note) out.note = note
   return out
 }
 
@@ -269,18 +290,43 @@ export function nutritionAverages(S, from, to) {
 
 /* ------------------------------------------------------------- plans ---- */
 
-/** One stored plan read back: { name, meals: [{ slot, items }], note? } or null. */
+const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/
+
+/**
+ * One stored plan read back: { name, meals: [{ slot, items, label?, time?, note?, loose? }], note?, imported? } or null.
+ * `items` are the counted foods (grams or millilitres, with figures); `loose` are foods the plan
+ * names without a weight or volume ("2 eggs", "1 tbsp of oil"), kept as written and never counted
+ * in the totals. `label` and `time` are the meal's own name and hour; `imported` says where an
+ * imported plan came from ({ file?, at?, sig? }, `sig` being what lib/nutrition-import.js compares to see a plan twice).
+ */
 export function readPlan(entry) {
   if (!isMap(entry)) return null
   const name = text(entry.name, MAX_NAME)
   const meals = (Array.isArray(entry.meals) ? entry.meals : []).slice(0, MAX_MEALS_PLAN).map(m => {
     const items = (Array.isArray(m?.items) ? m.items : []).slice(0, MAX_ITEMS).map(readItem).filter(Boolean)
-    return items.length ? { slot: SLOTS.includes(m.slot) ? m.slot : 'snack', items } : null
+    const loose = (Array.isArray(m?.loose) ? m.loose : []).slice(0, MAX_LOOSE).map(readLoose).filter(Boolean)
+    if (!items.length && !loose.length) return null
+    const meal = { slot: SLOTS.includes(m.slot) ? m.slot : 'snack', items }
+    const label = text(m.label, 40)
+    if (label) meal.label = label
+    if (HHMM.test(String(m.time || ''))) meal.time = m.time
+    const note = text(m.note, MAX_NOTE)
+    if (note) meal.note = note
+    if (loose.length) meal.loose = loose
+    return meal
   }).filter(Boolean)
   if (!name || !meals.length) return null
   const out = { name, meals }
   const note = text(entry.note, MAX_NOTE)
   if (note) out.note = note
+  if (isMap(entry.imported)) {
+    const imported = {}
+    const file = text(entry.imported.file, 120), sig = text(entry.imported.sig, 40)
+    if (file) imported.file = file
+    if (sig) imported.sig = sig
+    if (ISO.test(String(entry.imported.at || ''))) imported.at = entry.imported.at
+    if (Object.keys(imported).length) out.imported = imported
+  }
   return out
 }
 
@@ -304,8 +350,11 @@ export function withPlan(map, id, plan, now = Date.now()) {
 /** What one day of the plan adds up to. */
 export const planTotals = plan => sumMacros(plan.meals.flatMap(m => m.items))
 
+/** How many foods in the plan are kept as written, without figures (they are not in planTotals). */
+export const planLooseCount = plan => plan.meals.reduce((n, m) => n + (m.loose ? m.loose.length : 0), 0)
+
 /** The plan's meals as diary meals for day `d` (not saved: the caller gives each an id and stores it). */
-export const planToMeals = (plan, d) => plan.meals.map(m => ({ d, slot: m.slot, items: m.items.map(i => ({ ...i, per: { ...i.per } })) }))
+export const planToMeals = (plan, d) => plan.meals.filter(m => m.items.length).map(m => ({ d, slot: m.slot, items: m.items.map(i => ({ ...i, per: { ...i.per } })) }))
 
 /* ---------------------------------------------------------- shopping ---- */
 
@@ -339,6 +388,7 @@ export function exportNutrition(S) {
     meals: mealsOf(S).map(strip),
     water: Object.keys(isMap(S?.nutritionWater) ? S.nutritionWater : {}).filter(d => waterOf(S, d) > 0).sort().map(d => ({ d, ml: waterOf(S, d) })),
     plans: plansOf(S).map(strip),
+    shopping: exportShopping(S),
   }
 }
 
@@ -373,5 +423,6 @@ export function clearedNutrition(S, now = Date.now()) {
   return {
     nutritionFoods: wipe(S?.nutritionFoods), nutritionMeals: wipe(S?.nutritionMeals),
     nutritionWater: wipe(S?.nutritionWater), nutritionPlans: wipe(S?.nutritionPlans), nutritionProfile: {},
+    shoppingLists: wipe(S?.shoppingLists), shoppingItems: wipe(S?.shoppingItems),
   }
 }
