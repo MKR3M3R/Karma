@@ -27,6 +27,22 @@ public class AccentThemeTest {
     }
 
     @Test
+    public void limeStaysAChoiceAndVioletIsTheDefault() {
+        assertEquals("violet", AccentTheme.NAMES[AccentTheme.DEFAULT_PRESET]);
+        assertEquals(0xbf5af2, AccentTheme.COLORS[AccentTheme.DEFAULT_PRESET]);
+        assertEquals(0, AccentTheme.presetFor("brand"));   // an explicit Lime green is not turned into violet
+        assertEquals(1, AccentTheme.presetFor("lime"));
+        assertEquals(AccentTheme.DEFAULT_PRESET, AccentTheme.presetFor("violet"));
+    }
+
+    @Test
+    public void violetReadsOnTheWidgetsWhiteAndDarkCards() {
+        int violet = 0xFFBF5AF2, white = 0xFFFFFFFF, card = 0xFF1C1C1E;
+        assertTrue(OpenGymWidgetProvider.contrast(OpenGymWidgetProvider.readableOn(violet, white), white) >= 3.0);
+        assertEquals(violet, OpenGymWidgetProvider.readableOn(violet, card));
+    }
+
+    @Test
     public void widgetDarkensALightAccentOnWhiteOnly() {
         int brand = 0xFFA3E635, white = 0xFFFFFFFF, card = 0xFF1C1C1E;
         int onWhite = OpenGymWidgetProvider.readableOn(brand, white);

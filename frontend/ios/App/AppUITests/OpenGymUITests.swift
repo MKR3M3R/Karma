@@ -14,6 +14,9 @@ final class OpenGymUITests: XCTestCase {
 
     override func setUp() {
         continueAfterFailure = false
+        // The tests look for the app's English labels; a new profile starts in Brazilian
+        // Portuguese. This pins English for the run only (MainViewController.uiTestLangScript).
+        app.launchArguments = ["-OpenGymUITestLang", "en"]
     }
 
     private func shot(_ name: String) {
@@ -215,7 +218,7 @@ final class OpenGymUITests: XCTestCase {
      * (lib/mobile.js); with a three-day plan and a workout today the week ahead always has both.
      */
     func test3ReminderAndNudgeArePendingNotifications() {
-        app.launchArguments = ["-OpenGymUITestPending"]
+        app.launchArguments += ["-OpenGymUITestPending"]
         app.launch()
         let finish = app.buttons["Finish"]
         let resume = app.buttons["Resume"]

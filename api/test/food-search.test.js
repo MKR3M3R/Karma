@@ -63,3 +63,19 @@ test('a cached Open Food Facts result does not hide a USDA result', async () => 
   assert.match(calls[0], /api\.nal\.usda\.gov\/fdc/);
   assert.deepEqual(result.foods.map(food => food.source).sort(), ['Open Food Facts', 'USDA FoodData Central']);
 });
+
+test('USDA energy: kcal (1008) is used even when the kJ row (1062) comes first, and kJ alone is converted', () => {
+  const rest = [{ nutrientNumber: '1003', value: 1 }, { nutrientNumber: '1005', value: 20 }, { nutrientNumber: '1004', value: 0.5 }];
+  const both = fdcFood({ fdcId: 7, description: 'Oats', foodNutrients: [
+    { nutrientNumber: '1062', nutrientName: 'Energy', unitName: 'kJ', value: 1600 },
+    { nutrientNumber: '1008', nutrientName: 'Energy', unitName: 'KCAL', value: 382 }, ...rest,
+  ] });
+  assert.equal(both.kcal, 382);
+  const nameOnly = fdcFood({ fdcId: 8, description: 'Oats', foodNutrients: [
+    { nutrientName: 'Energy', unitName: 'kJ', value: 1600 },
+    { nutrientName: 'Energy', unitName: 'KCAL', value: 382 }, ...rest,
+  ] });
+  assert.equal(nameOnly.kcal, 382);
+  const kjOnly = fdcFood({ fdcId: 9, description: 'Oats', foodNutrients: [{ nutrientNumber: '1062', nutrientName: 'Energy', unitName: 'kJ', value: 1046 }, ...rest] });
+  assert.equal(kjOnly.kcal, 250);
+});

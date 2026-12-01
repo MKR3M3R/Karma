@@ -32,7 +32,7 @@ describe('the two defaults', () => {
   it('Purple comes first in the picker, existing greens stay available', () => {
     expect(Object.keys(ACCENTS)[0]).toBe('violet')
     expect(Object.keys(ACCENTS)[1]).toBe('brand')
-    expect(ACCENT_NAMES.brand).toBe('Karma green')
+    expect(ACCENT_NAMES.brand).toBe('Lime green')
     expect(ACCENT_NAMES.lime).toBe('Classic green')
     expect(Object.keys(ACCENT_NAMES)).toEqual(Object.keys(ACCENTS))
     expect(Object.keys(ACCENT_INK)).toEqual(Object.keys(ACCENTS))
