@@ -25,11 +25,15 @@ const latin1 = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 819
 // zlib stream (RFC 1950): drop the 2-byte header and the checksum, then inflate the deflate body.
 async function inflateZlib(data) {
   if (data.length < 6) throw new PdfError('no-text')
-  // The body ends before the 4-byte Adler-32. Stricter runtimes (Node 26) refuse bytes after the
-  // end of the deflate data, so the checksum is dropped; if that cuts a stream that has none, the
-  // whole body is tried.
-  try { return await inflateRaw(data.subarray(2, data.length - 4), LIMITS.part) }
-  catch (e) { if (e instanceof PdfError) throw e; return inflateRaw(data.subarray(2), LIMITS.part) }
+  // The body ends before the 4-byte Adler-32, and the stream data can carry an end of line after
+  // it. Stricter runtimes (Node 26) refuse bytes after the end of the deflate data and a cut body,
+  // so the likely tails are tried in turn: checksum, checksum + LF, checksum + CRLF, nothing.
+  let last
+  for (const tail of [4, 5, 6, 0]) {
+    try { return await inflateRaw(data.subarray(2, data.length - tail), LIMITS.part) }
+    catch (e) { last = e }
+  }
+  throw last
 }
 
 /** Every `N G obj ... endobj` in the file as Map(number -> { dict, stream? (bytes) }), object streams expanded. */
