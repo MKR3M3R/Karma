@@ -387,7 +387,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="ep-sum">Search public nutrition databases</span>
   </summary>
   <div class="ep-body">
-<p>Public, read-only lookup in Open Food Facts and, when <code>USDA_API_KEY</code> is configured, USDA FoodData Central. The USDA key stays on the server. Search is intended for an explicit user submission; the server rate limits callers. Results contain macros per 100 g and identify their source. Some products omit fiber or are rejected when core macros are missing. <code>partial</code> reports unavailable providers or throttling.</p>
+<p>Public, read-only lookup in Open Food Facts (its search service, with the legacy search as a fallback) and, when <code>USDA_API_KEY</code> is configured, USDA FoodData Central. The USDA key stays on the server. Search is intended for an explicit user submission; the server rate limits callers. Results contain macros per 100 g and identify their source. Some products omit fiber or are rejected when core macros are missing. <code>partial</code> reports unavailable providers or throttling.</p>
     <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Public: no authentication required.</span></p>
 <p class="ep-h">Query parameters</p><div class="ptab">
   <div class="prow">
@@ -401,7 +401,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <div class="ptab">
   <div class="prow rrow">
     <span class="r-code s2">200</span>
-    <span class="p-desc">Matching foods and provider availability.<span class="r-sig">{ foods: object[], available: object, partial: boolean }</span></span>
+    <span class="p-desc">Matching foods and provider availability.<span class="r-sig">{ foods: object[], available: object, partial: boolean, providers: object }</span></span>
   </div>
     </div>
   </div>

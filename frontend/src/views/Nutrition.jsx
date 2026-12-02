@@ -8,7 +8,8 @@ import { uid, todayISO, fmtDate } from '../lib/format.js'
 import { tappable } from '../lib/use-sheet-keyboard.js'
 import { MOBILE, shareExport } from '../lib/mobile.js'
 import { foodName, REFERENCE_FOODS } from '../lib/nutrition-foods.js'
-import { api } from '../lib/api.js'
+import { lookupFoods, MIN_QUERY } from '../lib/food-lookup.js'
+import FoodLookupStatus from '../components/FoodLookupStatus.jsx'
 import {
   SLOTS, GOALS, DIETS, foodsOf, withFood, foodProblem, searchFoods, itemFromFood, macrosOf, sumMacros,
   mealsOf, withMeal, dayOf, waterOf, addWater, profileOf, dayProgress, nutritionDays, nutritionAverages,
@@ -56,28 +57,24 @@ function FoodPicker({ onPick, close }) {
   const [submitted, setSubmitted] = useState('')
   const [searchSeq, setSearchSeq] = useState(0)
   const [food, setFood] = useState(null)
-  const [remote, setRemote] = useState([])
-  const [remoteFor, setRemoteFor] = useState('')
+  const [lookup, setLookup] = useState(null)
   const [looking, setLooking] = useState(false)
-  const [partial, setPartial] = useState(false)
   const [amt, setAmt] = useState(100)
   const prof = profileOf(S)
   const local = useMemo(() => searchFoods(S, q, lang()).slice(0, 60), [S.nutritionFoods, q])
   useEffect(() => {
     let active = true
-    setRemote([])
-    if (submitted.trim().length < 2) { setLooking(false); return () => { active = false } }
+    setLookup(null)
+    if (submitted.trim().length < MIN_QUERY) { setLooking(false); return () => { active = false } }
     setLooking(true)
     const timer = setTimeout(async () => {
-      try {
-        const result = await api('/api/nutrition/foods/search?q=' + encodeURIComponent(submitted.trim()))
-        if (active) { setRemote(Array.isArray(result.foods) ? result.foods : []); setRemoteFor(submitted.trim()); setPartial(!!result.partial) }
-      } catch { if (active) { setRemote([]); setPartial(true) } }
-      finally { if (active) setLooking(false) }
+      const answer = await lookupFoods(submitted)
+      if (active) { setLookup({ ...answer, q: submitted.trim() }); setLooking(false) }
     }, 300)
     return () => { active = false; clearTimeout(timer) }
   }, [submitted, searchSeq])
-  const list = [...local, ...(remoteFor.toLocaleLowerCase() === q.trim().toLocaleLowerCase() ? remote : [])]
+  const asked = lookup && lookup.q.toLocaleLowerCase() === q.trim().toLocaleLowerCase() ? lookup : null
+  const list = [...local, ...(asked ? asked.foods : [])]
   const submitSearch = () => { setSubmitted(q); setSearchSeq(n => n + 1) }
   if (food) {
     const item = itemFromFood(food, amt, lang())
@@ -107,8 +104,8 @@ function FoodPicker({ onPick, close }) {
       <Icon name="chevronRight" />
     </div>)}</div>
     {looking && <div className="muted small" role="status" style={{ padding: 10 }}>{nt('lookingUp')}</div>}
-    {partial && remoteFor.toLocaleLowerCase() === q.trim().toLocaleLowerCase() && <div className="muted small" role="status" style={{ padding: 8 }}>{nt('someSourcesUnavailable')}</div>}
-    {!list.length && !looking && <div className="empty small">{nt('noFoodResults')}</div>}
+    {!looking && <FoodLookupStatus lookup={asked} shown={list.length > 0} />}
+    {!looking && !asked && !list.length && <div className="empty small">{q.trim().length >= MIN_QUERY ? nt('lookupHint') : nt('noFoodResults')}</div>}
   </>
 }
 const pickFood = onPick => ui().openSheet(close => <FoodPicker onPick={onPick} close={close} />)
@@ -122,26 +119,22 @@ function FoodSheet({ id = null, close }) {
     kcal: had ? String(had.kcal) : '', p: had ? String(had.p) : '', c: had ? String(had.c) : '', f: had ? String(had.f) : '', fiber: had?.fiber != null ? String(had.fiber) : '',
   }))
   const [lookup, setLookup] = useState(had?.name || '')
-  const [lookupFor, setLookupFor] = useState('')
   const [lookupSubmitted, setLookupSubmitted] = useState('')
   const [lookupSeq, setLookupSeq] = useState(0)
-  const [lookupResults, setLookupResults] = useState([])
-  const [lookupPartial, setLookupPartial] = useState(false)
+  const [lookupAnswer, setLookupAnswer] = useState(null)
   const [looking, setLooking] = useState(false)
   const [source, setSource] = useState(had?.source || '')
   const [barcode, setBarcode] = useState(had?.barcode || '')
   useEffect(() => {
     let active = true
-    setLookupResults([])
-    if (lookupSubmitted.trim().length < 2) { setLooking(false); return () => { active = false } }
+    setLookupAnswer(null)
+    if (lookupSubmitted.trim().length < MIN_QUERY) { setLooking(false); return () => { active = false } }
     setLooking(true)
-    api('/api/nutrition/foods/search?q=' + encodeURIComponent(lookupSubmitted.trim()))
-      .then(result => { if (active) { setLookupResults(Array.isArray(result.foods) ? result.foods : []); setLookupFor(lookupSubmitted.trim()); setLookupPartial(!!result.partial) } })
-      .catch(() => { if (active) { setLookupResults([]); setLookupFor(lookupSubmitted.trim()); setLookupPartial(true) } })
-      .finally(() => { if (active) setLooking(false) })
+    lookupFoods(lookupSubmitted).then(answer => { if (active) { setLookupAnswer({ ...answer, q: lookupSubmitted.trim() }); setLooking(false) } })
     return () => { active = false }
   }, [lookupSubmitted, lookupSeq])
   const submitLookup = () => { setLookupSubmitted(lookup); setLookupSeq(n => n + 1) }
+  const asked = lookupAnswer && lookupAnswer.q.toLocaleLowerCase() === lookup.trim().toLocaleLowerCase() ? lookupAnswer : null
   const selectLookup = food => {
     setF({ name: food.name, brand: food.brand || '', base: food.base || 'g', kcal: String(food.kcal), p: String(food.p), c: String(food.c), f: String(food.f), fiber: food.fiber != null ? String(food.fiber) : '' })
     setSource(food.source || ''); setBarcode(food.barcode || '')
@@ -170,9 +163,8 @@ function FoodSheet({ id = null, close }) {
         <Button variant="ghost" disabled={lookup.trim().length < 2 || looking} onClick={submitLookup}>{nt('searchButton')}</Button>
       </div>
       {looking && <div className="muted small" role="status" style={{ padding: 8 }}>{nt('lookingUp')}</div>}
-      {lookupResults.length > 0 && lookupFor.toLocaleLowerCase() === lookup.trim().toLocaleLowerCase() && <div className="list" style={{ margin: '8px 0' }}>{lookupResults.map(result => <div key={result.id} className="item" {...tappable(() => selectLookup(result))}><div className="grow"><div className="tt">{result.name}</div><div className="ss">{result.source}{result.brand ? ' · ' + result.brand : ''}</div></div><Icon name="chevronRight" /></div>)}</div>}
-      {lookupPartial && lookupFor.toLocaleLowerCase() === lookup.trim().toLocaleLowerCase() && <div className="muted small" role="status">{nt('someSourcesUnavailable')}</div>}
-      {!looking && lookupFor.toLocaleLowerCase() === lookup.trim().toLocaleLowerCase() && !lookupResults.length && !lookupPartial && <div className="muted small">{nt('noFoodResults')}</div>}
+      {asked && asked.foods.length > 0 && <div className="list" style={{ margin: '8px 0' }}>{asked.foods.map(result => <div key={result.id} className="item" {...tappable(() => selectLookup(result))}><div className="grow"><div className="tt">{result.name}</div><div className="ss">{result.source}{result.brand ? ' · ' + result.brand : ''}</div></div><Icon name="chevronRight" /></div>)}</div>}
+      {!looking && <FoodLookupStatus lookup={asked} shown={!!asked && asked.foods.length > 0} />}
     </>}
     <label className="small muted" style={{ display: 'block' }}>{nt('foodName')}<TextField value={f.name} maxLength={80} onChange={set('name')} aria-label={nt('foodName')} /></label>
     <label className="small muted" style={{ display: 'block', marginTop: 10 }}>{nt('brand')}<TextField value={f.brand} maxLength={60} onChange={set('brand')} aria-label={nt('brand')} /></label>

@@ -2559,11 +2559,11 @@ const routes = {
     const wait = FOOD_SEARCH_BURST.take(limitAddress(req));
     if (wait) return tooMany(res, wait);
     const q = new URL(req.url, 'http://x').searchParams.get('q') || '';
-    if (q.trim().length < 2) return json(res, 200, { foods: [], available: { usda: !!process.env.USDA_API_KEY, openFoodFacts: true } });
+    if (q.trim().length < 2) return json(res, 200, { foods: [], available: { usda: !!process.env.USDA_API_KEY, openFoodFacts: true }, providers: {} });
     const key = process.env.USDA_API_KEY || '';
     const usdaAllowed = !key || !USDA_SEARCH_BUDGET.take('all');
     const result = await searchExternalFoods(q, { usdaKey: usdaAllowed ? key : '' });
-    if (!usdaAllowed) { result.available.usda = true; result.partial = true; }
+    if (!usdaAllowed) { result.available.usda = true; result.partial = true; result.providers.usda = { state: 'budget' }; }
     json(res, 200, result);
   },
 

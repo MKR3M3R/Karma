@@ -227,7 +227,7 @@ paths:
       operationId: searchNutritionFoods
       summary: Search public nutrition databases
       description: |
-        Public, read-only lookup in Open Food Facts and, when `USDA_API_KEY` is configured,
+        Public, read-only lookup in Open Food Facts (its search service, with the legacy search as a fallback) and, when `USDA_API_KEY` is configured,
         USDA FoodData Central. The USDA key stays on the server. Search is intended for an
         explicit user submission; the server rate limits callers. Results contain macros per
         100 g and identify their source. Some products omit fiber or are rejected when core
@@ -278,6 +278,31 @@ paths:
                   partial:
                     type: boolean
                     description: Present when one or more providers failed or were throttled.
+                  providers:
+                    type: object
+                    description: |
+                      What each source did for this search. `ok` answered (with `count` results),
+                      `error` failed (`reason`: timeout, network, http with its `status`, or
+                      parse), `throttled` was held back by the shared request limit, `budget`
+                      has used the server's hourly share, `not-configured` has no key. No foods
+                      with every queried source `ok` means nothing matched; with one in `error`
+                      it means the question could not be answered.
+                    properties:
+                      openFoodFacts:
+                        type: object
+                        properties:
+                          state: { type: string, enum: [ok, error, throttled] }
+                          via: { type: string, enum: [search, legacy, barcode, cache] }
+                          count: { type: integer }
+                          reason: { type: string, enum: [timeout, network, http, parse] }
+                          status: { type: integer }
+                      usda:
+                        type: object
+                        properties:
+                          state: { type: string, enum: [ok, error, budget, not-configured] }
+                          count: { type: integer }
+                          reason: { type: string, enum: [timeout, network, http, parse] }
+                          status: { type: integer }
   /api/health:
     get:
       tags: [meta]
