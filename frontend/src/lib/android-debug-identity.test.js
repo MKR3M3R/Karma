@@ -2,6 +2,7 @@
 // its default icon. It showed "openGym Test" and the old green icon, because the debug overlay
 // named it so and the default launcher icon was never recoloured. The fix is a sideloadDebug
 // overlay (highest priority, so no other build changes); these hold it, and hold what must stay.
+// The overlay's icon is now Karma's own (the new K, drawn by scripts/app-icons.mjs), not violet.
 import { readFileSync, existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
@@ -25,17 +26,21 @@ describe('the sideload debug APK is Karma', () => {
       }
     }
   })
-  it('uses the violet icon under the default icon\'s name, adaptive and for every density', () => {
+  it('carries the Karma icon under the default icon\'s name, adaptive and for every density', () => {
+    // The default launcher icon is Karma's (scripts/app-icons.mjs draws it); this overlay holds the
+    // same files so the debug build can never fall back to another icon.
     for (const n of ['ic_launcher', 'ic_launcher_round']) {
       const x = text(`sideloadDebug/res/mipmap-anydpi-v26/${n}.xml`)
-      expect(x).toContain('@color/ic_launcher_violet_background')
-      expect(x).toContain('@mipmap/ic_launcher_violet_foreground')
-      expect(x).not.toContain('@mipmap/ic_launcher_foreground')
+      expect(x).toContain('@mipmap/ic_launcher_background')
+      expect(x).toContain('@mipmap/ic_launcher_foreground')
+      expect(x).toContain('@drawable/ic_launcher_monochrome')
+      expect(x).not.toContain('violet')
     }
     for (const d of DENSITIES) {
-      expect(bytes(`sideloadDebug/res/mipmap-${d}/ic_launcher.png`).equals(bytes(`main/res/mipmap-${d}/ic_launcher_violet.png`)), d).toBe(true)
-      expect(bytes(`sideloadDebug/res/mipmap-${d}/ic_launcher_round.png`).equals(bytes(`main/res/mipmap-${d}/ic_launcher_violet_round.png`)), d + ' round').toBe(true)
+      expect(bytes(`sideloadDebug/res/mipmap-${d}/ic_launcher.png`).equals(bytes(`main/res/mipmap-${d}/ic_launcher.png`)), d).toBe(true)
+      expect(bytes(`sideloadDebug/res/mipmap-${d}/ic_launcher_round.png`).equals(bytes(`main/res/mipmap-${d}/ic_launcher_round.png`)), d + ' round').toBe(true)
     }
+    // Violet stays one of the alternate icons.
     expect(text('main/res/values/app_icons.xml')).toContain('<color name="ic_launcher_violet_background">#bf5af2</color>')
   })
 })

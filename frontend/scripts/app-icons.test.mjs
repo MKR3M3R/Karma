@@ -3,9 +3,10 @@
  * same icons as src/lib/app-icon-variants.js, or the picker would offer one the phone has not got. */
 import { describe, expect, it } from 'vitest'
 import { execFileSync } from 'node:child_process'
+import { inflateSync } from 'node:zlib'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
-import { DENSITIES, IOS_SIZE, PREVIEW, ROOT, draw, files, pngInfo, scene } from './app-icons.mjs'
+import { CORNER, DENSITIES, IOS_SIZE, PLACE, PREVIEW, ROOT, draw, files, glyph, monochrome, pngInfo, placed, scene } from './app-icons.mjs'
 import { APP_ICON_VARIANTS } from '../src/lib/app-icon-variants.js'
 
 const read = rel => readFileSync(join(ROOT, rel), 'utf8')
@@ -50,6 +51,116 @@ describe('generated icon files', () => {
     // The hand-made one goes through its own renderer, round cut included.
     const hw = APP_ICON_VARIANTS.find(v => v.id === 'halloween')
     expect(readFileSync(join(ROOT, `${RES}/mipmap-mdpi/ic_launcher_halloween_round.png`)).equals(draw(hw, 48, { round: true }))).toBe(true)
+  })
+})
+
+describe('the Karma K', () => {
+  const brand = [
+    [[110, 72], [218, 72], [153, 207], [48, 286]],
+    [[264, 72], [458, 72], [273, 224], [174, 224]],
+    [[165, 268], [270, 268], [132, 448], [28, 448]],
+    [[292, 268], [378, 268], [488, 448], [366, 448]],
+  ]
+  const DEFAULT = APP_ICON_VARIANTS.find(v => v.id === 'default')
+  const rgbAt = (buf, w, x, y, ch) => {
+    // The PNG is one deflated IDAT with filter 0 rows, as this script writes it.
+    const raw = inflateSync(Buffer.concat(idats(buf)))
+    const o = y * (w * ch + 1) + 1 + x * ch
+    return [...raw.subarray(o, o + ch)]
+  }
+  const idats = buf => {
+    const out = []
+    for (let p = 8; p < buf.length;) {
+      const len = buf.readUInt32BE(p), type = buf.toString('ascii', p + 4, p + 8)
+      if (type === 'IDAT') out.push(buf.subarray(p + 8, p + 8 + len))
+      p += 12 + len
+    }
+    return out
+  }
+
+  it('is the brand file\'s geometry, to the unit', () => {
+    expect(glyph()).toEqual(brand)
+    expect(read('resources/karma-symbol.svg')).toContain('fill="#7C3AED"')
+  })
+
+  it('sits in the icon the way the brand\'s app icon places it: 21/32 of the grid, centred', () => {
+    expect(PLACE).toEqual({ scale: 21 / 32, offset: 88 })
+    const [xs, ys] = [placed().flat().map(p => p[0]), placed().flat().map(p => p[1])]
+    expect([Math.min(...xs), Math.max(...xs)].map(Math.round)).toEqual([106, 408])
+    expect([Math.min(...ys), Math.max(...ys)].map(Math.round)).toEqual([135, 382])
+    // The brand's grid is what is centred; the ink of the K itself sits 2 units right of it.
+    expect(Math.abs((Math.min(...xs) + Math.max(...xs)) / 2 - 256)).toBeLessThan(3)
+  })
+
+  it('the default icon is #7C3AED running to #4C1D95 with a #A78BFA K', () => {
+    expect(DEFAULT).toMatchObject({ bg: '#7c3aed', bg2: '#4c1d95', fg: '#a78bfa' })
+    const icon = draw(DEFAULT, 512)
+    expect(rgbAt(icon, 512, 0, 0, 3)).toEqual([124, 58, 237])          // top left: #7C3AED
+    expect(rgbAt(icon, 512, 511, 511, 3)).toEqual([76, 29, 149])       // bottom right: #4C1D95
+    expect(rgbAt(icon, 512, 190, 160, 3)).toEqual([167, 139, 250])     // inside the K: #A78BFA
+  })
+
+  it('the legacy launcher icon is a rounded square, the round one a circle, both with alpha', () => {
+    const legacy = draw(DEFAULT, 192, { radius: CORNER })
+    expect(pngInfo(legacy).alpha).toBe(true)
+    expect(rgbAt(legacy, 192, 0, 0, 4)[3]).toBe(0)                       // the corner is cut
+    expect(rgbAt(legacy, 192, 96, 2, 4)[3]).toBe(255)
+    const round = draw(DEFAULT, 192, { round: true })
+    expect(rgbAt(round, 192, 3, 3, 4)[3]).toBe(0)
+  })
+
+  it('the adaptive layers: a gradient with no alpha, and the K alone on transparent', () => {
+    const bg = draw(DEFAULT, 108, { layer: 'bg' }), fg = draw(DEFAULT, 108, { layer: 'fg' })
+    expect(pngInfo(bg).alpha).toBe(false)
+    expect(pngInfo(fg).alpha).toBe(true)
+    expect(rgbAt(fg, 108, 2, 2, 4)[3]).toBe(0)
+    expect(rgbAt(fg, 108, 40, 34, 4)).toEqual([167, 139, 250, 255])
+    // The K stays inside the 66 dp circle Android promises to keep visible, in the 72 dp it shows.
+    const reach = Math.max(...placed().flat().map(([x, y]) => Math.hypot(x - 256, y - 256)))
+    expect(reach).toBeLessThan(256 * 66 / 72)
+  })
+
+  it('the themed (monochrome) icon is the same K, in white, in the 108 dp layer', () => {
+    const x = monochrome(placed())
+    expect(x).toContain('android:fillColor="#FFFFFFFF"')
+    expect(x).toContain('android:viewportWidth="768"')
+    expect((x.match(/M/g) || []).length).toBe(4)   // one path per polygon
+    expect(read(`${RES}/drawable/ic_launcher_monochrome.xml`)).toBe(x)
+    for (const rel of ['ic_launcher', 'ic_launcher_round']) {
+      expect(read(`${RES}/mipmap-anydpi-v26/${rel}.xml`)).toContain('@drawable/ic_launcher_monochrome')
+    }
+  })
+
+  it('the default icon\'s Android, iOS, PWA and sideload debug files are all there, at the sizes asked', () => {
+    for (const [dpi, f] of Object.entries(DENSITIES)) {
+      const png = (dir, name) => pngInfo(readFileSync(join(ROOT, `android/app/src/${dir}/res/mipmap-${dpi}/${name}.png`)))
+      expect(png('main', 'ic_launcher')).toMatchObject({ width: Math.round(48 * f), alpha: true })
+      expect(png('main', 'ic_launcher_round')).toMatchObject({ width: Math.round(48 * f), alpha: true })
+      expect(png('main', 'ic_launcher_foreground')).toMatchObject({ width: Math.round(108 * f), alpha: true })
+      expect(png('main', 'ic_launcher_background')).toMatchObject({ width: Math.round(108 * f), alpha: false })
+      expect(png('sideloadDebug', 'ic_launcher')).toMatchObject({ width: Math.round(48 * f) })
+      expect(png('sideloadDebug', 'ic_launcher_round')).toMatchObject({ width: Math.round(48 * f) })
+    }
+    expect(pngInfo(readFileSync(join(ROOT, 'ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png')))).toEqual({ width: 1024, height: 1024, alpha: false })
+    expect(pngInfo(readFileSync(join(ROOT, 'public/icon-180.png')))).toMatchObject({ width: 180, alpha: false })
+    expect(pngInfo(readFileSync(join(ROOT, 'public/icon-512.png')))).toMatchObject({ width: 512, alpha: false })
+  })
+
+  it('the alternate icons draw the same K in their own colours', () => {
+    for (const v of ALT.filter(a => !a.art)) {
+      const svg = read(`resources/icons/${v.id}.svg`)
+      expect(svg, v.id).toContain(`fill="${v.bg}"`)
+      expect(svg, v.id).toContain(`fill="${v.fg}"`)
+      expect((svg.match(/<polygon/g) || []).length, v.id).toBe(4)
+      expect(svg, v.id).not.toContain('<rect x=')   // no trace of the old dumbbell
+    }
+  })
+
+  it('resources/icon.svg is the default icon as a source for the store icons', () => {
+    const svg = read('resources/icon.svg')
+    expect(svg).toContain('stop-color="#7c3aed"')
+    expect(svg).toContain('stop-color="#4c1d95"')
+    expect(svg).toContain('fill="#a78bfa"')
   })
 })
 

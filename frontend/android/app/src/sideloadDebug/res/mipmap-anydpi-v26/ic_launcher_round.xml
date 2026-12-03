@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The sideload debug build's default icon: the Violet artwork (ic_launcher_violet*, written by
-     scripts/app-icons.mjs) under the default icon's name, so the installer and the launcher show
-     Karma's violet and not the old green. The other icon choices are untouched. -->
+<!-- Written by scripts/app-icons.mjs: Karma's icon as two layers (gradient, symbol). -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@color/ic_launcher_violet_background" />
+    <background>
+        <inset android:drawable="@mipmap/ic_launcher_background" android:inset="16.7%" />
+    </background>
     <foreground>
-        <inset android:drawable="@mipmap/ic_launcher_violet_foreground" android:inset="16.7%" />
+        <inset android:drawable="@mipmap/ic_launcher_foreground" android:inset="16.7%" />
     </foreground>
+    <!-- Android 13 themed icons (#311): the symbol alone. -->
     <monochrome android:drawable="@drawable/ic_launcher_monochrome" />
 </adaptive-icon>

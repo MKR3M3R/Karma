@@ -1,11 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 512 512">
-  <!-- openGym app icon "pink", written by scripts/app-icons.mjs (the glyph of resources/icon.svg). -->
+  <!-- Karma app icon "pink", written by scripts/app-icons.mjs (the K of resources/karma-symbol.svg). -->
   <rect width="512" height="512" fill="#ff375f"/>
   <g fill="#ffffff">
-    <rect x="80" y="242" width="352" height="28"/>
-    <rect x="80" y="199" width="36" height="114"/>
-    <rect x="131" y="169" width="47" height="174"/>
-    <rect x="334" y="169" width="47" height="174"/>
-    <rect x="396" y="199" width="36" height="114"/>
+    <polygon points="160.19,135.25 231.06,135.25 188.41,223.84 119.5,275.69"/>
+    <polygon points="261.25,135.25 388.56,135.25 267.16,235 202.19,235"/>
+    <polygon points="196.28,263.88 265.19,263.88 174.63,382 106.38,382"/>
+    <polygon points="279.63,263.88 336.06,263.88 408.25,382 328.19,382"/>
   </g>
 </svg>
