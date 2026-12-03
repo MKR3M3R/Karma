@@ -7,7 +7,7 @@
     </linearGradient>
   </defs>
   <rect width="512" height="512" fill="url(#bg)"/>
-  <g fill="#a78bfa">
+  <g fill="#eef1f6">
     <polygon points="160.19,135.25 231.06,135.25 188.41,223.84 119.5,275.69"/>
     <polygon points="261.25,135.25 388.56,135.25 267.16,235 202.19,235"/>
     <polygon points="196.28,263.88 265.19,263.88 174.63,382 106.38,382"/>

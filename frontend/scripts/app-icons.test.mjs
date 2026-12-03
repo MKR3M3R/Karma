@@ -92,12 +92,12 @@ describe('the Karma K', () => {
     expect(Math.abs((Math.min(...xs) + Math.max(...xs)) / 2 - 256)).toBeLessThan(3)
   })
 
-  it('the default icon is #7C3AED running to #4C1D95 with a #A78BFA K', () => {
-    expect(DEFAULT).toMatchObject({ bg: '#7c3aed', bg2: '#4c1d95', fg: '#a78bfa' })
+  it('the default icon is #7C3AED running to #4C1D95 with a #EEF1F6 K', () => {
+    expect(DEFAULT).toMatchObject({ bg: '#7c3aed', bg2: '#4c1d95', fg: '#eef1f6' })
     const icon = draw(DEFAULT, 512)
     expect(rgbAt(icon, 512, 0, 0, 3)).toEqual([124, 58, 237])          // top left: #7C3AED
     expect(rgbAt(icon, 512, 511, 511, 3)).toEqual([76, 29, 149])       // bottom right: #4C1D95
-    expect(rgbAt(icon, 512, 190, 160, 3)).toEqual([167, 139, 250])     // inside the K: #A78BFA
+    expect(rgbAt(icon, 512, 190, 160, 3)).toEqual([238, 241, 246])     // inside the K: #EEF1F6
   })
 
   it('the legacy launcher icon is a rounded square, the round one a circle, both with alpha', () => {
@@ -114,7 +114,7 @@ describe('the Karma K', () => {
     expect(pngInfo(bg).alpha).toBe(false)
     expect(pngInfo(fg).alpha).toBe(true)
     expect(rgbAt(fg, 108, 2, 2, 4)[3]).toBe(0)
-    expect(rgbAt(fg, 108, 40, 34, 4)).toEqual([167, 139, 250, 255])
+    expect(rgbAt(fg, 108, 40, 34, 4)).toEqual([238, 241, 246, 255])
     // The K stays inside the 66 dp circle Android promises to keep visible, in the 72 dp it shows.
     const reach = Math.max(...placed().flat().map(([x, y]) => Math.hypot(x - 256, y - 256)))
     expect(reach).toBeLessThan(256 * 66 / 72)
@@ -160,7 +160,7 @@ describe('the Karma K', () => {
     const svg = read('resources/icon.svg')
     expect(svg).toContain('stop-color="#7c3aed"')
     expect(svg).toContain('stop-color="#4c1d95"')
-    expect(svg).toContain('fill="#a78bfa"')
+    expect(svg).toContain('fill="#eef1f6"')
   })
 })
 

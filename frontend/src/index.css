@@ -4652,7 +4652,7 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 /* ---------------------------------------------------------- brand lockup -- */
 /* Karma lockup: fixed violet mark, theme-aware wordmark, intrinsic mark ratio at every size. */
 .brand-lockup{display:inline-flex;align-items:center;gap:.2em;font-weight:700;letter-spacing:-.036em;line-height:1.1;white-space:nowrap;unicode-bidi:isolate;direction:ltr}
-.brand-lockup-mark{display:block;height:1.07em;width:calc(1.07em * 352 / 174);flex:none;fill:#bf5af2}
+.brand-lockup-mark{display:block;height:1.07em;width:calc(1.07em * 460 / 376);flex:none;fill:#7c3aed}
 .brand-lockup-name{color:#eef1f6}
 :root[data-theme="light"] .brand-lockup-name{color:#12151b}
 

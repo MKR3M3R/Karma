@@ -9,10 +9,9 @@ const res = p => readFileSync(new URL('../../android/app/src/main/res/' + p, imp
 const launch = res('values/styles.xml').match(/<style name="AppTheme\.NoActionBarLaunch"[\s\S]*?<\/style>/)[0]
 
 describe('the Android launch theme', () => {
-  it('shows the violet icon on the brand dark in the Android 12+ splash', () => {
+  it('shows the default Karma icon on the brand dark in the Android 12+ splash', () => {
     expect(launch).toContain('<item name="windowSplashScreenBackground">#FF0C0E12</item>')
-    expect(launch).toContain('<item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_violet</item>')
-    expect(res('values/app_icons.xml')).toContain('<color name="ic_launcher_violet_background">#bf5af2</color>')
+    expect(launch).toContain('<item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>')
   })
   it('keeps the older splash picture on the same dark paper, with no lime in the theme', () => {
     expect(launch).toContain('<item name="android:background">@drawable/splash</item>')

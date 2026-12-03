@@ -719,7 +719,7 @@ it after every web-code change before building natively.
 
 Karma's icon is the K symbol of the brand kit: `frontend/resources/karma-symbol.svg` (four
 polygons in a 512 grid, the brand file as supplied) on a diagonal gradient from `#7C3AED` to
-`#4C1D95`, the K in `#A78BFA`. `node scripts/app-icons.mjs` draws every icon file from it and from
+`#4C1D95`, the K in `#EEF1F6`. `node scripts/app-icons.mjs` draws every icon file from it and from
 the list in `src/lib/app-icon-variants.js`, with no dependencies (it writes the PNGs itself, so
 the bytes are the same on every machine), and `--check` says whether the committed files still
 match:
@@ -739,7 +739,7 @@ match:
 
 To change the symbol, replace `resources/karma-symbol.svg` (only its polygons are read) and run
 the script. To change where the K sits or the legacy icon's corner, see `PLACE` and `CORNER` at
-the top of the script. The splash screens are still generated with
+the top of the script. The splash pictures (`res/drawable*/splash.png`, iOS `Splash.imageset`) carry the K in `#7C3AED` on `#0C0E12`, and the page's boot screen in `index.html` animates the same K. They are still generated with
 `npx @capacitor/assets@3.0.5 generate --splashBackgroundColor '#0c0e12'` on a machine with the
 tooling (it pulls in an old Capacitor CLI and sharp, so `npx` fetches it for that one run); that
 tool also rewrites the launcher icons from `resources/icon.svg`, so run `node scripts/app-icons.mjs`
