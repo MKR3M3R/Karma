@@ -20,6 +20,9 @@ import { fmtNum } from './format.js'
 import { planHash } from './coach.js'
 import { waitingProposal } from '../../../api/coach/core/pending.js'
 import { t } from './i18n.js'
+import { reviewOf } from '../../../api/coach/core/nutrition-review.js'
+import { readingText } from './nutrition-check.js'
+import { ck } from './nutrition-check-ui.js'
 
 const DELAY = 2200      // long enough to see "the Coach is thinking…", short enough to forgive
 
@@ -207,6 +210,26 @@ export const demoDebrief = (S, workoutId) => {
   if (!(S.workouts || []).some(w => w && w.d)) throw Object.assign(new Error(t('There’s no workout to look at yet. Log one first.')), { status: 409, code: 'noworkout' })
   return start('debrief', () => buildDebrief(S, workoutId))
 }
+// The diet check in the demo: no model, so the app's own rule-based reading (core/nutrition-review.js)
+// stands in, from the seeded profile's real weigh-ins and meals. With too few records it refuses
+// before the job starts, with the same words the real one uses.
+export const demoNutrition = S => {
+  const review = reviewOf(S, Date.now())
+  if (review.status !== 'ready') throw Object.assign(new Error(readingText('insufficient:' + review.missing.join(','))), { status: 409, code: 'nodata' })
+  const a = review.advice
+  if (!a) throw Object.assign(new Error(t('I looked through everything and there is nothing I would change right now. Keep it up, and ask me again after a few more sessions.')), { status: 409, code: 'nochange' })
+  return start('nutrition', () => ({
+    id: 'demo-nutrition-' + Date.now().toString(36), kind: 'nutrition', createdAt: Date.now(), expiresAt: Date.now() + 864e5,
+    planHash: planHash(S), iteration: 1, prev: waitingProposal(pending),
+    summary: ck('title') + ': ' + a.from.kcal + ' → ' + a.to.kcal + ' kcal',
+    situation: 'weight ' + review.weight.perWeek + ' kg/week · intake ' + review.intake.kcal + ' kcal/day',
+    evidence: ['weight ' + review.weight.perWeek + ' kg/week (' + review.weight.n + ')', review.intake.kcal + ' kcal/day (' + review.intake.days + ')'],
+    adjust: { from: a.from, to: a.to }, timing: [],
+    why: 'Demo: the rule-based reading, no AI model.', impact: '2 to 3 weeks', confidence: 'low',
+    period: { from: review.window.from, to: review.window.to }, goal: review.goal || null,
+    professional: review.professional.length ? { reasons: review.professional, note: null } : null
+  }))
+}
 // The demo has no model behind it: a question gets a sample answer that says so.
 export const demoAsk = (S, text) => start('ask', () => ({
   id: 'demo-ask-' + Date.now().toString(36), kind: 'ask', createdAt: Date.now(), expiresAt: Date.now() + 864e5,
@@ -238,7 +261,7 @@ export const demoAdapt = (S, { today, entry, reason, activeId } = {}) => start('
     changes,
   }
 })
-export const demoResolve = () => { pending = pending?.kind === 'ask' || pending?.kind === 'adapt' ? waitingProposal(pending.prev) : null; return { ok: true } }
+export const demoResolve = () => { pending = pending?.kind === 'ask' || pending?.kind === 'adapt' || pending?.kind === 'nutrition' ? waitingProposal(pending.prev) : null; return { ok: true } }
 export const demoDisclosure = () => ({
   provider: 'demo', providerLabel: t('the configured AI provider'),
   categories: ['plan', 'training', 'bodyweight', 'profile', 'prefs'], version: 1

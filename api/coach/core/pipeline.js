@@ -17,6 +17,7 @@ import { extractJSON, contractOK } from './parse.js';
 import { classifyFailure, redact } from './failure.js';
 import { validatePlan, validateReview, validateDebrief, validateAsk, validateAdapt } from './validate.js';
 import { isChangeList, changesOntoPlan } from './refine-changes.js';
+import { validateNutrition, nutritionGate } from './nutrition-review.js';
 
 /**
  * One attempt: prompt → provider → parse → validate.
@@ -25,6 +26,9 @@ import { isChangeList, changesOntoPlan } from './refine-changes.js';
  *        | { ok:false, errorClass:string, detail?:string, repairable?:boolean, errors?:string[], raw?:string }}
  */
 export async function attemptOnce({ adapter, cfg, kind, payload, model, timeoutMs, invokeOpts = {} }, repair) {
+  // A diet check with nothing shared, or too few records, is answered here: no provider is asked,
+  // nothing is spent, and nothing is made up (core/nutrition-review.js).
+  if (kind === 'nutrition') { const gate = nutritionGate(payload); if (gate) return gate; }
   // HTTP providers get the rules/payload split (prefix caching, schema-constrained decoding);
   // the runtime-backed CLIs still get one flat prompt — they have no message roles to split over.
   const parts = buildPromptParts(kind, payload, repair);
@@ -87,6 +91,8 @@ export async function attemptOnce({ adapter, cfg, kind, payload, model, timeoutM
       ? validateAsk(parsed.value, payload, { customIds, equipment, offered, noDumbbells, machines })
       : kind === 'adapt'
       ? validateAdapt(parsed.value, payload.today, { customIds, equipment, offered, noDumbbells, machines })
+      : kind === 'nutrition'
+      ? validateNutrition(parsed.value, payload)
       : validatePlan(answer, {
       customIds, equipment, offered, noDumbbells, machines,
       workingWeights: payload.history?.workingWeights,

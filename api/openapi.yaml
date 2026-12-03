@@ -4296,6 +4296,44 @@ paths:
         '429': { $ref: '#/components/responses/CoachRefused' }
         '503': { $ref: '#/components/responses/CoachOff' }
 
+  /api/coach/nutrition:
+    post:
+      tags: [coach]
+      operationId: postCoachNutrition
+      summary: Check the nutrition targets against the body's response
+      description: |
+        Queues a `nutrition` job: the diet check. The Coach reads aggregates of the profile's own
+        records (weekly weight, body measurements, average calories and macros of the days that
+        look completely logged, training load, the current targets) and answers with at most one
+        complete set of new daily targets, the data and period it rests on, the reasoning and the
+        expected impact. The answer is a pending proposal of kind `nutrition`; the client applies
+        the targets only after the person confirms, and resolves the proposal.
+
+        Nothing is sent to a provider unless the profile shares Nutrition with the Coach (a switch
+        under What the Coach sees, off until switched on), and a profile with too few records
+        (fewer than four weigh-ins over two weeks, fewer than seven logged days) gets a `nochange`
+        outcome whose reading names what is missing, without a provider being asked. Calorie
+        targets are held to a safe envelope (never under 1,200 kcal, within 15% of where they
+        stand, one step of at most 300 kcal or 10%) by the validator, whatever the model says.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                lang:
+                  type: string
+                  pattern: '^[A-Za-z]{2,3}([-_][A-Za-z0-9]{2,8})?$'
+                  description: The language the app is showing, which the Coach answers in.
+      responses:
+        '202': { $ref: '#/components/responses/CoachJobQueued' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/CoachRefused' }
+        '409': { $ref: '#/components/responses/CoachRefused' }
+        '429': { $ref: '#/components/responses/CoachRefused' }
+        '503': { $ref: '#/components/responses/CoachOff' }
+
   /api/coach/debrief:
     post:
       tags: [coach]

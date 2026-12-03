@@ -140,6 +140,12 @@ Entries dated 2026-11-26 and 2026-11-27 below are the Codex-environment record (
 - Not possible offline: photos and scanned PDFs (no OCR without a heavy dependency); the app says so and points to copy and paste. Not validated on a device or an Android build; the live USDA and Open Food Facts search is still unverified.
 - Tests: see the delivery report for the commands actually run.
 
+### 2026-12-02 - Food search made honest, and the Coach's diet check
+
+- Branch `claude/karma-food-search-coach`. Food search: a phone without a paired server no longer fails silently (root causes in `docs/NUTRITION-FOOD-SEARCH.md`: the request was refused before it left the phone and the error showed as "no results"; the legacy Open Food Facts text endpoint answered 503 from a GitHub runner while the search service answered 200). Each source now reports its own state, and the picker tells empty from unreachable.
+- Coach: new diet check (`docs/AI_COACH.md`, "The diet check"): trend and intake reading from the person's own records, bounded suggestions, accept only after confirmation, rule-based answer with no AI provider, a new off-by-default "Nutrition" share switch.
+- Not validated on a device; live providers were probed once from a runner only.
+
 ## Current working tree
 
 - Branch: `claude/karma-pr11-integration`, worktree `work/karma-integration`, five local commits on top of PR #11's head `8fcc637d87b78fccd8f230591b246190771731a5` (base `dbb2abd764e9333a8e6f952549e0cbf38380539c`): `19ec35ec` (the 35 Codex files plus the Claude audit fixes listed in the 2026-11-28 entry) a second (regenerated `website/api.html` and this document), a third (`aeca38bc`, remaining greens in cards and widgets), a fourth (`1aa3a606`, the green audit in this log) and a fifth (Android violet defaults, the iOS UI-test language pin and this log; its hash is in the delivery report). The branch has no upstream and has not been pushed.

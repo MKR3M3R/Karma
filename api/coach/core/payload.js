@@ -14,6 +14,7 @@ import { glyphStr } from './glyphs.js';
 import { LIBRARY, LIB_BY_ID, libraryHas, libraryName, librarySlice, swapSlice, isStretch, MAX_LIBRARY, ownsNoDumbbells, gymMachines } from './library.js';
 import { muscleLoad, gymOf, challengesOf, recordsOf, measurementsOf, healthOf, rotationOf } from './context.js';
 import { shareOf } from './categories.js';
+import { nutritionPayload } from './nutrition-review.js';
 import { asksForBodyweight, cleanHits } from './routine-library.js';
 
 export const CONTRACT = 1;
@@ -607,7 +608,7 @@ export function workoutMeta(S, workoutId) {
  * an HMAC on its instance secret (api/coach/handle.js), the phone draws a random one once and
  * keeps it. Either way it is 16 characters and never the uid.
  */
-export const TASKS = ['create', 'review', 'debrief', 'ask', 'adapt'];
+export const TASKS = ['create', 'review', 'debrief', 'ask', 'adapt', 'nutrition'];
 // Why someone asks the Coach about an exercise in the middle of a workout (the `adapt` job).
 export const ADAPT_REASONS = ['pain', 'busy', 'short', 'great', 'tired', 'other'];
 export const ADAPT_RECENT = 3;
@@ -638,6 +639,15 @@ export function build(S, opts = {}) {
     coachProfile: profile && typeof profile === 'object' ? cleanProfile(profile) : null,
     plan: cleanPlan(S, now)
   };
+  // The diet check reads no plan and no library: the person's goal, and, only when they share
+  // Nutrition with the Coach, the aggregates core/nutrition-review.js builds (no food names).
+  // `nutrition: null` is "not shared"; the pipeline answers that without asking a model.
+  if (opts.kind === 'nutrition') {
+    const lean = { coach_contract: p.coach_contract, task: 'nutrition', meta: p.meta };
+    if (p.coachProfile) lean.coachProfile = { goal: p.coachProfile.goal ?? null, limitations: p.coachProfile.limitations ?? '' };
+    lean.nutrition = shareOf(S).nutrition ? nutritionPayload(S, now) : null;
+    return lean;
+  }
   // The newer picture (core/context.js): weekly sets and recovery per muscle, the active gym's
   // loading, this month's challenges. Each only when there is something in it; a debrief reads
   // one session and gets none of it.

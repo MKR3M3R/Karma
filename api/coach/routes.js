@@ -161,6 +161,19 @@ export function coachRoutes({ json, readBody, readSession, requireAdmin }) {
       } catch (e) { failEnqueue(res, e); }
     },
 
+    // The diet check: weight, measurements, food and training read together, and at most one set of
+    // new daily targets, which the person accepts or not. Nothing is sent but aggregates, and only
+    // when they share Nutrition with the Coach (core/categories.js); with too few records the job
+    // answers without asking the provider (core/nutrition-review.js nutritionGate).
+    'POST /api/coach/nutrition': async (req, res) => {
+      const user = guard(req, res); if (!user) return;
+      const body = await readBody(req);
+      try {
+        const job = jobs.enqueue(user.id, { kind: 'nutrition', lang: body.lang });
+        json(res, 202, { job });
+      } catch (e) { failEnqueue(res, e); }
+    },
+
     /* How this profile sits against everyone else on the instance who opted in: medians only,
        at least three people, and nothing for a profile that does not share itself. */
     'GET /api/coach/cohort': async (req, res) => {

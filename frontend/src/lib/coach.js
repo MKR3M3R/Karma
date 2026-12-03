@@ -22,6 +22,7 @@ import { POLICIES, POLICY_NAME, POLICY_DESC } from './progression.js'
 import { newProgramme, programmeById, saveProgramme, normalizeProgramme } from './programmes.js'
 import { ownRowsOf, cleanOwnRow, ownRowsLine } from './warmup-ramp.js'
 import { t, tn } from './i18n.js'
+import { ck } from './nutrition-check-ui.js'
 import { snapshotKey } from './sync-merge.js'
 import { scheduleModeOf, startNewPass } from './rotation.js'
 import { queueOf } from './queue.js'
@@ -84,6 +85,7 @@ export const CATEGORY_TEXT = {
 }
 // The categories each person switches on or off (api/coach/core/categories.js OPTIONAL_CATEGORIES).
 export const OPTIONAL_TEXT = {
+  nutrition: () => [ck('optTitle'), ck('optSub')],
   records: () => [t('Strength trends'), t('Estimated one-rep maxes of your main lifts over the last twelve weeks.')],
   measurements: () => [t('Body measurements'), t('Your latest measurements and the ones from about eight weeks before.')],
   health: () => [t('Health and how you feel'), t('Daily check-ins, sleep, resting heart rate, HRV and steps from your phone, and blood pressure. Off until you switch it on.')]

@@ -32,8 +32,12 @@ import {
 } from '../lib/coach.js'
 import { AdaptProposal, adaptTitle } from '../components/WorkoutCoachSheet.jsx'
 import { insightsFor, sessionInsights } from '../lib/coach-insights.js'
-import { useCoachStatus, requestReview, requestDebrief, requestPlan, refinePlan, askCoach, resolvePending, cohortStats, setCohortShare, jobErrorText, awaitedJob, settleAwaited, JOB_ERRORS, ensureAiConsent, isDeclined } from '../lib/coach-api.js'
+import { useCoachStatus, requestNutrition, requestReview, requestDebrief, requestPlan, refinePlan, askCoach, resolvePending, cohortStats, setCohortShare, jobErrorText, awaitedJob, settleAwaited, JOB_ERRORS, ensureAiConsent, isDeclined } from '../lib/coach-api.js'
 import { AiConsentSection } from '../components/CoachConsentSheet.jsx'
+import { NutritionCard, NutritionBody } from '../components/NutritionCheck.jsx'
+import { readingText, targetsText } from '../lib/nutrition-check.js'
+import { ck } from '../lib/nutrition-check-ui.js'
+import { shareOf } from '../../../api/coach/core/categories.js'
 import { ActionCards, Sources } from '../components/CoachActions.jsx'
 import { CoachSeesSection } from '../components/CoachSees.jsx'
 import { useCoachGate } from '../lib/use-coach-gate.js'
@@ -112,7 +116,7 @@ export default function CoachChat() {
           // line for that class yet.
           ? { role: 'coach', kind: 'error', text: jobErrorText(cls, lastError?.detail, last?.message) }
           : { role: 'coach', kind: 'nochange', text: last?.reading
-            ? last.reading
+            ? (last.kind === 'nutrition' ? readingText(last.reading) : last.reading)
             : t('I looked through everything and there is nothing I would change right now. Keep it up, and ask me again after a few more sessions.') })
       }
     })
@@ -180,6 +184,16 @@ export default function CoachChat() {
   const askDebrief = () => ask(() => requestDebrief(lastWorkout?.id || null), lastWorkout?.name
     ? t('How did my {0} session go?', lastWorkout.name)
     : t('How did my last workout go?'))
+  // The diet check reads weight, food and targets, which are only sent when the person shares
+  // Nutrition with the Coach: the first time, that is asked here, in plain words, before anything leaves.
+  const askNutrition = () => {
+    const go = () => ask(() => requestNutrition(), ck('user'))
+    if (shareOf(S).nutrition) return go()
+    confirmSheet({
+      title: ck('shareTitle'), message: ck('shareMsg'), confirmText: ck('shareYes'),
+      onConfirm: () => { update(s => { s.coach = s.coach || emptyCoach(); s.coach.share = { ...(s.coach.share || {}), nutrition: true } }); go() }
+    })
+  }
   const askNewPlan = () => ask(() => requestPlan(coach.profile), t('Build me a fresh plan from my answers.'))
   const askImprove = r => ask(
     () => requestReview(t('Focus only on my routine “{0}”. Improve it: exercise choice, order, sets and reps, rep ranges, progression. Leave the other routines alone.', r.name)),
@@ -202,6 +216,7 @@ export default function CoachChat() {
     <h3>{t('Coach')}</h3>
     <div className="sect-b">
       {idle && <Row icon="sparkles" iconTint="var(--acc)" title={t('Ask for a review')} subtitle={t('What would the Coach change after your last sessions?')} accessory="chevron" onClick={() => { close(); askReview() }} />}
+      {idle && <Row icon="flame" iconTint="var(--orange)" title={ck('ask')} subtitle={ck('askSub')} accessory="chevron" onClick={() => { close(); askNutrition() }} />}
       {idle && !!lastWorkout && <Row icon="checkCircle" iconTint="var(--green)" title={t('Review my last workout')} subtitle={t('What went well, what to watch, what to do next time')} accessory="chevron" onClick={() => { close(); askDebrief() }} />}
       {idle && !!(S.routines || []).length && <Row icon="wrench" iconTint="var(--orange)" title={t('Improve a routine')} subtitle={t('Pick one; the Coach works on just that')} accessory="chevron" onClick={() => { close(); pickRoutine() }} />}
       {community && <Row icon="person" iconTint="var(--teal)" title={t('Compare with others here')} subtitle={t('Anonymous medians from this instance')} accessory="chevron" onClick={() => { close(); showCohort() }} />}
@@ -253,7 +268,8 @@ export default function CoachChat() {
       {pending && !job && pending.kind === 'adapt' && <div className="msg coach" style={{ maxWidth: '100%', width: '100%' }}>
         <AdaptProposal p={pending} onDone={refresh} />
       </div>}
-      {pending && !job && pending.kind !== 'ask' && pending.kind !== 'adapt' && (pending.kind === 'create'
+      {pending && !job && pending.kind === 'nutrition' && <NutritionCard p={pending} S={S} update={update} toast={toast} refresh={refresh} onAgain={askNutrition} />}
+      {pending && !job && pending.kind !== 'ask' && pending.kind !== 'adapt' && pending.kind !== 'nutrition' && (pending.kind === 'create'
         ? <PlanCard p={pending} S={S} update={update} toast={toast} nav={nav} refresh={refresh} />
         : pending.kind === 'debrief'
           ? <DebriefCard p={pending} S={S} update={update} toast={toast} refresh={refresh} />
@@ -266,6 +282,7 @@ export default function CoachChat() {
       {idle && !busy && <div className="chips-row">
         <button className="qchip" onClick={askReview}><Icon name="sparkles" />{t('Review my training')}</button>
         {!!lastWorkout && <button className="qchip" onClick={askDebrief}><Icon name="checkCircle" />{t('Last workout')}</button>}
+        <button className="qchip" onClick={askNutrition}><Icon name="flame" />{ck('chip')}</button>
         {!!(S.routines || []).length && <button className="qchip" onClick={pickRoutine}><Icon name="wrench" />{t('Improve a routine')}</button>}
         {community && <button className="qchip" onClick={showCohort}><Icon name="person" />{t('Compare')}</button>}
       </div>}
@@ -333,7 +350,7 @@ function Typing({ S, kind, coachLocal, config }) {
     // local model rather than something wrong; the next line already warns it takes longer.
     eta = local ? '' : t('This usually takes a minute or two.')
   }
-  const doing = kind === 'create' ? t('Building your plan…') : kind === 'debrief' ? t('Looking at that session…') : kind === 'ask' ? t('Thinking about your question…') : kind === 'adapt' ? t('Looking at your workout…') : t('Reading your training…')
+  const doing = kind === 'create' ? t('Building your plan…') : kind === 'debrief' ? t('Looking at that session…') : kind === 'ask' ? t('Thinking about your question…') : kind === 'adapt' ? t('Looking at your workout…') : kind === 'nutrition' ? ck('typing') : t('Reading your training…')
   return <div className="msg coach">
     <div className="bub typing"><i /><i /><i /></div>
     <div className="typing-eta">
@@ -650,6 +667,11 @@ function DebriefCard({ p, S, update, toast, refresh }) {
 
 /* ---------------------------------- what was decided ---------------------------------- */
 
+/** How a diet check ended, as a label and a style for the recap chip. */
+const nutritionState = e => e.status === 'applied' ? { cls: 'yes', text: ck('recapApplied') }
+  : e.status === 'declined' ? { cls: 'no', text: ck('recapDeclined') }
+    : e.status === 'again' ? { cls: 'mix', text: ck('recapAgain') } : { cls: 'mix', text: ck('recapRead') }
+
 /** A decided proposal, folded: one line of what it was and what you did, and a way back in. */
 function Recap({ entry, S, openSheet }) {
   const open = () => openSheet(() => <ProposalDetail entry={entry} S={S} />)
@@ -657,14 +679,15 @@ function Recap({ entry, S, openSheet }) {
   const acc = decisions.filter(d => d.status === 'accepted').length
   const rej = decisions.length - acc
   const kind = entry.kind
-  const eyebrow = kind === 'create' ? t('Plan') : kind === 'debrief' ? t('Workout debrief') : kind === 'adapt' ? t('For this workout') : t('Suggestions')
-  const state = kind === 'debrief' ? null
+  const eyebrow = kind === 'create' ? t('Plan') : kind === 'debrief' ? t('Workout debrief') : kind === 'adapt' ? t('For this workout') : kind === 'nutrition' ? ck('historyKind') : t('Suggestions')
+  const state = kind === 'nutrition' ? nutritionState(entry) : kind === 'debrief' ? null
     : entry.dismissed ? { cls: 'no', text: t('Declined') }
       : kind === 'create' ? { cls: 'yes', text: t('Imported') }
         : rej ? { cls: 'mix', text: t('{0} accepted · {1} declined', acc, rej) } : { cls: 'yes', text: t('{0} accepted', acc) }
   const title = kind === 'create' ? (entry.bundle?.name || t('Coach plan'))
     : kind === 'debrief' ? (entry.workout?.name || t('Workout')) + (entry.score != null ? ` · ${entry.score}/10` : '')
-      : tn('{0} suggestion', '{0} suggestions', decisions.length)
+      : kind === 'nutrition' ? (entry.adjust ? targetsText(entry.adjust.to) : ck('title'))
+        : tn('{0} suggestion', '{0} suggestions', decisions.length)
   return <button className="recap" onClick={open}>
     <div className="recap-top">
       <span className="pcard-eyebrow">{eyebrow}</span>
@@ -689,9 +712,9 @@ function ProposalDetail({ entry, S }) {
   const weekDays = useMemo(() => new Set(Object.keys(b?.week || {}).map(Number)), [b])
   return <div className="pdetail">
     <div className="pcard-hd" style={{ paddingInline: 0 }}>
-      <div className="pcard-eyebrow">{kind === 'create' ? t('Plan') : kind === 'debrief' ? t('Workout debrief') : kind === 'adapt' ? t('For this workout') : t('Suggestions')} · {fmtDate(isoOf(new Date(entry.at)))}</div>
-      <h2 className="pcard-h">{kind === 'create' ? (b?.name || t('Coach plan')) : kind === 'debrief' ? (entry.workout?.name || t('Workout')) : tn('{0} suggestion', '{0} suggestions', entry.decisions?.length || 0)}</h2>
-      {!!entry.summary && <p className="pcard-sum">{entry.summary}</p>}
+      <div className="pcard-eyebrow">{kind === 'create' ? t('Plan') : kind === 'debrief' ? t('Workout debrief') : kind === 'adapt' ? t('For this workout') : kind === 'nutrition' ? ck('historyKind') : t('Suggestions')} · {fmtDate(isoOf(new Date(entry.at)))}</div>
+      <h2 className="pcard-h">{kind === 'create' ? (b?.name || t('Coach plan')) : kind === 'debrief' ? (entry.workout?.name || t('Workout')) : kind === 'nutrition' ? ck('title') : tn('{0} suggestion', '{0} suggestions', entry.decisions?.length || 0)}</h2>
+      {!!entry.summary && kind !== 'nutrition' && <p className="pcard-sum">{entry.summary}</p>}
       {entry.dismissed && <p className="pcard-sum" style={{ color: 'var(--red)' }}>{t('You declined this.')}</p>}
       {!!entry.evidence?.sessions && <p className="pcard-sum" style={{ fontSize: 'var(--fs-footnote)' }}>
         {t('Based on your last {0} sessions', entry.evidence.sessions)}{entry.evidence.from ? ` · ${fmtDate(entry.evidence.from)} – ${fmtDate(entry.evidence.to)}` : ''}
@@ -723,6 +746,10 @@ function ProposalDetail({ entry, S }) {
       <span className={'recap-state ' + (d.status === 'accepted' ? 'yes' : 'no')}>{d.status === 'accepted' ? t('Accepted') : t('Declined')}</span>
     </div>)}
     {kind === 'debrief' && <DebriefBody p={entry} S={S} />}
+    {kind === 'nutrition' && <>
+      <NutritionBody p={entry} />
+      <p className="pcard-sum" style={{ fontSize: 'var(--fs-footnote)' }}>{nutritionState(entry).text}{entry.applied ? ' · ' + targetsText(entry.applied.from) + ' → ' + targetsText(entry.applied.to) : ''}</p>
+    </>}
     {kind === 'revert' && <p className="pcard-sum">{t('Reverted the last Coach changes.')}</p>}
     <div style={{ height: 10 }} />
   </div>
@@ -731,7 +758,7 @@ function ProposalDetail({ entry, S }) {
 /** Every proposal ever made, newest first. Nothing the Coach said is gone after a decision. */
 function HistorySheet({ S, close, openSheet }) {
   const log = [...(S.coach?.log || [])].reverse()
-  const icon = { create: ['clipboard', 'var(--indigo)'], review: ['sparkles', 'var(--acc)'], debrief: ['checkCircle', 'var(--green)'], revert: ['reset', 'var(--blue)'], adapt: ['dumbbell', 'var(--orange)'] }
+  const icon = { create: ['clipboard', 'var(--indigo)'], review: ['sparkles', 'var(--acc)'], debrief: ['checkCircle', 'var(--green)'], revert: ['reset', 'var(--blue)'], adapt: ['dumbbell', 'var(--orange)'], nutrition: ['flame', 'var(--orange)'] }
   return <div className="chat-menu">
     <h3>{t('Everything the Coach proposed')}</h3>
     {!log.length && <div className="chat-empty">{t('Nothing yet. Every plan, suggestion and debrief will be kept here, whether you said yes or no.')}</div>}
@@ -743,8 +770,10 @@ function HistorySheet({ S, close, openSheet }) {
         const title = e.kind === 'create' ? (e.bundle?.name || t('Coach plan')) + (e.iteration > 1 ? ` · ${t('Revision {0}', e.iteration)}` : '')
           : e.kind === 'debrief' ? t('Debrief: {0}', e.workout?.name || t('Workout')) + (e.score != null ? ` · ${e.score}/10` : '')
             : e.kind === 'revert' ? t('Reverted the last Coach changes.')
-              : tn('{0} suggestion', '{0} suggestions', n)
+              : e.kind === 'nutrition' ? ck('historyKind') + (e.adjust ? ' · ' + targetsText(e.adjust.to) : '')
+                : tn('{0} suggestion', '{0} suggestions', n)
         const sub = fmtDate(isoOf(new Date(e.at))) + ' · ' + (e.kind === 'debrief' ? String(e.summary || '').slice(0, 60)
+          : e.kind === 'nutrition' ? nutritionState(e).text
           : e.dismissed ? t('Declined') : e.kind === 'create' ? t('Imported') : e.kind === 'revert' ? '' : t('{0} accepted · {1} declined', acc, n - acc))
         return <Row key={e.id} icon={ic} iconTint={tint} title={title} subtitle={sub} accessory="chevron"
           onClick={() => { close(); openSheet(() => <ProposalDetail entry={e} S={S} />) }} />

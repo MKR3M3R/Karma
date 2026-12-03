@@ -113,6 +113,8 @@ export const localRefine = async (S, text) => {
   const pendingCreate = d.pending && d.pending.kind === 'create' ? d.pending : null
   return start(S, 'create', { refine: String(text || '').slice(0, coachLimits(d).maxMessageLen), previous: pendingCreate?.bundle || null, iteration: (pendingCreate?.iteration || 1) + 1 })
 }
+// The diet check (the `nutrition` job): the same pipeline, the aggregates of the person's records.
+export const localNutrition = S => start(S, 'nutrition', {})
 export const localDebrief = (S, workoutId) => start(S, 'debrief', { workoutId: workoutId || null })
 export const localAsk = async (S, text, today, vitals, routines) => {
   const d = await loadCoachDevice()
@@ -160,7 +162,7 @@ const deviceZone = () => { try { return Intl.DateTimeFormat().resolvedOptions().
 // A read answer gives back the proposal it was asked beside, as the server does.
 export async function localResolve() {
   const d = await loadCoachDevice()
-  await saveCoachDevice({ pending: d.pending?.kind === 'ask' || d.pending?.kind === 'adapt' ? waitingProposal(d.pending.prev) : null })
+  await saveCoachDevice({ pending: d.pending?.kind === 'ask' || d.pending?.kind === 'adapt' || d.pending?.kind === 'nutrition' ? waitingProposal(d.pending.prev) : null })
   return { ok: true }
 }
 export async function localForget() { job = null; lastError = null; await saveCoachDevice({ pending: null, daily: null, reviewedAt: null }); return { ok: true } }
@@ -262,7 +264,7 @@ async function run(S, kind, opts, d, adapter) {
     id: job.id, kind: as, createdAt: Date.now(), expiresAt: Date.now() + PENDING_DAYS * 86400000,
     planHash: planHash(S), iteration: opts.iteration || 1,
     ...(kind === 'debrief' ? { workout: workoutMetaOf(S, opts.workoutId) } : {}),
-    ...(as === 'ask' || as === 'adapt' ? { prev: waitingProposal((await loadCoachDevice()).pending) } : {}),
+    ...(as === 'ask' || as === 'adapt' || as === 'nutrition' ? { prev: waitingProposal((await loadCoachDevice()).pending) } : {}),
     ...(as !== kind ? { from: kind } : {}),
     ...(kind === 'adapt' ? { activeId: opts.activeId || null, focus: payload.focus } : {}),
     ...attempt.result

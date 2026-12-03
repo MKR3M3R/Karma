@@ -8,7 +8,7 @@
    Never an older answer, and never one that has run out meanwhile. */
 export function waitingProposal(p, now = Date.now()) {
   if (!p) return null;
-  // Changes for a workout in progress (`adapt`) belong to that workout, not to the next question.
-  if (p.kind === 'ask' || p.kind === 'adapt') return waitingProposal(p.prev, now);
+  // Changes for a workout in progress (`adapt`) belong to that workout, not to the next question; a diet check (`nutrition`) is read beside whatever else is waiting, like an answer.
+  if (p.kind === 'ask' || p.kind === 'adapt' || p.kind === 'nutrition') return waitingProposal(p.prev, now);
   return p.expiresAt && p.expiresAt < now ? null : p;
 }

@@ -102,6 +102,16 @@ const _refinePlan = async text => DEMO ? (await demo()).demoRefine(S()) : LOCAL(
 export const refinePlan = (...a) => asked(_refinePlan)(...a).then(track)
 const _requestDebrief = async workoutId => DEMO ? (await demo()).demoDebrief(S(), workoutId) : LOCAL() ? (await local()).localDebrief(S(), workoutId) : api('/api/coach/debrief', { method: 'POST', body: JSON.stringify({ workoutId: workoutId || null, lang: getLang() }) })
 export const requestDebrief = (...a) => asked(_requestDebrief)(...a).then(track)
+// The diet check (the `nutrition` job). A server reads the profile it holds, so what the person
+// logged a moment ago is pushed first: a weigh-in or a switch turned on under What the Coach sees
+// would otherwise still be in the debounce when the job reads the state.
+const _requestNutrition = async () => {
+  if (DEMO) return (await demo()).demoNutrition(S())
+  if (LOCAL()) return (await local()).localNutrition(S())
+  try { await useStore.getState().pushState() } catch { /* an owed copy stays owed; the request still goes */ }
+  return api('/api/coach/nutrition', { method: 'POST', body: JSON.stringify({ lang: getLang() }) })
+}
+export const requestNutrition = (...a) => asked(_requestNutrition)(...a).then(track)
 // A question in the chat, answered in words (the `ask` job). The session running here goes along
 // (lib/coach-context.js): the server never holds it.
 // Routines from the library that match the question (lib/routine-library.js), so the Coach can

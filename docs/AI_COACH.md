@@ -401,6 +401,24 @@ you say yes, and the plan-shaped ones go through the same validators as everythi
 Catalogue ids only, checked against your equipment. A question gets a library slice to pick from
 (only exercises that need nothing, when it asks for bodyweight).
 
+### The diet check
+
+Ask the Coach "Diet check" (a chip in the chat and a row in its menu) and it reads how your body and your food have moved together and says whether your nutrition targets still fit. It is part of the Coach, not a second nutrition module, and it uses the same providers, the same key of your own and the same approval flow as the other suggestions.
+
+What it reads, only when you switch "Nutrition" on under What the Coach sees (off by default; the first request asks in plain words before anything leaves): weigh-ins over the last 28 days, body measurements from the last eight weeks, the foods you logged (as daily and weekly averages, no food names, no notes), your current calorie and macro targets and goal, and how often and how much you trained. A record you never made is never invented: a day with no food logged is a day without a record, not a day without food, and a day logged far below your usual is treated as partly logged and left out of the averages.
+
+What it will say:
+
+- A weight trend, computed to be robust to one odd morning, and only from at least 4 weigh-ins over at least 14 days. Fewer than that, or fewer than 7 logged days, and it says what is missing instead of suggesting anything.
+- Whether the trend matches your goal (your own weekly-rate corridor if you set one), and flags stalling, loss faster than 1% of body weight a week, a logged intake under 1,200 kcal, protein or carbohydrate that looks low for the training load, and a gap between what you log and your target.
+- One suggested change to the calorie target and macros, shown as: the situation, the data used and the period, the adjustment (from and to), why, what to expect, and a confidence level. You can accept, decline or ask for a new reading.
+
+What it will not do: change anything on its own. Accepting asks for a second confirmation, and then only the daily targets change; your meal plans and logged meals are never touched. Every number is held to bounds the app computes from your own records (the answer of a model is checked against them and sent back once if it breaks them): calories within 15% of where they stand and never under 1,200, a step of at most 10% of the target or 300 kcal, whichever is larger, protein 1.0 to 2.5 g per kg, fat from 0.5 g per kg and no more than 40% of calories, macros that add up, no cut while weight is already falling fast. Medical wording is rejected. Where something is outside what an app can judge (a very low intake, very fast loss, a limitation you entered in your profile) the card tells you to see a doctor or a registered dietitian, and it never presents any of this as a diagnosis.
+
+With no AI provider set up, or with no connection, the same reading is produced by the app's own rules (`api/coach/core/nutrition-review.js`, the file the server, the phone and the tests all run), without a model's wording. Nothing else in Nutrition depends on it.
+
+Files: `api/coach/core/nutrition-review.js` (facts, bounds, validator), `api/coach/prompts/nutrition.md`, `POST /api/coach/nutrition`, `frontend/src/lib/nutrition-check.js`, `frontend/src/components/NutritionCheck.jsx`.
+
 ### Routines library
 
 The Coach can suggest routines from a library: the built-in starter plans, and community routines

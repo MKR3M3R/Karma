@@ -18,7 +18,8 @@ export const DATA_CATEGORIES = Object.freeze([
 export const OPTIONAL_CATEGORIES = Object.freeze([
   Object.freeze({ id: 'records', on: true }),       // estimated 1RMs and their 12-week trend
   Object.freeze({ id: 'measurements', on: true }),  // body measurements, latest and eight weeks before
-  Object.freeze({ id: 'health', on: false })        // daily check-ins, phone vitals, blood pressure
+  Object.freeze({ id: 'health', on: false }),       // daily check-ins, phone vitals, blood pressure
+  Object.freeze({ id: 'nutrition', on: false })     // weekly weight, intake and target averages for the diet check; no food names
 ]);
 
 /** The switches as they stand for a profile: { records, measurements, health }. */

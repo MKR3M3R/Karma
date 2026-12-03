@@ -194,4 +194,27 @@ export const ADAPT_SCHEMA = {
   required: ['coach_contract']
 };
 
-export const SCHEMAS = { review: REVIEW_SCHEMA, create: CREATE_SCHEMA, refine: CREATE_SCHEMA, debrief: DEBRIEF_SCHEMA, ask: ASK_SCHEMA, adapt: ADAPT_SCHEMA };
+// The diet check: the situation, the data it rests on, and, when it recommends one, a complete set
+// of daily targets. Flat scalars and one closed object, so strict-schema gateways and Gemini's
+// responseSchema can write it (core/nutrition-review.js validateNutrition is the gate).
+export const NUTRITION_SCHEMA = {
+  type: 'object',
+  properties: {
+    coach_contract: INT,
+    nochange: { type: 'boolean' },
+    reading: STR,
+    summary: STR,
+    situation: STR,
+    evidence: STRINGS,
+    adjust: { type: 'object', properties: { kcal: INT, p: INT, c: INT, f: INT }, required: ['kcal', 'p', 'c', 'f'] },
+    timing: STRINGS,
+    why: STR,
+    impact: STR,
+    confidence: STR,
+    seeProfessional: { type: 'boolean' },
+    professionalNote: STR
+  },
+  required: ['coach_contract']
+};
+
+export const SCHEMAS = { review: REVIEW_SCHEMA, create: CREATE_SCHEMA, refine: CREATE_SCHEMA, debrief: DEBRIEF_SCHEMA, ask: ASK_SCHEMA, adapt: ADAPT_SCHEMA, nutrition: NUTRITION_SCHEMA };
