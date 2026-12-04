@@ -70,6 +70,5 @@ Design notes for specific features, kept next to the code they describe:
 
 ## Still stuck?
 
-Ask on the [Discord](https://discord.gg/e62jY6fwVb) or in
-[Discussions](https://github.com/DuarteSantos8/openGym/discussions). If something in these docs was
-wrong or missing, that's worth an issue too.
+Karma has no chat, discussion board or issue tracker of its own yet. If something in these docs is
+wrong or missing, a [pull request](https://github.com/MKR3M3R/Karma/pulls) fixes it for the next person.

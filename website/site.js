@@ -1,16 +1,11 @@
 // Behaviour for the openGym site: the header's navigation sheet, the contents
-// drawer and its scrollspy, the scroll reveals, the demo frame, and the two things
+// drawer and its scrollspy, the scroll reveals, the demo frame, and the things
 // that come from the GitHub API (repo counts, release timeline).
 // Every one of them fails soft: the page is complete without any of this running.
 
-const GH_REPO = 'https://api.github.com/repos/DuarteSantos8/openGym'
+const GH_REPO = 'https://api.github.com/repos/MKR3M3R/Karma'
 
-// Discord publishes an invite's guild counts to anyone who asks for the invite with
-// ?with_counts=1. No bot token, no widget to enable, and the API reflects the caller's
-// Origin, so the browser is allowed to read it. The code is the permanent invite in the
-// nav; if that invite is ever revoked this returns 404 and the count simply stays blank.
-const DC_INVITE = 'https://discord.com/api/v10/invites/e62jY6fwVb?with_counts=1'
-// The two network lookups below are decoration; they wait until the page is idle so they
+// The network lookups below are decoration; they wait until the page is idle so they
 // never compete with the stylesheet, the hero image or the demo frame.
 // 20358 -> "20.4k", 2141 -> "2.1k", 950 -> "950": for the counts in the header's pills.
 const compact = n => (n >= 1000 ? (Math.round(n / 100) / 10).toFixed(n >= 100000 ? 0 : 1).replace(/\.0$/, '') + 'k' : String(n))
@@ -311,32 +306,6 @@ function panel({ opener, panelEl, flag, closeBtn }) {
     // Leave the placeholder standing rather than writing an empty box.
     if (d.open_issues_count !== '' && d.open_issues_count != null) set('issues-n', d.open_issues_count)
   } catch (e) { /* offline / rate-limited, leave placeholders */ }
-})
-
-/* --------------------------------------------------- Discord members (nav + specs)
-   Same shape as the repo counts above, and just as optional: the placeholder next to
-   the Discord link is empty, so a blocked or rate-limited request leaves the link
-   reading exactly as it did before anyone counted anything. */
-;whenIdle(async () => {
-  const set = (id, v) => document.querySelectorAll('[data-dc="' + id + '"]').forEach(el => { el.textContent = v })
-  try {
-    let n = null
-    const cached = sessionStorage.getItem('discord_members')
-    if (cached) n = JSON.parse(cached)
-    else {
-      const r = await fetch(DC_INVITE)
-      if (!r.ok) return
-      const j = await r.json()
-      n = j.approximate_member_count
-      if (typeof n !== 'number') return
-      sessionStorage.setItem('discord_members', JSON.stringify(n))
-    }
-    // Grouped like the other four-figure numbers on the page (1,324 exercises).
-    const fmt = n.toLocaleString('en-US')
-    set('members', fmt)
-    document.querySelectorAll('.nav-quick [data-dc="members"]').forEach(el => { el.textContent = compact(n); el.parentElement.title = fmt + ' people on Discord' })
-    set('members-n', fmt)
-  } catch (e) { /* offline / blocked, the link keeps its plain label */ }
 })
 
 /* -------------------------------------------------------------- about timeline

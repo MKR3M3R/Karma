@@ -14,6 +14,8 @@ versions under them are the original project's.
 - The opening screens show the Karma K in purple: the first loading screen, the splash on Android and iPhone, the loading mark and the sign-in logo. The old barbell is gone from the opening.
 - The app no longer points at openGym: no update check against its releases, no links to its app stores, donation pages or website. About & updates credits openGym and links to Karma's source. For now the Android app says it does not publish updates and new versions are installed by hand.
 
+- Funding and community links of the original project are gone from the README, the guides, the site and the repository settings: no Buy Me a Coffee, Ko-fi, GitHub Sponsors, ElfHosted offer, Discord invite or GitLab mirror link, and no `FUNDING.yml`. The site's GitHub link and star count now read Karma's repository. Where Karma has no channel of its own yet (support, discussions, issues, security reports, donations) the page says so.
+
 **Nutrition**
 - Import a meal plan or a shopping list from text, CSV, Excel, Word, a text PDF or JSON, check it, then save. Shopping lists can be made from a plan.
 - Food search asks Open Food Facts and, when the server has a key, USDA, and says what each one answered. A phone with no server can search Open Food Facts on its own.

@@ -16,9 +16,7 @@ export const FOOTER = `<footer><div class="wrap foot">
     <a href="/about">About</a>
     <a href="/brand">Brand</a>
     <a href="/privacy">Privacy</a>
-    <a href="https://github.com/DuarteSantos8/openGym" rel="noopener">GitHub</a>
-    <a href="https://gitlab.com/DuarteSantos8/opengym" rel="noopener">GitLab mirror</a>
-    <a href="https://discord.gg/e62jY6fwVb" rel="noopener">Discord</a>
+    <a href="https://github.com/MKR3M3R/Karma" rel="noopener">GitHub</a>
     <a href="/#download">Download</a>
   </div>
 </div></footer>`

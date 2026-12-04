@@ -28,12 +28,11 @@ Use GitHub's private vulnerability reporting:
 you and the maintainer, and it becomes the advisory thread where the fix is discussed and, once
 released, published.
 
-If you can't use GitHub, ask for an e-mail address on the
-[Discord](https://discord.gg/e62jY6fwVb) without giving any details, and you'll get one back within
-a couple of days.
+If you can't use GitHub, Karma has no other private channel yet (openGym's Discord and e-mail
+belong to that project); ask its maintainer directly, without giving any details.
 
 Please don't put a working exploit in a public issue if it can be used against other people's
-instances, and not in the Discord either, which is a public room. Everything else (a crash you can
+instances, and not in any public room either. Everything else (a crash you can
 only trigger on your own box, a scanner warning) is fine as a normal issue.
 
 Useful in a report: the version or commit, whether you're running the prebuilt images or a

@@ -22,5 +22,3 @@
 
 ## Source & community
 - [GitHub repository](https://github.com/DuarteSantos8/openGym): code, issues, pull requests, releases
-- [GitLab mirror](https://gitlab.com/DuarteSantos8/opengym): CI, APK and image builds
-- [Discord](https://discord.gg/e62jY6fwVb): release announcements and self-hosting help

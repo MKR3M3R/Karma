@@ -4,8 +4,9 @@ Short answers, with a link to the long one.
 
 ### What does it cost?
 
-Nothing. openGym is open source under the AGPL: no subscription, no paid tier, no ads. If you'd like
-to support it anyway, there's [Buy Me a Coffee](https://buymeacoffee.com/duartesantos).
+Nothing. openGym is open source under the AGPL: no subscription, no paid tier, no ads. Karma has no
+donation page of its own. If you'd like to support the project it was forked from, see
+[openGym](https://github.com/DuarteSantos8/openGym).
 
 ### Do I need my own server?
 
@@ -119,6 +120,6 @@ by openGym's license. Anything outside openGym needs your own licence from
 
 ### Where do I ask something that isn't here?
 
-The [Discord](https://discord.gg/e62jY6fwVb) for a quick answer,
-[Discussions](https://github.com/DuarteSantos8/openGym/discussions) if the next person should be
-able to find it, [Issues](https://github.com/DuarteSantos8/openGym/issues) for a bug.
+Karma has no chat, discussion board or issue tracker of its own yet, so there is nowhere to point you
+to. The guides in this folder ([index](README.md)) are the reference, and changes to them are welcome as
+[pull requests](https://github.com/MKR3M3R/Karma/pulls).
