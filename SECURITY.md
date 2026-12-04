@@ -1,5 +1,10 @@
 # Security policy
 
+> **Karma is a fork of [openGym](https://github.com/DuarteSantos8/openGym).** This policy was written
+> for openGym. Karma has no private reporting channel of its own yet, and a report about Karma must
+> not be sent to the original project's advisory page below, which is its maintainer's, not Karma's.
+> Until the maintainer of Karma sets one up, open a private conversation with them directly.
+
 openGym is a self-hosted app: you run the server, you hold the data. This file says which
 versions get fixes, how to report something privately, and (the part most people actually
 need) what the app protects you from and what it doesn't.

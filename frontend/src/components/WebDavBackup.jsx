@@ -9,12 +9,13 @@ import { confirmBackupImport } from './backup-restore.js'
 import { confirmSheet } from '../sheets.jsx'
 import { Section, Row, Switch, Button, TextField } from './ui.jsx'
 import Icon from './Icon.jsx'
+import { KARMA_DOCS } from '../lib/distribution.js'
 
 /* Settings → Integrations → WebDAV backup (#582), also reached from Data & backup: the folder,
    the name and password, a daily backup on this device, Back up now and Restore. The rules and
    the client are lib/webdav.js; the runs lib/webdav-run.js. */
 
-export const WEBDAV_DOCS = 'https://github.com/DuarteSantos8/openGym/blob/main/docs/WEBDAV_BACKUP.md'
+export const WEBDAV_DOCS = KARMA_DOCS + 'WEBDAV_BACKUP.md'
 
 /** This device's WebDAV settings, with `foreign` while another account than the one active set them up. */
 export function useWebdavConfig() {

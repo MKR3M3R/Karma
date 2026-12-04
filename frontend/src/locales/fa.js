@@ -1562,6 +1562,7 @@ export default {
   "Get the Android app": "برنامه اندروید را دریافت کنید",
   "Download the APK from opengym.ch": "APK را از opengym.ch دانلود کنید",
   "Releases are checked on GitHub. The download is verified against its checksum before the installer opens.": "نسخه‌ها از GitHub بررسی می‌شوند. پیش از باز شدن نصب‌کننده، دانلود با مقدار صحت‌سنجی آن تطبیق داده می‌شود.",
+  "Karma does not publish updates yet, so nothing is checked. Install a new version by hand.": "Karma هنوز به‌روزرسانی منتشر نمی‌کند، پس چیزی بررسی نمی‌شود. نسخهٔ جدید را خودتان نصب کنید.",
   "The web app updates together with your server. The Android app installs its own updates from here.": "برنامه وب همراه با سرور شما به‌روز می‌شود. برنامه اندروید به‌روزرسانی های خود را از اینجا نصب می‌کند.",
   "Starting download…": "شروع دانلود…",
   "Downloading update…": "در حال بارگیری به‌روزرسانی…",

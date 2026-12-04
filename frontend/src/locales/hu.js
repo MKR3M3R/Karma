@@ -1690,6 +1690,7 @@ export default {
   'Get the Android app': 'Android-alkalmazás letöltése',
   'Download the APK from opengym.ch': 'Töltsd le az APK-t az opengym.ch oldalról',
   'Releases are checked on GitHub. The download is verified against its checksum before the installer opens.': 'A kiadásokat a GitHub-on ellenőrizzük. A letöltést a telepítő megnyitása előtt az ellenőrzőösszeggel vetjük össze.',
+  'Karma does not publish updates yet, so nothing is checked. Install a new version by hand.': 'A Karma még nem tesz közzé frissítéseket, ezért semmit sem ellenőriz. Az új verziót kézzel telepítsd.',
   'The web app updates together with your server. The Android app installs its own updates from here.': 'A webalkalmazás a szerverrel együtt frissül. Az Android-alkalmazás innen telepíti a frissítéseit.',
   'Starting download…': 'Letöltés indítása…',
   'Downloading update…': 'Frissítés letöltése…',

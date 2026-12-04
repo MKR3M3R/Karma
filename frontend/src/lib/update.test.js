@@ -1,6 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { checkForUpdate, sha256, resetUpdateCheck, fetchChecksum, pickApk, APK_VARIANT, apkKind } from './update.js'
 
+// Karma publishes no releases yet (lib/distribution.js UPDATE_REPO is null), so the updater's logic
+// is tried against a repository this file names; update.disabled.test.js covers the real default.
+vi.mock('./distribution.js', async importOriginal => ({ ...(await importOriginal()), UPDATE_REPO: 'example/app' }))
+
 // __APP_VERSION__ is defined at build time by vite.config.js (reads package.json).
 // In the test environment vitest applies the same define, so it's available here.
 
@@ -43,7 +47,7 @@ describe('checkForUpdate', () => {
   it('asks GitHub for the latest published release (never a draft or a beta)', async () => {
     mockFetch({ tag_name: 'v' + __APP_VERSION__, assets: [] })
     await checkForUpdate()
-    expect(globalThis.fetch.mock.calls[0][0]).toBe('https://api.github.com/repos/DuarteSantos8/openGym/releases/latest')
+    expect(globalThis.fetch.mock.calls[0][0]).toBe('https://api.github.com/repos/example/app/releases/latest')
   })
 
   it('reports no update when the latest release matches the current version', async () => {
@@ -82,8 +86,8 @@ describe('checkForUpdate', () => {
   const REAL_RELEASE = {
     tag_name: 'v1.4.0',
     assets: [
-      { name: 'Karma-1.4.0.apk', browser_download_url: 'https://github.com/DuarteSantos8/openGym/releases/download/v1.4.0/openGym-1.4.0.apk' },
-      { name: 'Karma-1.4.0.apk.sha256', browser_download_url: 'https://github.com/DuarteSantos8/openGym/releases/download/v1.4.0/openGym-1.4.0.apk.sha256' },
+      { name: 'Karma-1.4.0.apk', browser_download_url: 'https://github.com/example/app/releases/download/v1.4.0/openGym-1.4.0.apk' },
+      { name: 'Karma-1.4.0.apk.sha256', browser_download_url: 'https://github.com/example/app/releases/download/v1.4.0/openGym-1.4.0.apk.sha256' },
     ],
   }
 
@@ -91,8 +95,8 @@ describe('checkForUpdate', () => {
     mockFetch(REAL_RELEASE)
     const result = await checkForUpdate()
     expect(result.latestVersion).toBe('1.4.0')
-    expect(result.apkUrl).toBe('https://github.com/DuarteSantos8/openGym/releases/download/v1.4.0/openGym-1.4.0.apk')
-    expect(result.hashUrl).toBe('https://github.com/DuarteSantos8/openGym/releases/download/v1.4.0/openGym-1.4.0.apk.sha256')
+    expect(result.apkUrl).toBe('https://github.com/example/app/releases/download/v1.4.0/openGym-1.4.0.apk')
+    expect(result.hashUrl).toBe('https://github.com/example/app/releases/download/v1.4.0/openGym-1.4.0.apk.sha256')
   })
 
   it('does not take the checksum for the APK when it is listed first', async () => {
@@ -232,7 +236,7 @@ describe('semver comparison (via checkForUpdate behavior)', () => {
 // v1.4.2: a release carries a Standard and an HD APK. GitHub lists assets by name, so for the
 // names we publish the HD file would come first; each build must still find its own.
 describe('pickApk: Standard and HD APKs', () => {
-  const url = n => `https://github.com/DuarteSantos8/openGym/releases/download/v1.4.2/${n}`
+  const url = n => `https://github.com/example/app/releases/download/v1.4.2/${n}`
   const a = n => ({ name: n, browser_download_url: url(n) })
   const RELEASE = ['Karma-1.4.2.apk', 'Karma-1.4.2.apk.sha256', 'Karma-HD-1.4.2.apk', 'Karma-HD-1.4.2.apk.sha256'].map(a)
 
@@ -283,7 +287,7 @@ describe('pickApk: Standard and HD APKs', () => {
 })
 
 describe('pickApk: Standard, Plus and HD', () => {
-  const a = n => ({ name: n, browser_download_url: `https://github.com/DuarteSantos8/openGym/releases/download/v1.4.2/${n}` })
+  const a = n => ({ name: n, browser_download_url: `https://github.com/example/app/releases/download/v1.4.2/${n}` })
   const NAMES = ['Karma-1.4.2.apk', 'Karma-1.4.2.apk.sha256', 'Karma-HD-1.4.2.apk', 'Karma-HD-1.4.2.apk.sha256',
     'Karma-Plus-1.4.2.apk', 'Karma-Plus-1.4.2.apk.sha256']
   const sorted = [...NAMES].sort().map(a)  // GitHub lists assets by name

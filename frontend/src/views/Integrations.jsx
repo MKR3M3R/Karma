@@ -24,6 +24,7 @@ import { useWebdavConfig, webdavSheet } from '../components/WebDavBackup.jsx'
 import { calendarSheet } from '../components/CalendarFeed.jsx'
 import { useNutritionLink, nutritionSheet } from '../components/SisterApps.jsx'
 import { getCalendar } from '../lib/api-tokens.js'
+import { KARMA_DOCS, KARMA_URL } from '../lib/distribution.js'
 
 /* Settings → Integrations (v1.4.4): one directory of what openGym can talk to, grouped, each card
    with what it is, whether it is on, and the one thing to do next. The cards are thin on purpose:
@@ -32,8 +33,8 @@ import { getCalendar } from '../lib/api-tokens.js'
    webhooks are new, and they live on the server (api/integrations). lib/integrations.js decides
    which card shows where; this file only draws them. */
 
-export const MCP_DOCS = 'https://github.com/DuarteSantos8/openGym/blob/main/mcp/README.md'
-export const INTEGRATIONS_DOCS = 'https://github.com/DuarteSantos8/openGym/blob/main/docs/INTEGRATIONS.md'
+export const MCP_DOCS = KARMA_URL + '/blob/main/mcp/README.md'
+export const INTEGRATIONS_DOCS = KARMA_DOCS + 'INTEGRATIONS.md'
 
 const sheet = render => useUI.getState().openSheet(render)
 const nameOf = card => (card.translate ? t(card.name) : card.name)

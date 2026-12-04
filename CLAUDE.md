@@ -65,8 +65,9 @@ cd frontend && npm run build:mobile   # VITE_MOBILE build + 180 px media from ca
 
 There is no linter/formatter config and no TypeScript; match the existing style by hand.
 
-GitHub (`github.com/DuarteSantos8/openGym`) is the home of the project; `.github/workflows/mirror.yml`
-pushes `main` and `v*` tags to the GitLab mirror (fast-forward only, never push or merge there).
+GitHub (`github.com/MKR3M3R/Karma`) is the home of the project, a fork of openGym
+(`github.com/DuarteSantos8/openGym`). `.github/workflows/mirror.yml` is inherited and only runs in the
+upstream repository (never push or merge to its GitLab mirror).
 Pull requests are gated by `.github/workflows/test.yml`; `ios.yml` compiles the iPhone app on a Mac
 runner. Release packages (APK, Play bundle, App Store IPA) are built and signed on the release
 machine, never in CI (see "Exercise media" below and docs/APP_STORES.md).

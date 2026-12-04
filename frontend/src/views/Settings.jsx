@@ -61,7 +61,8 @@ import { getMediaStatus, subscribeMediaStatus, pendingRefCount, localOnlyRefCoun
 import { limitsFrom, fmtMB, MB } from '../lib/media-limits.js'
 import { setRestAccent } from '../lib/rest-alert.js'
 import { CUSTOM, accentKey, adjustedIn, applyAccent, cleanHex, inkOn, isGrey } from '../lib/accent.js'
-import { checkForUpdate, downloadAndInstall, fetchChecksum, forgetDownloadedUpdate, RELEASES_PAGE } from '../lib/update.js'
+import { checkForUpdate, downloadAndInstall, fetchChecksum, forgetDownloadedUpdate, RELEASES_PAGE, UPDATES_AVAILABLE } from '../lib/update.js'
+import { KARMA_URL, STORE_PAGES, DONATION_LINKS, DOWNLOAD_PAGE, UPSTREAM } from '../lib/distribution.js'
 import { APK_VARIANT, VARIANT_NAMES } from '../lib/apk-variant.js'
 import { BUILTIN_PX } from '../lib/anim-quality.js'
 import { getChannel, gymReminderBuilt } from '../lib/channel.js'
@@ -276,7 +277,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
       setFdroid(channel === 'fdroid' || channel === 'offline')
       if (ok) gymReminderBuilt().then(setGymReminder)
       // Nothing newer: an update APK still in the cache is the one already installed.
-      if (own && page === 'about') checkForUpdate().then(info => { setUpdateInfo(info); if (!info?.hasUpdate) forgetDownloadedUpdate() }).catch(() => {})
+      if (own && UPDATES_AVAILABLE && page === 'about') checkForUpdate().then(info => { setUpdateInfo(info); if (!info?.hasUpdate) forgetDownloadedUpdate() }).catch(() => {})
     })
   }, [page])
 
@@ -1279,20 +1280,20 @@ export default function Settings({ page = null, find = null, via = null, entryKe
           release is newer (checksum verified, see onUpdateRowClick). On the web the app updates
           with its server, so the row points at the APK for the phone instead. iOS and the Google
           Play build are updated by their store. */}
-      <Section footer={MOBILE ? (selfUpdate ? t('Releases are checked on GitHub. The download is verified against its checksum before the installer opens.') : offline ? t('Karma Offline never checks for updates, it can’t. New versions come from wherever you got this one.') : fdroid ? t('F-Droid installs the updates for this build.') : null) : t('The web app updates together with your server. The Android app installs its own updates from here.')}>
+      <Section footer={MOBILE ? (selfUpdate ? (UPDATES_AVAILABLE ? t('Releases are checked on GitHub. The download is verified against its checksum before the installer opens.') : t('Karma does not publish updates yet, so nothing is checked. Install a new version by hand.')) : offline ? t('Karma Offline never checks for updates, it can’t. New versions come from wherever you got this one.') : fdroid ? t('F-Droid installs the updates for this build.') : null) : t('The web app updates together with your server. The Android app installs its own updates from here.')}>
         {/* The sideloaded APK comes in three kinds that differ only in the animations built in
             (lib/apk-variant.js): which one this is, so nobody has to guess from the file size. */}
         <Row icon="info" iconTint="var(--grey)" title={t('Version')} value={'v' + __APP_VERSION__}
           subtitle={MOBILE && selfUpdate ? t('{0} APK, animations at {1} px', VARIANT_NAMES[APK_VARIANT], BUILTIN_PX) : offline ? t('Karma Offline, no internet permission') : undefined} />
         {MOBILE
-          ? selfUpdate && <Row icon="download" iconTint="var(--green)"
+          ? selfUpdate && UPDATES_AVAILABLE && <Row icon="download" iconTint="var(--green)"
               title={updateInfo?.hasUpdate ? t('Update to Karma v{0}', updateInfo.latestVersion) : t('Check for updates')}
               subtitle={checking ? t('Checking…') : t('You have v{0}', __APP_VERSION__)}
               accessory="chevron"
               onClick={() => (updateInfo?.hasUpdate ? onUpdateRowClick() : checkNow())} />
-          : <Row icon="download" iconTint="var(--green)" title={t('Get the Android app')}
+          : DOWNLOAD_PAGE && <Row icon="download" iconTint="var(--green)" title={t('Get the Android app')}
               subtitle={t('Download the APK from opengym.ch')} accessory="chevron"
-              onClick={() => window.open('https://opengym.ch/#download', '_blank', 'noopener')} />}
+              onClick={() => window.open(DOWNLOAD_PAGE, '_blank', 'noopener')} />}
       </Section>
       {/* The F-Droid build has no Wear OS link (it would need Google Play services, which F-Droid
           leaves out): said here rather than having a watch that silently never connects. */}
@@ -1321,20 +1322,14 @@ export default function Settings({ page = null, find = null, via = null, entryKe
           shows only its rating link: Play's payments policy wants Play billing for anything paid
           inside an app, donations to a project that isn't a registered charity included, so the
           coffee links stay on the APK, the iPhone and the web (docs/APP_STORES.md). */}
-      <Section title={t('Support Karma')} footer={play ? undefined : t('Karma is free: no ads, no subscriptions, no tracking. A coffee keeps it that way.')}>
-        {MOBILE && ios && <Row icon="star" iconTint="var(--orange)" title={t('Rate Karma on the App Store')} accessory="chevron"
-          onClick={() => window.open('https://apps.apple.com/app/id6822275400?action=write-review', '_blank', 'noopener')} />}
-        {play && <Row icon="star" iconTint="var(--orange)" title={t('Rate Karma on Google Play')} accessory="chevron"
-          onClick={() => window.open('https://play.google.com/store/apps/details?id=ch.duartesantos.opengym', '_blank', 'noopener')} />}
-        {!play && <>
-          <Row icon="heart" iconTint="var(--pink)" title={t('Buy me a coffee')} subtitle="Buy Me a Coffee" accessory="chevron"
-            onClick={() => window.open('https://buymeacoffee.com/duartesantos', '_blank', 'noopener')} />
-          <Row icon="heart" iconTint="var(--blue)" title="Ko-fi" accessory="chevron"
-            onClick={() => window.open('https://ko-fi.com/opengym', '_blank', 'noopener')} />
-          <Row icon="heart" iconTint="var(--purple)" title="GitHub Sponsors" accessory="chevron"
-            onClick={() => window.open('https://github.com/sponsors/DuarteSantos8', '_blank', 'noopener')} />
-        </>}
-      </Section>
+      {(DONATION_LINKS.length > 0 || (MOBILE && ios && STORE_PAGES.appStore) || (play && STORE_PAGES.googlePlay)) && <Section title={t('Support Karma')} footer={play ? undefined : t('Karma is free: no ads, no subscriptions, no tracking. A coffee keeps it that way.')}>
+        {MOBILE && ios && STORE_PAGES.appStore && <Row icon="star" iconTint="var(--orange)" title={t('Rate Karma on the App Store')} accessory="chevron"
+          onClick={() => window.open(STORE_PAGES.appStore, '_blank', 'noopener')} />}
+        {play && STORE_PAGES.googlePlay && <Row icon="star" iconTint="var(--orange)" title={t('Rate Karma on Google Play')} accessory="chevron"
+          onClick={() => window.open(STORE_PAGES.googlePlay, '_blank', 'noopener')} />}
+        {!play && DONATION_LINKS.map(d => <Row key={d.url} icon="heart" iconTint={d.tint || 'var(--pink)'} title={d.title} subtitle={d.subtitle} accessory="chevron"
+          onClick={() => window.open(d.url, '_blank', 'noopener')} />)}
+      </Section>}
       {/* "Add to Home screen": not inside the phone app, and not once it is installed. Safari's
           Share menu only on Apple (an iPad says Macintosh too); Windows and Linux get Chrome's
           install icon instead of an iPhone tip. */}
@@ -1348,11 +1343,13 @@ export default function Settings({ page = null, find = null, via = null, entryKe
           which build you are running, or whether an update actually installed. */}
       <div className="dim small sp-version">
         Karma v{__APP_VERSION__} · {t('free & open source (AGPL v3)')}<br />
-        <a href="https://github.com/DuarteSantos8/openGym" target="_blank" rel="noopener"><span>{t('Source code')}</span></a><br />
+        <a href={KARMA_URL} target="_blank" rel="noopener"><span>{t('Source code')}</span></a><br />
+        {/* The credit the AGPL asks for: Karma is a fork, and says whose work it starts from. Not translated, like the media attribution below. */}
+        Based on <a href={UPSTREAM.url} target="_blank" rel="noopener"><span>{UPSTREAM.name}</span></a> by {UPSTREAM.author} (AGPL-3.0-or-later).<br />
         {/* Attribution the media licence asks for word for word (agreement §8c), so it is not translated.
             The spans keep each link's words above its neighbours' 44 px tap targets (index.css). */}
         Exercise media © Aliaksandr Makatserchyk, <a href="https://gymvisual.com/" target="_blank" rel="noopener"><span>Gym visual</span></a>, gymvisual.com.
-        Media licensed for use in Karma only; see <a href="https://github.com/DuarteSantos8/openGym/blob/main/NOTICE.md" target="_blank" rel="noopener"><span>NOTICE.md</span></a>
+        Media licensed for use in Karma only; see <a href={KARMA_URL + '/blob/main/NOTICE.md'} target="_blank" rel="noopener"><span>NOTICE.md</span></a>
       </div>
     </>,
 

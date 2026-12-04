@@ -1535,6 +1535,7 @@ export default {
   "Get the Android app": "Отримати застосунок для Android",
   "Download the APK from opengym.ch": "Завантаж APK з opengym.ch",
   "Releases are checked on GitHub. The download is verified against its checksum before the installer opens.": "Релізи перевіряються на GitHub. Перед відкриттям встановлювача завантаження звіряється з контрольною сумою.",
+  "Karma does not publish updates yet, so nothing is checked. Install a new version by hand.": "Karma поки не публікує оновлень, тож нічого не перевіряється. Нову версію встановіть вручну.",
   "The web app updates together with your server. The Android app installs its own updates from here.": "Веб-застосунок оновлюється разом із сервером. Застосунок для Android встановлює свої оновлення звідси.",
   "Starting download…": "Починаю завантаження…",
   "Downloading update…": "Завантаження оновлення…",

@@ -1,6 +1,6 @@
 ﻿# Karma — Implementation Progress
 
-Last updated: 2026-11-29 (America/Sao_Paulo)
+Last updated: 2026-12-03 (America/Sao_Paulo)
 
 ## Repository baseline
 
@@ -35,7 +35,7 @@ Status as of 2026-11-28. Rows say what was actually run; anything not listed as 
 | Docker image with the new CSP | Not run | The CSP hash in `web/Dockerfile` matches `frontend/index.html` (checked by calculation and by `csp.test.js`); the container itself was not started. |
 | Builds, signing, distribution | Not done | Android variants, Wear OS, iOS/Watch targets, workflows and release scripts exist. No Android/iOS build, signing, install or publication has been run for this branch. |
 | CLA | Signed; check passing | The contributor (`MKR3M3R`) posted the CLA signature comment on PR #11 on 2026-11-29 at 17:14 UTC (14:14 in São Paulo) and a `recheck` comment at 17:18 UTC. The CLA Assistant Lite check `cla` on the PR head `8fcc637` then completed with `success` at 17:18:41 UTC. This replaces the failure seen on 2026-11-27. The signature was made by the contributor in person; nothing was signed by Claude or on anyone's behalf. |
-| Commit and PR update | PR merged without the fixes; fixes committed locally, not pushed | PR #11 was merged into `main` on 2026-11-29 at 17:18:29 UTC as `96507bed`, with the original head `8fcc637` and without the audit fixes. The fixes are two local commits on `claude/karma-pr11-integration` (`19ec35ec`, then a second one with the regenerated `website/api.html` and this record). Nothing has been pushed, no new PR is open, and `main` is unchanged by Claude. Publishing needs the owner's authorization. |
+| Commit and PR update | Superseded on 2026-12-03 (see "Current working tree"). Was: PR merged without the fixes; fixes committed locally, not pushed | PR #11 was merged into `main` on 2026-11-29 at 17:18:29 UTC as `96507bed`, with the original head `8fcc637` and without the audit fixes. The fixes are two local commits on `claude/karma-pr11-integration` (`19ec35ec`, then a second one with the regenerated `website/api.html` and this record). Nothing has been pushed, no new PR is open, and `main` is unchanged by Claude. Publishing needs the owner's authorization. |
 | CI of the merged PR head | Three failures, causes known | `frontend`: the five tests (`boot-lang` x3, `csp`, `locale-fa`), fixed in `19ec35ec` and re-run locally. `api`: the step "Generated API docs are current" (`website/api.html` was not regenerated after the new route), fixed by regenerating the file; `node scripts/build-api-docs.mjs --check` passes after that. `tests-ok` only aggregates the two. `main` still has these failures until the fixes are published; the CI run on the merge commit had not finished when last looked at. |
 
 ## Work log
@@ -146,9 +146,17 @@ Entries dated 2026-11-26 and 2026-11-27 below are the Codex-environment record (
 - Coach: new diet check (`docs/AI_COACH.md`, "The diet check"): trend and intake reading from the person's own records, bounded suggestions, accept only after confirmation, rule-based answer with no AI provider, a new off-by-default "Nutrition" share switch.
 - Not validated on a device; live providers were probed once from a runner only.
 
+### 2026-12-03 - Icon, opening sequence, audit and upstream references
+
+- Branch `ci-karma-food-coach` (the same commits as the local `claude/karma-food-search-coach`). Default icon: the brand kit's K (`frontend/resources/karma-symbol.svg`) in `#EEF1F6` on the `#7C3AED` to `#4C1D95` gradient, drawn for Android, iOS and the PWA by `frontend/scripts/app-icons.mjs` (`--check` in CI-style use); the alternate icons are untouched.
+- Opening sequence: the second animation was the inline boot screen in `frontend/index.html` (a barbell in the old violet). It now builds the K in `#7C3AED` with the same timing and hand-over (`lib/boot.js` unchanged). The loading `BrandMark`, the Login and onboarding lockup, the 32 native `splash.png` files and the Android 12+ splash icon use the K too.
+- Audit of the branch against `main` (read only): the merge is clean (no conflicts) and `main` carries no content the branch lacks. `main`'s own CI is red (frontend tests, API docs, Pages); the branch's CI is green.
+- Step 1 of the pre-integration fixes: `lib/distribution.js` is now the one place that says where Karma lives (`MKR3M3R/Karma`), credits openGym and its author, and records what Karma does not have yet (release repository, store pages, donation pages, issue tracker, download page). The updater makes no request while there is no release repository; Settings no longer sends people to openGym's stores, donation pages or site, and shows the credit line instead. Documentation links point at Karma's repository. Visible names (the Offline and debug app labels, the iOS permission texts, the README header, download and support sections) say Karma.
+- Not done on purpose: `applicationId`, the Capacitor `appId`, `versionCode`/`versionName`, signing and the release scripts and workflows (`mirror.yml`, `docker-publish.yml`, `pages.yml`, `test.yml`) are unchanged; they need decisions of their own.
+- Validation: see the delivery report of this step for the commands actually run. Nothing here was validated on a device.
+
 ## Current working tree
 
-- Branch: `claude/karma-pr11-integration`, worktree `work/karma-integration`, five local commits on top of PR #11's head `8fcc637d87b78fccd8f230591b246190771731a5` (base `dbb2abd764e9333a8e6f952549e0cbf38380539c`): `19ec35ec` (the 35 Codex files plus the Claude audit fixes listed in the 2026-11-28 entry) a second (regenerated `website/api.html` and this document), a third (`aeca38bc`, remaining greens in cards and widgets), a fourth (`1aa3a606`, the green audit in this log) and a fifth (Android violet defaults, the iOS UI-test language pin and this log; its hash is in the delivery report). The branch has no upstream and has not been pushed.
-- PR #11: merged into `main` on 2026-11-29 (17:18:29 UTC, `96507bed`); one commit (`Add nutrition search and violet pt-BR defaults`), 29 files, 489 additions and 103 deletions. It was created through the GitHub API from the Codex environment. CI on its head: `gate`, `changes`, `mcp`, `images`, `report` and `cla` succeeded; `frontend`, `api` and `tests-ok` failed (causes in the stage log); the simulator, device archive, UI test, Android, catalogue and routines jobs were skipped by workflow conditions.
-- Other worktrees kept for reference, intact: `work/pr11-audit` (PR #11 head plus six uncommitted audit fixes), `work/base-audit` (`dbb2abd`), and the original checkout `opengym-copy` with seven uncommitted local files that overlap PR #11's violet and pt-BR defaults and are deliberately not merged.
-- Next steps, each needing the owner's authorization: push the follow-up branch and open a new PR to `main` (PR #11 is closed); a decision on the native lime greens (Android, iOS, Watch); Docker, live-provider and native-build validation.
+- Branch `claude/karma-food-search-coach` in the worktree `work/karma-integration`, pushed to `origin` as `ci-karma-food-coach` (19 commits ahead of `main`, 2 merge commits behind that add no content). `main` is at `96507bed` (PR #11 merged on 2026-11-29). PR #12 (`claude/karma-pr11-followup` to `main`) is open and untouched.
+- Merging this branch into `main` has no conflicts (`git merge-tree`).
+- Pending decisions, each needing the owner's authorization: the final `applicationId` and version numbers; the release keystore and a release workflow; what to do with the inherited publishing workflows; where security reports go; whether the native Apple, Wear OS and Garmin apps move to the Karma identity; the default in-app accent (still the old green) against the brand purple.

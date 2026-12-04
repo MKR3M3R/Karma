@@ -1707,6 +1707,7 @@ export default {
   'Get the Android app': 'Android-App holen',
   'Download the APK from opengym.ch': 'APK von opengym.ch laden',
   'Releases are checked on GitHub. The download is verified against its checksum before the installer opens.': 'Releases werden auf GitHub geprüft. Der Download wird vor dem Öffnen des Installers gegen seine Prüfsumme verifiziert.',
+  'Karma does not publish updates yet, so nothing is checked. Install a new version by hand.': 'Karma veröffentlicht noch keine Updates, daher wird nichts geprüft. Neue Versionen installierst du von Hand.',
   'The web app updates together with your server. The Android app installs its own updates from here.': 'Die Web-App aktualisiert sich mit deinem Server. Die Android-App installiert ihre Updates von hier aus.',
   'Starting download…': 'Download wird gestartet…',
   'Downloading update…': 'Update wird heruntergeladen…',

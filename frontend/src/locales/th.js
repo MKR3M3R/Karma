@@ -1698,6 +1698,7 @@ export default {
   'Get the Android app': 'รับแอป Android',
   'Download the APK from opengym.ch': 'ดาวน์โหลด APK จาก opengym.ch',
   'Releases are checked on GitHub. The download is verified against its checksum before the installer opens.': 'ตรวจสอบรุ่นจาก GitHub ไฟล์ที่ดาวน์โหลดจะถูกตรวจ checksum ก่อนเปิดตัวติดตั้ง',
+  'Karma does not publish updates yet, so nothing is checked. Install a new version by hand.': 'Karma ยังไม่เผยแพร่การอัปเดต จึงไม่มีการตรวจสอบใด ๆ ติดตั้งเวอร์ชันใหม่ด้วยตนเอง',
   'The web app updates together with your server. The Android app installs its own updates from here.': 'เว็บแอปอัปเดตพร้อมกับเซิร์ฟเวอร์ของคุณ แอป Android ติดตั้งอัปเดตจากที่นี่',
   'Starting download…': 'กำลังเริ่มดาวน์โหลด…',
   'Downloading update…': 'กำลังดาวน์โหลดอัปเดต…',

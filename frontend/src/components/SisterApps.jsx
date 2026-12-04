@@ -8,13 +8,14 @@ import { loadLink, onNutritionChange, link, unlink, refresh, setShown, guessUrl,
 import { confirmSheet } from '../sheets.jsx'
 import Icon from './Icon.jsx'
 import { Section, Row, Switch, Button, TextField } from './ui.jsx'
+import { KARMA_DOCS } from '../lib/distribution.js'
 
 /* Sister apps (v1.4.5, gm-hooks): Settings → Integrations → Sister apps → openNutrition. Linking
    this device to an openNutrition account, read-only (lib/sister-nutrition.js), what it may show
    where, and the Home line about the fasting window. openRunning has no app yet: its contract is
    docs/dev/SISTER_APPS.md, and runs come in through Apple Health / Health Connect meanwhile. */
 
-export const SISTER_DOCS = 'https://github.com/DuarteSantos8/openGym/blob/main/docs/dev/SISTER_APPS.md'
+export const SISTER_DOCS = KARMA_DOCS + 'dev/SISTER_APPS.md'
 
 /** This device's openNutrition link, kept up to date; with `range`, the days of it are fetched too. */
 export function useNutritionLink(range = null) {

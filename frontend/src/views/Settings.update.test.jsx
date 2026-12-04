@@ -51,7 +51,24 @@ vi.mock('../lib/mobile.js', () => ({
   isAndroid: () => Promise.resolve(mocks.android),
   shareExport: vi.fn(), syncReminder: vi.fn(),
 }))
+// Karma publishes no releases, stores or donation pages yet (lib/distribution.js leaves them null and
+// Settings hides what has no destination). These tests are about what Settings does once a
+// build has them, so it is given placeholder destinations here; Settings.reset.test.jsx checks the
+// real, empty default.
+vi.mock('../lib/distribution.js', async importOriginal => ({
+  ...(await importOriginal()),
+  UPDATE_REPO: 'example/app',
+  DOWNLOAD_PAGE: 'https://example.test/download',
+  STORE_PAGES: { googlePlay: 'https://example.test/play', appStore: 'https://example.test/appstore' },
+  DONATION_LINKS: [
+    { title: 'Buy me a coffee', subtitle: 'Buy Me a Coffee', url: 'https://example.test/coffee' },
+    { title: 'Ko-fi', url: 'https://example.test/kofi', tint: 'var(--blue)' },
+    { title: 'GitHub Sponsors', url: 'https://example.test/sponsors', tint: 'var(--purple)' },
+  ],
+}))
 vi.mock('../lib/update.js', () => ({
+  UPDATES_AVAILABLE: true,
+  RELEASES_PAGE: 'https://example.test/releases',
   checkForUpdate: (...a) => mocks.checkForUpdate(...a),
   downloadAndInstall: vi.fn(),
   forgetDownloadedUpdate: (...a) => mocks.forget(...a),

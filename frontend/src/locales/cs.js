@@ -1699,6 +1699,7 @@ export default {
   'Get the Android app': 'Stáhnout aplikaci pro Android',
   'Download the APK from opengym.ch': 'Stáhnout APK z opengym.ch',
   'Releases are checked on GitHub. The download is verified against its checksum before the installer opens.': 'Nové verze se kontrolují na GitHubu. Stažený soubor se před otevřením instalátoru ověří podle kontrolního součtu.',
+  'Karma does not publish updates yet, so nothing is checked. Install a new version by hand.': 'Karma zatím nezveřejňuje aktualizace, takže se nic nekontroluje. Novou verzi nainstalujte ručně.',
   'The web app updates together with your server. The Android app installs its own updates from here.': 'Webová aplikace se aktualizuje spolu s tvým serverem. Aplikace pro Android si aktualizace instaluje odsud.',
   'Starting download…': 'Spouštění stahování…',
   'Downloading update…': 'Stahování aktualizace…',

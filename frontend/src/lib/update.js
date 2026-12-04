@@ -2,8 +2,8 @@
 // the latest release on GitHub and optionally downloads + installs the APK.
 //
 // The GitHub releases API is public, so no token is needed (60 requests an hour per address,
-// and the check runs once per app session). GitHub is openGym's home since v1.4.0; the GitLab
-// mirror stopped getting releases, so a phone that asked it saw no update.
+// and the check runs once per app session). Which repository is asked is lib/distribution.js
+// UPDATE_REPO: null while Karma publishes no releases, and then nothing is requested at all.
 // On Android (Capacitor) the APK is downloaded natively into the cache directory (an APK with
 // the animations is ~300 MB: read into the WebView's memory it ran phones out of it, and
 // github.com's download redirect has no CORS headers for a WebView fetch anyway), checked
@@ -12,10 +12,12 @@
 import { logRequest } from './net-log.js'
 import { MOBILE } from './mobile.js'
 import { APK_VARIANTS, APK_VARIANT } from './apk-variant.js'
+import { UPDATE_REPO as REPO } from './distribution.js'
 
-const REPO = 'DuarteSantos8/openGym'
-const LATEST_URL = `https://api.github.com/repos/${REPO}/releases/latest`
-export const RELEASES_PAGE = `https://github.com/${REPO}/releases/latest`
+/** Whether this build has anywhere to update from. False: no request is made, the row says so. */
+export const UPDATES_AVAILABLE = !!REPO
+const LATEST_URL = REPO ? `https://api.github.com/repos/${REPO}/releases/latest` : null
+export const RELEASES_PAGE = REPO ? `https://github.com/${REPO}/releases/latest` : null
 
 /**
  * Compares two semver strings (e.g. "1.2.11" vs "1.3.0").
@@ -57,6 +59,8 @@ export async function checkForUpdate() {
   return cached
 }
 async function fetchLatest() {
+  // No repository to ask: nothing newer, and nothing sent.
+  if (!LATEST_URL) return { hasUpdate: false, latestVersion: __APP_VERSION__, apkUrl: null, hashUrl: null }
   const res = await fetch(LATEST_URL, { headers: { Accept: 'application/vnd.github+json' } })
   // 404: the repository has no published release yet
   if (res.status === 404) return { hasUpdate: false, latestVersion: __APP_VERSION__, apkUrl: null, hashUrl: null }

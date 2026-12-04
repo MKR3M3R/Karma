@@ -154,9 +154,20 @@ describe('Settings — reset everything', () => {
 })
 
 describe('Settings — footer', () => {
-  it('links the source code to its home on GitHub, on About & updates', () => {
+  it('links the source code to Karma\'s own repository, on About & updates', () => {
     act(() => root.render(<Settings page="about" />))
     const link = [...host.querySelectorAll('a')].find(a => a.textContent === 'Source code')
-    expect(link.getAttribute('href')).toBe('https://github.com/DuarteSantos8/openGym')
+    expect(link.getAttribute('href')).toBe('https://github.com/MKR3M3R/Karma')
+    // The fork credits the project it starts from, as a credit and nothing more.
+    const credit = [...host.querySelectorAll('a')].find(a => a.textContent === 'openGym')
+    expect(credit.getAttribute('href')).toBe('https://github.com/DuarteSantos8/openGym')
+    expect(host.textContent).toContain('Based on openGym by Duarte Santos')
+  })
+
+  it('has no update, download, donation or store rows while Karma has none of those', () => {
+    act(() => root.render(<Settings page="about" />))
+    const text = host.textContent
+    for (const gone of ['Check for updates', 'Get the Android app', 'Support Karma', 'Buy me a coffee', 'GitHub Sponsors', 'Rate Karma on']) expect(text).not.toContain(gone)
+    expect([...host.querySelectorAll('a')].map(a => a.getAttribute('href')).filter(h => /DuarteSantos8|opengym\.ch|buymeacoffee|ko-fi/.test(h || ''))).toEqual(['https://github.com/DuarteSantos8/openGym'])
   })
 })

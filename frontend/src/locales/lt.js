@@ -1700,6 +1700,7 @@ export default {
   "Get the Android app": "Gauti „Android“ programą",
   "Download the APK from opengym.ch": "Atsisiųskite APK iš opengym.ch",
   "Releases are checked on GitHub. The download is verified against its checksum before the installer opens.": "Išleidimai tikrinami „GitHub“. Prieš atidarant diegimo įrankį, atsisiuntimas patikrinamas pagal kontrolinę sumą.",
+  "Karma does not publish updates yet, so nothing is checked. Install a new version by hand.": "Karma dar neskelbia naujinimų, todėl nieko netikrinama. Naują versiją įdiekite patys.",
   "The web app updates together with your server. The Android app installs its own updates from here.": "„Web“ programa atnaujinama kartu su jūsų serveriu. „Android“ programa savo atnaujinimus įdiegia iš čia.",
   "Starting download…": "Pradedama atsisiųsti…",
   "Downloading update…": "Atsisiunčiamas atnaujinimas…",

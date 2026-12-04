@@ -59,8 +59,8 @@ describe('what stays as it was', () => {
     expect(text('main/res/values/strings.xml')).toContain('<string name="app_name">Karma</string>')
   })
   it('leaves the other debug builds\' names and the release icon to their own files', () => {
-    expect(text('debug/res/values/strings.xml')).toContain('openGym Test')
-    expect(text('offline/res/values/strings.xml')).toContain('openGym Offline')
+    expect(text('debug/res/values/strings.xml')).toContain('Karma Test')
+    expect(text('offline/res/values/strings.xml')).toContain('Karma Offline')
     expect(existsSync(src('sideloadDebug/res/values/colors.xml'))).toBe(false)
   })
 })

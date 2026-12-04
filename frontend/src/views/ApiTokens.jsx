@@ -8,12 +8,13 @@ import { listTokens, createToken, revokeToken, mcpAddress, tokenLine, TOKEN_CATE
 import { categoryLabel, levelLabel } from '../lib/sharing-api.js'
 import { confirmSheet } from '../sheets.jsx'
 import { Section, Row, SelectRow, Button, TextField } from '../components/ui.jsx'
+import { KARMA_DOCS } from '../lib/distribution.js'
 
 /* Settings → Integrations → API tokens (docs/API_TOKENS.md): a token per program (an AI assistant
    over MCP, a planner, a script), each seeing and changing only what is ticked, revoked here. The
    server keeps only a hash, so a new token is shown once. */
 
-export const MCP_REMOTE_DOCS = 'https://github.com/DuarteSantos8/openGym/blob/main/docs/MCP_REMOTE.md'
+export const MCP_REMOTE_DOCS = KARMA_DOCS + 'MCP_REMOTE.md'
 export const ICON = { workouts: 'dumbbell', plans: 'calendar', bodyweight: 'scale', measurements: 'ruler', notes: 'pencil' }
 export const TINT = { workouts: 'var(--green)', plans: 'var(--orange)', bodyweight: 'var(--teal)', measurements: 'var(--indigo)', notes: 'var(--yellow)' }
 const sheet = render => useUI.getState().openSheet(render)

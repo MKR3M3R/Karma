@@ -4,6 +4,24 @@ Newest first. Each release is a `## vX.Y.Z (YYYY-MM-DD)` section, and the releas
 GitHub and GitLab are that section, word for word. New work goes under `## Unreleased` until the
 tag. Write it for the people using the app: what changed for them, short, no em dashes.
 
+## Unreleased
+
+Karma is a fork of openGym (Duarte Santos, AGPL-3.0-or-later). Entries below are Karma's own; the
+versions under them are the original project's.
+
+**Karma identity**
+- New app icon: the Karma K in light white on the purple gradient, on Android, iPhone and as the web app icon. The alternate icons are unchanged.
+- The opening screens show the Karma K in purple: the first loading screen, the splash on Android and iPhone, the loading mark and the sign-in logo. The old barbell is gone from the opening.
+- The app no longer points at openGym: no update check against its releases, no links to its app stores, donation pages or website. About & updates credits openGym and links to Karma's source. For now the Android app says it does not publish updates and new versions are installed by hand.
+
+**Nutrition**
+- Import a meal plan or a shopping list from text, CSV, Excel, Word, a text PDF or JSON, check it, then save. Shopping lists can be made from a plan.
+- Food search asks Open Food Facts and, when the server has a key, USDA, and says what each one answered. A phone with no server can search Open Food Facts on its own.
+- The Coach can check your diet against your own weight, measurements and food log and suggest a small change to your targets. It runs only if you share nutrition with the Coach, works without an AI provider, and nothing changes until you accept.
+
+**Android debug build**
+- The debug APK is named Karma and uses the Karma icon. Karma Offline and the debug build carry Karma in their names.
+
 ## v1.4.5 (2026-11-14)
 
 **Apple Watch, redesigned and in step with the phone**
