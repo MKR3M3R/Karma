@@ -1,4 +1,4 @@
-// "Share with a friend" (v1.4.4): one routine as a link, https://opengym.ch/r#<payload>.
+// "Share with a friend" (v1.4.4): one routine as a link, opengym://r#<payload>.
 //
 // The payload is a plan file (lib/plan-share.js buildPlanBundle) holding just that routine, so it
 // carries the same `opengym_plan` format version and the receiving app reads it with the same
@@ -8,10 +8,9 @@
 //   <payload> = <link format>.<encoding>.<base64url>      e.g. 1.d.q1YqzkxRslIqS...
 //   encoding  d = deflate-raw (CompressionStream), j = plain JSON (a browser without one)
 //
-// It lives in the URL FRAGMENT: browsers never send that part to a server, so opengym.ch only
-// serves the page (website/r/index.html) and never sees the routine. The same payload opens the
-// app as opengym://r#<payload>, Android's https://opengym.ch/r filter, or a web app at
-// <server>/#/r/<payload>.
+// It lives in the URL FRAGMENT: browsers never send that part to a server, so the routine never
+// leaves the two phones. The same payload opens the app as opengym://r#<payload> (or the older
+// https://opengym.ch/r#<payload>) or a web app at <server>/#/r/<payload>.
 //
 // Besides the plan file, the bundle carries two things an older app simply ignores: `from`, the
 // sender's name when they chose to add it, and `names`, the English catalogue names of the
@@ -21,7 +20,9 @@ import { buildPlanBundle, parsePlan, mergePlan } from './plan-share.js'
 import { t } from './i18n-core.js'
 
 export const LINK_FMT = 1
-export const LINK_BASE = 'https://opengym.ch/r'
+// The app's own scheme, no host: a link is just the payload, nothing is hosted. Links made before
+// Karma (https://opengym.ch/r#...) are still read.
+export const LINK_BASE = 'opengym://r'
 // Past this a link starts breaking in chat apps and SMS: the share falls back to a plan file.
 export const MAX_LINK = 2000
 // What a link may hold at all, before and after inflating: far past any real routine.

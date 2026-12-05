@@ -4,11 +4,10 @@
 //   Web (the admin card): the page goes to openrouter.ai and comes back to this same address with
 //   ?code=…; the verifier waits in sessionStorage meanwhile, and the key is filed on the server as
 //   the instance's OpenRouter key.
-//   Phone (bring your own key): the system browser session goes to openrouter.ai and comes back
-//   through https://opengym.ch/openrouter/ to opengym://openrouter, which the session catches; the
-//   key goes into secure storage like a pasted one. Headless mode (a code to paste) is the
-//   fallback when the way back does not work.
-import { makePkce, authUrl, readCallback, pastedCode, exchangeCode, PHONE_CALLBACK, APP_RETURN } from '../../../api/coach/core/openrouter-oauth.js'
+//   Phone (bring your own key): the browser goes to openrouter.ai in headless mode, which shows a
+//   one-time code; the person pastes it into the app and it is traded for a key that goes into
+//   secure storage like a pasted one. No web page of ours sits in between.
+import { makePkce, authUrl, readCallback, pastedCode, exchangeCode } from '../../../api/coach/core/openrouter-oauth.js'
 
 const PENDING = 'og_openrouter_pending'
 const MAX_AGE_MS = 10 * 60000
@@ -47,9 +46,8 @@ export async function finishWebSignIn({ save, loc = window.location, history = w
 }
 
 /**
- * Phone: one sign-in attempt, one PKCE pair. `url` goes through the opengym.ch bridge and back
- * into the app; `headlessUrl` has OpenRouter show the code instead. Either way the same verifier
- * redeems it, so a code copied off the bridge page or OpenRouter's own screen works when pasted.
+ * Phone: one sign-in attempt, one PKCE pair. `headlessUrl` has OpenRouter show the code, and
+ * `redeem` trades the pasted code with the same verifier.
  */
 export async function phoneSession({ fetch: fetchImpl } = {}) {
   const p = await makePkce()
@@ -59,14 +57,7 @@ export async function phoneSession({ fetch: fetchImpl } = {}) {
     return r.key
   }
   return {
-    url: authUrl({ callbackUrl: PHONE_CALLBACK, challenge: p.challenge, state: p.state }),
     headlessUrl: authUrl({ challenge: p.challenge }),
-    /** The opengym://openrouter address the browser came back on. */
-    finish: async back => {
-      const cb = readCallback(back, p.state)
-      if (cb.error) throw Object.assign(new Error(cb.error), { code: cb.error === 'denied' || cb.error === 'nocode' ? 'cancelled' : cb.error })
-      return trade(cb.code)
-    },
     /** A pasted code, or a pasted address with one in it. */
     redeem: async pasted => {
       const code = pastedCode(pasted)
@@ -74,12 +65,4 @@ export async function phoneSession({ fetch: fetchImpl } = {}) {
       return trade(code)
     }
   }
-}
-
-/** Phone: the whole sign-in through the system browser. Resolves the key, or throws with `code`
- *  'cancelled' when the person backed out or the way back never came. */
-export async function phoneSignIn({ open, fetch: fetchImpl, session } = {}) {
-  const sess = session || await phoneSession({ fetch: fetchImpl })
-  const opener = open || (async url => (await import('./oidc-app.js')).openForReturn(url, undefined, APP_RETURN))
-  return sess.finish(await opener(sess.url))
 }

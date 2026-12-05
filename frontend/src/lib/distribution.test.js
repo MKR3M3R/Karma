@@ -126,4 +126,24 @@ describe('Karma and its upstream', () => {
       expect(D.STORE_PAGES.garmin).toBeNull()
     })
   })
+  it('the app and the API never name the openGym domain in code, except to read links and stickers it wrote before Karma', () => {
+    // Reading an old link is local: no request is made to it. Only these files may name the host.
+    const READS_LEGACY = new Set(['lib/nfc-tags.js', 'lib/routine-link.js', 'lib/scan-route.js'])
+    const apiDir = new URL('../../../api', import.meta.url).pathname
+    const all = [...files]
+    ;(function walk(d) {
+      for (const n of readdirSync(d)) {
+        const p = join(d, n)
+        if (statSync(p).isDirectory()) { if (n !== 'node_modules' && n !== 'test') walk(p) } else if (/\.js$/.test(n) && !/\.test\.js$/.test(n)) all.push(p)
+      }
+    })(apiDir)
+    const offenders = []
+    for (const f of all) {
+      const rel = f.startsWith(SRC) ? f.slice(SRC.length) : f
+      if (READS_LEGACY.has(rel)) continue
+      const code = readFileSync(f, 'utf8').split('\n').filter(l => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n')
+      if (/opengym\.ch/i.test(code)) offenders.push(rel)
+    }
+    expect(offenders).toEqual([])
+  })
 })

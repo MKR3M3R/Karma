@@ -24,6 +24,7 @@ const libError = code => Object.assign(new Error(code), { code, libraryLink: tru
 
 /** The library's base address (ends in /) from an index address, or null. */
 export function libraryBase(indexAddress = DEFAULT_INDEX_URL) {
+  if (!indexAddress) return null
   if (typeof indexAddress !== 'string') return null
   let u
   try { u = new URL(indexAddress) } catch { return null }
@@ -40,7 +41,7 @@ const sameHost = (a, b) => a.replace(/^www\./, '') === b.replace(/^www\./, '')
  * What a link into a routines library is, or null for anything else. Never throws.
  *   { kind: 'routine', slug, pageUrl, planUrl, browserUrl }  a routine's page
  *   { kind: 'page', browserUrl }                              the list, the submit form, a file
- * `indexAddress` is the instance's index (indexUrl()); opengym.ch's library is always read.
+ * `indexAddress` is the instance's index (indexUrl()); there is no built-in library address.
  */
 export function libraryLinkFromUrl(raw, indexAddress = null) {
   if (typeof raw !== 'string' || raw.length > 1024) return null
@@ -51,6 +52,7 @@ export function libraryLinkFromUrl(raw, indexAddress = null) {
   const bases = [DEFAULT_BASE]
   const own = indexAddress ? libraryBase(indexAddress) : null
   if (own && own !== DEFAULT_BASE) bases.push(own)
+  if (!bases[0]) bases.shift()
   for (const base of bases) {
     const b = new URL(base)
     if (!sameHost(host, b.hostname.toLowerCase())) continue

@@ -552,6 +552,13 @@ quiet; a black-holed server: posts after the 3 s bound; no server: posts).
 
 ### Routine links: "Share with a friend" (v1.4.4)
 
+> **Karma:** links are made in the app's own scheme, `opengym://r#<payload>`, with no web host: the
+> routine is entirely inside the link and nothing is hosted anywhere. Messengers often do not make
+> a custom-scheme link tappable, so the recipient may have to copy it; the plan file (Plan → Export
+> plan file, also the automatic fallback for a long routine) is the robust way to share. Links made
+> by openGym (`https://opengym.ch/r#…`) are still read, locally, and Karma never contacts that host.
+> The table below is openGym's original design.
+
 A routine (Plan → a routine → **Share with a friend**) or a past workout (History → the workout →
 Workout options → **Share with a friend**, sent as the routine Save as routine would make) goes out
 as `https://opengym.ch/r#<payload>` through the share sheet (`components/RoutineShare.jsx`,
@@ -578,6 +585,10 @@ app. Adding `applinks:opengym.ch` (see the NFC notes below) would cover `/r*` to
 
 ### Library routines and Plan → Scan a QR code (v1.4.5)
 
+> **Karma:** there is no built-in library address, so `opengym.ch/routines/…` pages are not read
+> (only a library an admin sets, `coach.routinesUrl`). The QR scanner still reads routine links and
+> NFC sticker links locally.
+
 A whole routine from the library (docs/ROUTINES_LIBRARY.md) opens the app like a Spotify link:
 `https://opengym.ch/routines/<slug>/`, tapped or scanned with the phone camera, starts openGym,
 which fetches `/routines/plans/<slug>.opengym-plan.json` natively (`nativeFetch`, so no CORS in the
@@ -603,6 +614,12 @@ to the sticker's action, anything else is shown back in a toast ("That's not an 
 the AASA components against the paths the app handles.
 
 ### NFC stickers (v1.4.4)
+
+> **Karma:** stickers are written as `opengym://nfc?…` (the app's own scheme, no domain). Android
+> opens the app from such a tag through its `opengym:` filter (not tested on a device here). iOS
+> background tag reading only routes web links, so on an iPhone read a sticker from inside the app
+> (Plan → Scan). Stickers openGym wrote (`https://opengym.ch/nfc?…`) are still read. The text below
+> is openGym's original design.
 
 Settings → Look & Home → **Set up an NFC sticker** writes a blank NTAG sticker (NTAG213 or bigger;
 the link is under 110 bytes) with one NDEF URI record. Two kinds, chosen in the sheet

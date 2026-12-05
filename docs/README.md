@@ -8,6 +8,8 @@ Pick the part that matches what you're doing. If you just have a question, try t
 | Guide | Read it when |
 |---|---|
 | [FAQ](FAQ.md) | You have a quick question: iPhone, cost, where your data goes, AI, the exercise media |
+| [External dependencies](DEPENDENCIES.md) | You want to know what talks to the internet, what is optional, and what (if anything) costs money |
+| [Technical identity](IDENTITY_INVENTORY.md) | You want the inherited ids, schemes and domains, and the plan to migrate them |
 | [Modules](MODULES.md) | You want a leaner app (just training, or training and body), or wonder what switching a module off hides and keeps |
 | [Phone app](MOBILE.md) | You want the iPhone app, the Apple Watch or the Android APK, or to connect the app to your own server |
 | [Wear OS watch](WEAR_OS.md) | You want openGym on a Galaxy Watch, Pixel Watch or another Wear OS watch, or you work on the watch app |

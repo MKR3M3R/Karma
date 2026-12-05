@@ -1,5 +1,5 @@
 /* "Sign in with OpenRouter": OpenRouter's official OAuth PKCE flow
- * (https://openrouter.ai/docs/guides/overview/auth/oauth). The person approves openGym on
+ * (https://openrouter.ai/docs/guides/overview/auth/oauth). The person approves Karma on
  * openrouter.ai and comes back with a one-time code; that code plus the verifier made here buys an
  * API key of their own, billed to their OpenRouter credits. No client secret exists, nothing goes
  * through an openGym server, and the code is worthless without the verifier.
@@ -7,9 +7,10 @@
  * Runtime-neutral (web crypto + an injected fetch): the browser's admin card and the phone use it. */
 export const OPENROUTER_AUTH = 'https://openrouter.ai/auth';
 export const OPENROUTER_KEYS = 'https://openrouter.ai/api/v1/auth/keys';
-// The phone's way back: an https page on opengym.ch hands the code on to opengym://openrouter,
-// which the system browser session catches (website/openrouter/index.html).
-export const PHONE_CALLBACK = 'https://opengym.ch/openrouter/';
+// The phone has no web page to come back through (Karma hosts none): it uses OpenRouter's headless
+// mode, where the code is shown on screen and pasted into the app. OpenRouter only accepts an https
+// callback, so a custom-scheme return is not possible without a domain.
+export const PHONE_CALLBACK = null;
 export const APP_RETURN = 'opengym://openrouter';
 
 const b64u = bytes => {
@@ -28,7 +29,7 @@ export async function makePkce(c = globalThis.crypto) {
 
 /** The address to send the person to. Without a callback it is OpenRouter's headless mode: the
  *  code is shown on screen for the person to paste back, and the challenge is required. */
-export function authUrl({ callbackUrl, challenge, state, keyLabel = 'openGym Coach' }) {
+export function authUrl({ callbackUrl, challenge, state, keyLabel = 'Karma Coach' }) {
   const q = new URLSearchParams();
   if (callbackUrl) q.set('callback_url', callbackUrl);
   q.set('code_challenge', challenge);

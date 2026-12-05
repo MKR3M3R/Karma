@@ -1,7 +1,7 @@
 # Karma HTTP API: hand-written OpenAPI 3.1 spec.
 # Source of truth: api/server.js (a single framework-free Node file). Every route the
 # server registers is documented here; if you add a route there, add it here too.
-# Browsable version: https://opengym.ch/api.html
+# Browsable version: website/api.html in this repository (generated from this file)
 openapi: 3.1.0
 
 info:

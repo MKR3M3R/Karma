@@ -10,9 +10,10 @@ describe('routing a scanned code', () => {
   })
 
   it('sends a library page to the library', () => {
-    expect(routeScannedText('https://opengym.ch/routines/bar-and-floor/#copy')).toMatchObject({ kind: 'library', link: { kind: 'routine', slug: 'bar-and-floor' } })
-    expect(routeScannedText('www.opengym.ch/routines/ppl-six-days/')).toMatchObject({ kind: 'library', link: { slug: 'ppl-six-days' } })
-    expect(routeScannedText('https://opengym.ch/routines/submit/')).toMatchObject({ kind: 'library', link: { kind: 'page' } })
+    expect(routeScannedText('https://opengym.ch/routines/bar-and-floor/')).toMatchObject({ kind: 'unknown' }) // no built-in library
+    expect(routeScannedText('https://opengym.ch/routines/bar-and-floor/#copy', { indexAddress: 'https://opengym.ch/routines/index.json' })).toMatchObject({ kind: 'library', link: { kind: 'routine', slug: 'bar-and-floor' } })
+    expect(routeScannedText('www.opengym.ch/routines/ppl-six-days/', { indexAddress: 'https://opengym.ch/routines/index.json' })).toMatchObject({ kind: 'library', link: { slug: 'ppl-six-days' } })
+    expect(routeScannedText('https://opengym.ch/routines/submit/', { indexAddress: 'https://opengym.ch/routines/index.json' })).toMatchObject({ kind: 'library', link: { kind: 'page' } })
     expect(routeScannedText('https://lib.example/routines/a/', { indexAddress: 'https://lib.example/routines/index.json' })).toMatchObject({ kind: 'library', link: { slug: 'a' } })
   })
 

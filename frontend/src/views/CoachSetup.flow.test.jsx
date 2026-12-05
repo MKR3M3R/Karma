@@ -181,7 +181,7 @@ describe('CoachSetup — bringing your own key', () => {
     await mount(); await openByok()
     await click(chip('OpenRouter'))
     expect(btn('Sign in with OpenRouter')).toBeTruthy()
-    expect(btn('Paste a code instead')).toBeTruthy()
+    expect(btn('Paste a code instead')).toBeFalsy()
     expect(rowTitled('Get a key from OpenRouter')).toBeTruthy()
   })
 

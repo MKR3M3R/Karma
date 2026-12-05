@@ -381,8 +381,8 @@ export default function AdminCoach() {
           </div>
 
           <div className="adm-group-t" style={{ marginTop: 14 }}>Routines library</div>
-          <div className="adm-hint">Where the app looks for community routines the Coach can suggest, next to the built-in starter plans (docs/ROUTINES_LIBRARY.md). Empty is opengym.ch's; <code>off</code> keeps to the built-in ones. The app fetches it, not this server.</div>
-          <TextField key={d.routinesUrl || ''} defaultValue={d.routinesUrl || ''} placeholder="https://opengym.ch/routines/index.json" inputMode="url" autoCapitalize="none" autoCorrect="off"
+          <div className="adm-hint">Where the app looks for community routines the Coach can suggest, next to the built-in starter plans (docs/ROUTINES_LIBRARY.md). Empty means none: only the built-in plans are used (Karma hosts no library); <code>off</code> does the same. The app fetches it, not this server.</div>
+          <TextField key={d.routinesUrl || ''} defaultValue={d.routinesUrl || ''} placeholder="https://example.com/routines/index.json" inputMode="url" autoCapitalize="none" autoCorrect="off"
             onBlur={e => e.target.value !== (d.routinesUrl || '') && patch({ routinesUrl: e.target.value })} />
 
           <div className="adm-group-t" style={{ marginTop: 14 }}>Whose account pays</div>

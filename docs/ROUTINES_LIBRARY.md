@@ -2,8 +2,9 @@
 
 The AI Coach can suggest and import routines from a library (`api/coach/core/routine-library.js`).
 The built-in starter plans are always in it. More come from an **index**: one JSON file at an
-https address, by default `https://opengym.ch/routines/index.json`, set per instance on the admin
-card (AI Coach → Advanced → Routines library, `off` for none).
+https address. **Karma has no default index** (it hosts none), so the built-in starter plans are the
+library; an admin can set an address of their own per instance on the admin card (AI Coach →
+Advanced → Routines library). The app makes no request for a library unless one is set.
 
 The app fetches the index, never the server, caches it for a day, and carries on without it when it
 is missing or broken. When someone asks the Coach a question, the few entries that match go along
@@ -66,7 +67,10 @@ the routine that was described. At most 500 entries are read.
 Serve it with `Content-Type: application/json` and, for the web app, `Access-Control-Allow-Origin: *`
 (the phone apps read it natively).
 
-## The opengym.ch library
+## The opengym.ch library (openGym's, not Karma's)
+
+> Karma does not read this library and does not depend on it. The text below describes how
+> openGym's own library works, kept because the index format is shared.
 
 `https://opengym.ch/routines/index.json` is built from the files in [`routines/`](../routines/README.md)
 by `node scripts/routines/build.mjs`, together with the browsable pages at opengym.ch/routines (search,

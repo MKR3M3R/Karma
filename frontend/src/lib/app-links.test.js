@@ -81,7 +81,7 @@ describe('app links', () => {
     for (const p of ROUTINE_PAGES) {
       expect(androidClaims(p), 'android ' + p).toBe(true)
       expect(iosClaims(p), 'ios ' + p).toBe(true)
-      expect(libraryLinkFromUrl('https://opengym.ch' + p)?.kind, p).toBe('routine')
+      expect(libraryLinkFromUrl('https://opengym.ch' + p, 'https://opengym.ch/routines/index.json')?.kind, p).toBe('routine')
     }
   })
 
@@ -95,14 +95,14 @@ describe('app links', () => {
   it('the submit form: never on iPhone; on Android (no "except" there) the app hands it back', () => {
     expect(iosClaims('/routines/submit/')).toBe(false)
     expect(androidClaims('/routines/submit/')).toBe(true)
-    const back = libraryLinkFromUrl('https://opengym.ch/routines/submit/')
+    const back = libraryLinkFromUrl('https://opengym.ch/routines/submit/', 'https://opengym.ch/routines/index.json')
     expect(back.kind).toBe('page')
     expect(androidClaims(new URL(back.browserUrl).pathname)).toBe(false)
   })
 
   it('every way back to the browser is a path neither phone claims', () => {
     for (const p of [...ROUTINE_PAGES, ...NOT_CLAIMED, '/routines/submit/', '/routines/a/b/']) {
-      const l = libraryLinkFromUrl('https://opengym.ch' + p)
+      const l = libraryLinkFromUrl('https://opengym.ch' + p, 'https://opengym.ch/routines/index.json')
       if (!l) continue
       const back = new URL(l.browserUrl).pathname
       expect(androidClaims(back), 'android ' + back).toBe(false)

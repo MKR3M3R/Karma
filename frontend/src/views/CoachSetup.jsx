@@ -190,13 +190,9 @@ export default function CoachSetup() {
     await prepare()
   }
   const signInOpenRouter = async () => {
-    setBusy(true)
-    const m = await import('../lib/openrouter-signin.js')
-    const sess = await m.phoneSession()
+    const sess = orSession || await (await import('../lib/openrouter-signin.js')).phoneSession()
     setOrSession(sess)
-    try { await gotOpenRouterKey(await m.phoneSignIn({ session: sess })) }
-    catch (e) { if (e?.code !== 'cancelled') toast(t('The OpenRouter sign-in did not work: {0}', e.message)) }
-    finally { setBusy(false) }
+    window.open(sess.headlessUrl, '_blank', 'noopener')
   }
   const redeemOpenRouter = async () => {
     if (!orSession) return
@@ -205,12 +201,6 @@ export default function CoachSetup() {
     catch (e) { toast(e?.code === 'nocode' ? t('That doesn’t look like a code from OpenRouter.') : t('The OpenRouter sign-in did not work: {0}', e.message)) }
     finally { setBusy(false) }
   }
-  const pasteInstead = async () => {
-    const sess = orSession || await (await import('../lib/openrouter-signin.js')).phoneSession()
-    setOrSession(sess)
-    window.open(sess.headlessUrl, '_blank', 'noopener')
-  }
-
   // Ollama, LM Studio or llama.cpp: the paired server's machine first, then this phone's own names.
   const findLocal = async () => {
     setBusy(true); setFound(null)
@@ -295,7 +285,6 @@ export default function CoachSetup() {
       {meta.signIn === 'pkce' && <Section title={t('Sign in')} footer={t('OpenRouter makes a key just for this phone, billed to your OpenRouter credits. You can revoke it there any time.')}>
         <div className="row" style={{ gap: 8, flexWrap: 'wrap', padding: '8px 12px' }}>
           <Button variant="primary" icon="person" disabled={busy} onClick={signInOpenRouter}>{t('Sign in with OpenRouter')}</Button>
-          <Button variant="tinted" disabled={busy} onClick={pasteInstead}>{t('Paste a code instead')}</Button>
         </div>
         {orSession && <div className="row" style={{ gap: 8, padding: '0 12px 10px' }}>
           <div style={{ flex: 1 }}><TextField value={orCode} placeholder={t('Code from OpenRouter')} autoCapitalize="none" autoCorrect="off" onChange={e => setOrCode(e.target.value)} /></div>

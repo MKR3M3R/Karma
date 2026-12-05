@@ -3,22 +3,22 @@
 // The app writes plain NDEF URI records itself (lib/nfc.js, NfcTagsPlugin on the phones, Web NFC
 // in Chrome on Android). Two kinds:
 //
-//   https://opengym.ch/nfc?do=start            start today's workout (or open the one running)
-//   https://opengym.ch/nfc?do=checkin&card=ID  show the gym membership code (views/CheckIn.jsx)
-//   https://opengym.ch/nfc?ex=ID               a machine: jump to that exercise in the workout
+//   opengym://nfc?do=start            start today's workout (or open the one running)
+//   opengym://nfc?do=checkin&card=ID  show the gym membership code (views/CheckIn.jsx)
+//   opengym://nfc?ex=ID               a machine: jump to that exercise in the workout
 //
-// An https link and not only our own scheme, because that is what a phone reads with the app
-// closed: Android hands the tag to the app through the NDEF_DISCOVERED filter in the manifest,
-// and iOS background tag reading only routes web links (custom schemes are not supported there);
-// until opengym.ch is an associated domain of the iPhone app, the link opens opengym.ch/nfc in
-// Safari, which hands it on as opengym://nfc?... A phone without openGym lands on that page too.
+// The app's own scheme and no web address: Karma hosts no domain. Android hands such a tag to the
+// app through its opengym:// filter. iOS background tag reading only routes web links, so on an
+// iPhone a sticker is read from inside the app (Scan), not with the app closed. Stickers written
+// by openGym (https://opengym.ch/nfc?...) are still read, and the app never contacts that host.
 // The short opengym:// forms (opengym://checkin, opengym://exercise/ID) are read as well.
 //
 // Only our own stickers: nothing here reads, copies or emulates a gym's access card.
 import { effectiveRoutineIds, effectiveRoutines } from './history.js'
 import { canonicalExId } from './exercises.js'
 
-export const TAG_HOST = 'opengym.ch'
+// Stickers written before Karma carry https://opengym.ch/nfc?...: still read (locally), never written.
+export const LEGACY_TAG_HOST = 'opengym.ch'
 export const TAG_PATH = '/nfc'
 export const SCHEME = 'opengym'
 const ID_RE = /^[A-Za-z0-9_-]{1,64}$/
@@ -38,7 +38,7 @@ export function tagUrl(tag) {
   } else {
     throw new Error('unknown tag')
   }
-  return `https://${TAG_HOST}${TAG_PATH}?${q}`
+  return `opengym://nfc?${q}`
 }
 
 const fromQuery = q => {
@@ -61,7 +61,7 @@ export function parseTagUrl(raw) {
   const proto = u.protocol.toLowerCase()
   if (proto === 'https:' || proto === 'http:') {
     const host = u.hostname.toLowerCase().replace(/^www\./, '')
-    if (host !== TAG_HOST) return null
+    if (host !== LEGACY_TAG_HOST) return null
     if (u.pathname.replace(/\.html$/, '').replace(/\/+$/, '') !== TAG_PATH) return null
     return fromQuery(u.searchParams)
   }

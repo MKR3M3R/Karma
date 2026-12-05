@@ -58,7 +58,7 @@ afterEach(() => {
 })
 
 describe('Share with a friend', () => {
-  it('shares an opengym.ch/r link with a short text, without weights or name by default', async () => {
+  it('shares an opengym://r link with a short text, without weights or name by default', async () => {
     const share = vi.fn(() => Promise.resolve())
     navigator.share = share
     shareRoutineSheet(push)
@@ -69,7 +69,7 @@ describe('Share with a friend', () => {
     await vi.waitFor(() => expect(share).toHaveBeenCalledTimes(1), { timeout: 5000 })
     const { url, text } = share.mock.calls[0][0]
     expect(text).toBe('Here’s my Push Day on Karma 💪')
-    expect(url.startsWith('https://opengym.ch/r#1.')).toBe(true)
+    expect(url.startsWith('opengym://r#1.')).toBe(true)
     const data = await decodePayload(routinePayloadFromUrl(url))
     expect(data.routines[0].ex[0].weight).toBeUndefined()
     expect(data.from).toBeUndefined()
@@ -146,8 +146,9 @@ describe('an incoming routine link', () => {
 describe('links that open the app', () => {
   it('tells a friend’s routine from a whole library routine', () => {
     expect(incomingLink('https://opengym.ch/r#1.j.e30')).toEqual({ payload: '1.j.e30' })
-    expect(incomingLink('https://opengym.ch/routines/bar-and-floor/')).toMatchObject({ link: { kind: 'routine', slug: 'bar-and-floor' } })
-    expect(incomingLink('https://opengym.ch/routines/submit/')).toMatchObject({ link: { kind: 'page', browserUrl: 'https://opengym.ch/routines/submit/index.html' } })
+    expect(incomingLink('https://opengym.ch/routines/bar-and-floor/')).toBe(null) // no built-in library any more
+    expect(incomingLink('https://lib.example.org/routines/bar-and-floor/', 'https://lib.example.org/routines/index.json')).toMatchObject({ link: { kind: 'routine', slug: 'bar-and-floor' } })
+    expect(incomingLink('https://opengym.ch/routines/submit/')).toBe(null)
     expect(incomingLink('https://lib.example/routines/a/')).toBe(null)
     expect(incomingLink('https://lib.example/routines/a/', 'https://lib.example/routines/index.json')).toMatchObject({ link: { slug: 'a' } })
     expect(incomingLink('https://opengym.ch/nfc?do=start')).toBe(null)

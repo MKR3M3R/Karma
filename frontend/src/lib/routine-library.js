@@ -1,6 +1,6 @@
 // The Coach's routines library in the app (api/coach/core/routine-library.js, docs/ROUTINES_LIBRARY.md):
 // the built-in starter plans plus the community index at a configurable address (the instance's
-// `coach.routinesUrl`, else opengym.ch), fetched by the app, cached for a day, and simply absent
+// `coach.routinesUrl`, else none), fetched by the app, cached for a day, and simply absent
 // when it cannot be read. A question to the Coach carries the few entries that match it.
 import { builtinIndex, normalizeIndex, searchRoutines, compactEntry, entryToBundle, DEFAULT_INDEX_URL } from '../../../api/coach/core/routine-library.js'
 import { validatePlan } from '../../../api/coach/core/validate.js'
@@ -11,7 +11,7 @@ const CACHE = 'og_routines_index_v1'
 const TTL_MS = 24 * 3600000
 let memo = null
 
-/** The index address in force: the server's, '' or 'off' for none, else the default. */
+/** The index address in force: the server's https address, else null (no remote library by default). */
 export function indexUrl(config = useStore.getState().config) {
   const set = config?.coach?.routinesUrl
   if (set === 'off' || set === '') return null

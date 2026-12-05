@@ -95,12 +95,14 @@ picks it up the next time it is opened or reloaded.
 ### Sign in with OpenRouter (one login for Claude, GPT, Gemini and more)
 
 On the admin card pick **OpenRouter**, then **Sign in with OpenRouter**: openrouter.ai asks you to
-approve openGym and hands back an API key of your own, billed to your OpenRouter credits (its
+approve Karma and hands back an API key of your own, billed to your OpenRouter credits (its
 official OAuth PKCE flow, https://openrouter.ai/docs/guides/overview/auth/oauth). The key is filed
 like a pasted one. The default model is `openrouter/auto`, OpenRouter's router; **List models**
-shows the rest with a price hint. On the phone the same button opens the system browser and comes
-back through `https://opengym.ch/openrouter/` into the app; "Paste a code instead" uses
-OpenRouter's no-callback mode when the way back is blocked.
+shows the rest with a price hint. On the phone the button opens openrouter.ai in the system browser in
+OpenRouter's no-callback mode, which shows a one-time code; paste it into the app and it is
+traded for a key kept in the phone's secure storage. There is no page of ours in between:
+Karma hosts no domain, and OpenRouter only returns to https addresses. You can also paste a key
+you made yourself. It is optional: nothing else in Karma needs OpenRouter.
 
 Anthropic and Google offer third-party apps no sign-in that buys API access, so those stay API
 keys: the card links to each provider's key page, a pasted key of the wrong provider's shape
@@ -422,8 +424,9 @@ Files: `api/coach/core/nutrition-review.js` (facts, bounds, validator), `api/coa
 ### Routines library
 
 The Coach can suggest routines from a library: the built-in starter plans, and community routines
-from an index the **app** reads (default `https://opengym.ch/routines/index.json`, set on the
-admin card under Advanced, `off` for none; cached a day, simply absent when it cannot be read).
+from an index the **app** reads (no default: Karma hosts none, so the built-in plans are the library; an admin
+can set an https address on the admin card under Advanced; cached a day, simply absent when it
+cannot be read).
 The few entries that match a question go along with it. Format: [ROUTINES_LIBRARY.md](ROUTINES_LIBRARY.md).
 
 ### Web research

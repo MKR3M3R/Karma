@@ -1,8 +1,8 @@
 /* The routines library the Coach can search and import from (coach-146).
  *
  * Sources plug in as indexes of one small JSON format (docs/ROUTINES_LIBRARY.md): the built-in
- * starter plans today, the opengym.ch community routines when that index exists (read from a
- * configurable URL by the app, never by the server). Every entry is normalised here, field by
+ * starter plans today, an optional community index (read from a
+ * configurable URL by the app, never by the server; none by default). Every entry is normalised here, field by
  * field, and only catalogue exercise ids survive, so whatever an index says, an import is a plan
  * the app can run. Searching is plain word matching: small, deterministic, the same on every
  * runtime, and it only decides which few entries the model gets to see. */
@@ -11,7 +11,9 @@ import { STARTER_PLANS } from './starter-plans.js';
 
 export const FORMAT = 'opengym-routines';
 export const FORMAT_VERSION = 1;
-export const DEFAULT_INDEX_URL = 'https://opengym.ch/routines/index.json';
+// No default index: Karma hosts none. The built-in starter plans are the library; an admin may point
+// the instance at an https index of their own (coach.routinesUrl).
+export const DEFAULT_INDEX_URL = null;
 export const MAX_ENTRIES = 500;
 export const MAX_SESSIONS = 7;
 export const MAX_EXERCISES = 20;
