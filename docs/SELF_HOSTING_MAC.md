@@ -34,12 +34,12 @@ Homebrew's `docker-compose` is a CLI plugin. Tell the `docker` command where it 
 
 ## 2. Get openGym
 
-Clone it somewhere that is **not** iCloud Drive or another synced folder (`~/Dev/opengym` works). The
+Clone it somewhere that is **not** iCloud Drive or another synced folder (`~/Dev/karma` works). The
 `./data` folder is written all the time and does not like being synced.
 
 ```bash
-git clone https://github.com/DuarteSantos8/openGym ~/Dev/opengym
-cd ~/Dev/opengym
+git clone https://github.com/MKR3M3R/Karma ~/Dev/karma
+cd ~/Dev/karma
 cp .env.example .env
 ```
 
@@ -71,8 +71,7 @@ changing it later makes the existing passkeys useless (see
 Then start the server and publish it:
 
 ```bash
-docker compose pull
-docker compose up -d
+docker compose up -d --build
 tailscale serve --bg 8080
 ```
 
@@ -97,10 +96,9 @@ More on pairing in [MOBILE.md](./MOBILE.md).
 ## 6. Updating
 
 ```bash
-cd ~/Dev/opengym
+cd ~/Dev/karma
 git pull
-docker compose pull
-docker compose up -d
+docker compose up -d --build
 ```
 
 ## Limits

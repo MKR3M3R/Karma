@@ -12,8 +12,7 @@ donation page of its own. If you'd like to support the project it was forked fro
 
 No, there are three ways to use it:
 
-- **Try it:** the [online demo](https://opengym.ch/demo/) runs entirely in your
-  browser with example data.
+- **Try it:** Karma has no online demo yet.
 - **Phone only:** the Android app needs no server and no account; everything stays on the phone.
   See [MOBILE.md](MOBILE.md).
 - **Your own instance:** `docker compose up` on any machine with Docker gives you sync between
@@ -21,29 +20,26 @@ No, there are three ways to use it:
 
 ### Is there an iPhone app?
 
-Yes: [openGym is in the App Store](https://apps.apple.com/app/id6822275400), for iPhone and Apple
-Watch, in every App Store country. It works on the phone alone or connected to your own server.
-You can also add a self-hosted openGym to your home screen from Safari (a full PWA that works
-offline), or build the app onto your own phone with Xcode; both are in [MOBILE.md](MOBILE.md).
+Not an official one: Karma is not in the App Store and has no TestFlight beta (the openGym app in the
+App Store is a different project and does not contain Karma's changes). You can add a self-hosted Karma
+to your home screen from Safari (a full PWA that works offline), or build the app onto your own phone
+with Xcode; both are in [MOBILE.md](MOBILE.md). The iPhone shell has not been migrated to Karma's
+identity yet and is only compiled in CI.
 
 ### Is it on Google Play?
 
-In closed testing since November 2026: Google wants 12 testers for 14 days before it lets everyone
-in. Join the [tester group](https://groups.google.com/g/opengym-testers/about), then
-[opt in](https://play.google.com/apps/testing/ch.duartesantos.opengym). Until it is public the signed
-APK is the way to go. It's published with a `.sha256` next to every release, comes in three sizes
-(Standard, Plus, HD) and updates itself, plus openGym Offline, a build with no internet permission at
-all. Get it from the [latest release](https://github.com/DuarteSantos8/openGym/releases/latest) or
-[opengym.ch](https://opengym.ch).
+No. Karma has no Google Play listing, no signed release and no download page yet. The app does not
+check for updates either. Do not install openGym's APKs or Play listing to get Karma: they are another
+project and do not contain Karma's changes. Today the way to run Karma on Android is to build the
+debug APK yourself or take the one the repository's CI produces (see [MOBILE.md](MOBILE.md)).
 
 ### Which watches work?
 
-Three, with one design: the Apple Watch (it comes with the App Store app), Wear OS watches (the
-Play test, or `openGym-Wear-X.Y.Z.apk` from the GitHub release next to the phone APK, see
-[WEAR_OS.md](WEAR_OS.md)) and Garmin watches (the
-[Connect IQ Store](https://apps.garmin.com/apps/62e66310-66de-4bdd-8e40-5d2c0d853a08), with openGym
-1.4.5 or later on the phone, see [GARMIN.md](GARMIN.md)). The phone runs the workout and the watch
-follows it. The F-Droid build and openGym Offline have no watch link.
+The code carries three watch designs inherited from openGym: Apple Watch, Wear OS and Garmin. None of
+them is distributed for Karma: there is no Karma watch app in any store, and the watch apps are not
+migrated to Karma's identity (see [WEAR_OS.md](WEAR_OS.md) and [GARMIN.md](GARMIN.md) for building them
+yourself). The phone runs the workout and the watch follows it. The F-Droid build and the offline build
+have no watch link.
 
 ### Where is my data?
 
@@ -97,7 +93,7 @@ invite-only and give yourself an admin dashboard; see
 
 ### How do I update?
 
-`git pull && docker compose pull && docker compose up -d`. Your data is untouched. See
+`git pull && docker compose up -d --build`. Your data is untouched. See
 [updating](SELF_HOSTING.md#8-updating).
 
 Then update the app on every device that syncs. A phone still on v1.3.9 or older keeps syncing,

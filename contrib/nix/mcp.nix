@@ -45,7 +45,7 @@ buildNpmPackage rec {
 
   meta = with lib; {
     description = "openGym MCP server — read-only stdio bridge for LLM clients";
-    homepage = "https://gitlab.com/DuarteSantos8/opengym";
+    homepage = "https://github.com/MKR3M3R/Karma";
     license = licenses.agpl3Plus;
     platforms = nodejs.meta.platforms;
   };

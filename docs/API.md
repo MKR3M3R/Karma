@@ -5,7 +5,7 @@ request/response schemas and the env-dependent behavior) is documented as a
 hand-written OpenAPI 3.1 spec:
 
 - **Spec (source of truth):** [`api/openapi.yaml`](../api/openapi.yaml)
-- **Browsable (Swagger UI):** https://opengym.ch/api.html
+- **Browsable:** `website/api.html` in the repository, generated from the spec (Karma has no published site yet)
 
 Lint it after changing routes:
 

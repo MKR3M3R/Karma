@@ -480,30 +480,16 @@ document.querySelectorAll('[data-xall]').forEach(b => b.addEventListener('click'
 
 const page = `<!DOCTYPE html>
 <!-- GENERATED FILE - do not edit by hand.
-     Built by scripts/build-api-docs.mjs from api/openapi.yaml (openGym API v${spec.info.version}).
+     Built by scripts/build-api-docs.mjs from api/openapi.yaml (Karma API v${spec.info.version}).
      Regenerate with: node scripts/build-api-docs.mjs -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>openGym: API</title>
-<meta name="description" content="The complete openGym HTTP API, documented as an OpenAPI spec: passkey auth, state sync, push notifications, pairing and admin routes.">
+<title>Karma: API</title>
+<meta name="description" content="The complete Karma HTTP API, documented as an OpenAPI spec: passkey auth, state sync, push notifications, pairing and admin routes.">
 <meta name="theme-color" content="#000000">
-<meta name="robots" content="index,follow,max-image-preview:large">
-<link rel="preconnect" href="https://stats.duarte-santos.ch">
-<meta property="og:title" content="openGym API reference">
-<meta property="og:description" content="The complete openGym HTTP API as an OpenAPI spec: passkey auth, state sync, push notifications, pairing and admin routes.">
-<meta property="og:image" content="https://opengym.ch/img/social.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="openGym: your training, your data, your server. Two phones showing the home and workout screens.">
-<meta property="og:url" content="https://opengym.ch/api.html">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="openGym">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="openGym API reference">
-<meta name="twitter:image" content="https://opengym.ch/img/social.jpg">
-<link rel="canonical" href="https://opengym.ch/api.html">
+<meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="96x96" href="/icon-96.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -511,27 +497,20 @@ const page = `<!DOCTYPE html>
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="styles.css?v=${assetVersion}">
 <script>document.documentElement.className += ' js'</script>
-<!-- Umami web analytics for opengym.ch (self-hosted, cookieless). -->
-<script defer src="https://stats.duarte-santos.ch/script.js" data-website-id="db36019e-50f4-453c-9c56-d0588aefe233"></script>
 <style>${css}</style>
 </head>
 <body class="topnav dock">
 <a class="skip" href="#main">Skip to content</a>
 
 <nav><div class="wrap nav-in">
-  <a class="brand" href="/" aria-label="openGym">
-    <svg class="brand-mark" viewBox="80 169 352 174" aria-hidden="true"><path d="M80 242h352v28H80zM80 199h36v114H80zM131 169h47v174h-47zM334 169h47v174h-47zM396 199h36v114h-36z"/></svg><span class="brand-word">open<span>Gym</span></span>
+  <a class="brand" href="/" aria-label="Karma">
+    <svg class="brand-mark" viewBox="28 72 460 376" aria-hidden="true"><polygon points="110,72 218,72 153,207 48,286"/><polygon points="264,72 458,72 273,224 174,224"/><polygon points="165,268 270,268 132,448 28,448"/><polygon points="292,268 378,268 488,448 366,448"/></svg><span class="brand-word">Karma</span>
   </a>
   <div class="nav-quick">
-    <a class="ql site" href="/#features">Features</a>
-    <a class="ql site" href="/#screens">Screenshots</a>
-    <a class="ql site" href="/#demo">Demo</a>
-    <a class="ql site" href="/routines/">Routines</a>
     <a class="ql site" href="/docs.html">Docs</a>
     <a class="ql site" href="/api.html">API</a>
     <a class="ql site" href="/about.html">About</a>
     <a class="ql" href="https://github.com/MKR3M3R/Karma" rel="noopener">GitHub <span data-gh="stars"></span></a>
-    <a class="cta" href="/#download">Download</a>
   </div>
   <button class="nav-toggle" id="navtoggle" aria-expanded="false" aria-controls="sitemenu" aria-label="Menu">
     <span></span><span></span>
@@ -543,10 +522,6 @@ const page = `<!DOCTYPE html>
      bar above it, so nothing is ever dropped because of which page you are on. -->
 <div class="navsheet" id="sitemenu" role="navigation" aria-label="Site" aria-hidden="true">
   <div class="nl-rows">
-    <a class="nl" href="/#features">Features</a>
-    <a class="nl" href="/#screens">Screenshots</a>
-    <a class="nl" href="/#demo">Demo</a>
-    <a class="nl" href="/routines/">Routines</a>
     <a class="nl" href="/docs.html">Docs</a>
     <a class="nl" href="/api.html">API</a>
     <a class="nl" href="/about.html">About</a>
@@ -580,10 +555,10 @@ ${railTags}
 
 <main id="main" class="api-main">
   <h1>API</h1>
-  <p class="lead">Every route the openGym backend serves (passkey auth, state sync,
+  <p class="lead">Every route the Karma backend serves (passkey auth, state sync,
      push, pairing, admin) as one hand-written
      OpenAPI&nbsp;spec. The same file lives
-     <a href="https://github.com/DuarteSantos8/openGym/blob/main/api/openapi.yaml" rel="noopener">in the repository</a>
+     <a href="https://github.com/MKR3M3R/Karma/blob/main/api/openapi.yaml" rel="noopener">in the repository</a>
      at <code>api/openapi.yaml</code>, next to the one server file it documents.</p>
   <div class="actions api-actions">
     <a class="btn" href="openapi.yaml" download>
@@ -592,7 +567,7 @@ ${railTags}
   </div>
   <p class="api-facts">
     <span>OpenAPI ${esc(spec.openapi)}</span>
-    <span>openGym v${esc(spec.info.version)}</span>
+    <span>Karma v${esc(spec.info.version)}</span>
     <span>${ops.length} endpoints</span>
     <span>${esc(spec.info.license.name)}</span>
   </p>
@@ -625,13 +600,14 @@ ${schemaCards}
 </main>
 
 <footer><div class="wrap foot">
-  <span class="c">openGym · AGPL-3.0 · © 2026 <a href="https://duarte-santos.ch" rel="noopener">Duarte Santos</a></span>
+  <span class="c">Karma · AGPL-3.0-or-later · Fork of <a href="https://github.com/DuarteSantos8/openGym" rel="noopener">openGym</a> by Duarte Santos</span>
   <div class="links">
-    <a href="docs.html">Docs</a>
-    <a href="about.html">About</a>
-    <a href="privacy.html">Privacy</a>
+    <a href="/docs">Docs</a>
+    <a href="/api">API</a>
+    <a href="/about">About</a>
+    <a href="/brand">Brand</a>
+    <a href="/privacy">Privacy</a>
     <a href="https://github.com/MKR3M3R/Karma" rel="noopener">GitHub</a>
-    <a href="/#download">Download</a>
   </div>
 </div></footer>
 

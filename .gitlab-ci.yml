@@ -1,7 +1,12 @@
-# openGym — GitLab CI/CD
+# openGym — GitLab CI/CD (inherited; DISABLED in Karma)
 #
-# GitHub is openGym's home and its Actions (.github/) test and publish it; GitLab is a mirror
-# (.github/workflows/mirror.yml), and this pipeline keeps it building and tested.
+# Karma has no GitLab project, and this pipeline builds, signs and publishes openGym-named images and
+# APKs to the original project's registries and site. It therefore runs only when the variable
+# KARMA_GITLAB_CI is set to "true" on a GitLab project that its owner means to publish from; nothing
+# here is Karma's release process. Karma's CI is .github/workflows/test.yml.
+#
+# Original description: GitHub is openGym's home and its Actions (.github/) test and publish it; GitLab
+# is a mirror, and this pipeline keeps it building and tested.
 #
 # What it does, in order:
 #   test        — frontend, MCP and api (Coach) suites on every branch, MR and tag, each with a
@@ -76,6 +81,8 @@ default:
 # Branch pipeline *or* MR pipeline, never both for the same commit.
 workflow:
   rules:
+    - if: $KARMA_GITLAB_CI != "true"
+      when: never
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
       when: never

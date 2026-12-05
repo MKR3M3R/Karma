@@ -10,10 +10,16 @@ TestFlight beta) on an iPhone, the APK on Android. Then read
 
 | | Where | Updates |
 |---|---|---|
-| **iPhone and iPad** | The [App Store](https://apps.apple.com/app/id6822275400). To test the next version early: the [public TestFlight beta](https://testflight.apple.com/join/RKATb61k) | the App Store or TestFlight |
-| **Apple Watch** | Comes with the iPhone app | with the iPhone app |
-| **Android, APK** | [GitHub release](https://github.com/DuarteSantos8/openGym/releases/latest) or [opengym.ch](https://opengym.ch). From v1.4.2 in three sizes: Standard (animations at 180 px), Plus (240 px) and HD (360 px, the biggest download) | the app itself, each size to its own kind |
-| **Android, Google Play** | Coming: the account has to run a closed test first | Google Play, sharper animations as downloads |
+| **iPhone and iPad** | No official build. Add a self-hosted Karma to the home screen from Safari, or build it yourself with Xcode (below) | by hand |
+| **Apple Watch** | Part of the iPhone app, so no official build either | |
+| **Android, APK** | No release yet. Build the debug APK yourself (below) or take the artifact the repository's CI builds (`Karma-<version>-Android-debug.apk`, kept 14 days) | by hand: the app does not check for updates |
+| **Android, Google Play** | None | |
+
+Karma has no signed release, store listing or download page. Do not use openGym's releases, App Store
+app, Google Play listing or website to get Karma: they are another project and do not contain Karma's
+changes. The application id is still openGym's (`ch.duartesantos.opengym`); a Karma id is a pending
+decision (`docs/IDENTITY_INVENTORY.md`), so a Karma build can replace an openGym install signed with the
+same key and cannot be told apart from it by the system.
 
 The APK and the Google Play app are signed with the same key, so a phone can move from one to
 the other, or between Standard, Plus and HD, without losing its data. How the store builds are made and
@@ -751,15 +757,15 @@ A new icon also needs its activity-alias in `AndroidManifest.xml`, its name in `
 
 ## Distributing your own build
 
-The signed APK stays the way to get openGym on Android without a store, and it updates itself.
-The [App Store app](https://apps.apple.com/app/id6822275400) and the
-Google Play build come from the same code; how they are built and uploaded is in
+Karma has no official distribution yet: no signed APK, no store listing, no update channel. The
+sections below describe how the inherited tooling builds each kind of package, for someone building
+their own; they are not instructions to install anything published. How store builds are made is in
 [APP_STORES.md](APP_STORES.md).
 
 ### Android: sideload the APK
 
-Every release has three signed APKs on [the GitHub release](https://github.com/DuarteSantos8/openGym/releases),
-each with its `.sha256` beside it, and [opengym.ch](https://opengym.ch) links to all three:
+A release (Karma has none yet; openGym's own releases are another project) would have three signed APKs,
+each with its `.sha256` beside it:
 
 - **`openGym-X.Y.Z.apk` (Standard):** the exercise animations built in at 180 px, about 315 MB.
 - **`openGym-Plus-X.Y.Z.apk` (Plus):** the same app with 240 px animations, about 424 MB.
@@ -798,7 +804,7 @@ apksigner sign --ks my.keystore --ks-key-alias opengym --out openGym.apk aligned
 
 ### iPhone: build it yourself
 
-The [App Store app](https://apps.apple.com/app/id6822275400) is the easy way. If you want your own build, for example of a fork:
+Karma has no App Store app, so a build of your own is the way:
 
 - **Xcode free signing:** open `ios/` in Xcode with a free Apple ID as the team and run it
   onto your own iPhone. Apple expires the signature after 7 days; re-run from Xcode to renew.
@@ -821,7 +827,7 @@ web assets; `scripts/ios/finish-ipa.sh` adds them and signs it on the release ma
   images (`docker-publish.yml`).
 - **License:** openGym is AGPL-3.0, which by itself sits badly with app-store terms of
   service. `NOTICE.md` carries an app-store exception (an additional permission under
-  AGPL §7) granted by the copyright holder, and the [CLA](../CLA.md) covers contributions.
+  AGPL §7) granted by openGym's copyright holder for his code. Karma has no CLA: its own contributions are plain AGPL-3.0-or-later.
 - The app requests notification permission when the workout-day reminder is switched on,
   and again at the first rest if it is still unanswered. On Android it declares
   `SCHEDULE_EXACT_ALARM` so the reminder fires to the minute where the user allows exact

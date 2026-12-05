@@ -12,9 +12,9 @@ FROM node:22.23.4-alpine
 ARG VERSION=dev
 ARG VCS_REF=dev
 ARG BUILD_DATE=unknown
-LABEL maintainer="Duarte Santos https://github.com/DuarteSantos8" \
-    org.opencontainers.image.title="opengym-mcp" \
-    org.opencontainers.image.description="Optional MCP server for openGym over HTTPS: lets an AI assistant read and, if you allow it, change your training plan and log, with a scoped token you make in Settings." \
+LABEL maintainer="Karma https://github.com/MKR3M3R/Karma (fork of openGym by Duarte Santos)" \
+    org.opencontainers.image.title="karma-mcp" \
+    org.opencontainers.image.description="Optional MCP server for Karma over HTTPS: lets an AI assistant read and, if you allow it, change your training plan and log, with a scoped token you make in Settings." \
     org.opencontainers.image.source="https://github.com/MKR3M3R/Karma" \
     org.opencontainers.image.url="https://github.com/MKR3M3R/Karma" \
     org.opencontainers.image.documentation="https://github.com/MKR3M3R/Karma/blob/main/docs/MCP_REMOTE.md" \

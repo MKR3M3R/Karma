@@ -13,8 +13,13 @@ Read [docs/SELF_HOSTING.md](../docs/SELF_HOSTING.md) first. The passkey requirem
 ## Install
 
 ```bash
-git clone https://github.com/DuarteSantos8/openGym
-cd openGym
+git clone https://github.com/MKR3M3R/Karma
+cd Karma
+
+# Karma publishes no container images yet. Build karma-api and karma-web (docker build -f api/Dockerfile api
+# and -f web/Dockerfile .), push them to a registry your cluster can reach and set api.image.repository
+# and web.image.repository to them. The chart's defaults (karma-api, karma-web) only resolve for
+# images loaded straight into the nodes.
 
 helm install opengym ./helm -n fitness --create-namespace \
   --set api.env.RP_ID=gym.example.com \

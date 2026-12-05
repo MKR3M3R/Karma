@@ -14,7 +14,7 @@ api/       Backend: server.js on plain node:http, three dependencies (@simpleweb
 web/       Multi-stage Dockerfile (builds the frontend, serves it with nginx) and the nginx template.
 mcp/       Optional read-only MCP server for LLM clients (Claude Desktop, Cursor, ...). Not in the
            Docker build; it only runs when a client spawns it. See mcp/README.md.
-website/   The static project site at opengym.ch.
+website/   The placeholder project site (not published, see website/README.md).
 kubernetes/ Example manifests (docs/SELF_HOSTING_KUBERNETES.md).
 docs/      User and operator guides (index: docs/README.md); docs/dev/ has feature design notes.
 scripts/   Build and release helpers (scripts/README.md).
@@ -93,8 +93,7 @@ needs a phone build to be judged, say so and we'll put it on TestFlight or send 
 A first-time contributor's workflows wait for a maintainer to approve them, so "no checks yet"
 just means nobody has pressed the button.
 
-Merge requests still open on the GitLab mirror are reviewed too and land on `main` here. New work
-should come as a GitHub pull request.
+Karma has no GitLab mirror; work comes as a GitHub pull request.
 
 ## Good first issues
 
@@ -122,10 +121,9 @@ Open an issue with what you did, what you expected, what happened, and your brow
 login or passkey problems, include your `RP_ID` and `ORIGIN` (not the contents of `data/`); most
 login issues are an origin mismatch.
 
-## Contributor License Agreement
+## Licence of contributions
 
-Before your first pull request is merged, you sign the [Contributor License Agreement](CLA.md) once,
-by commenting the sentence the CLA check asks for on your pull request. It covers all your past and
-future contributions. You keep the copyright in your work; openGym may use and relicense it, which
-is what keeps the app possible in the App Store and Google Play long term. Every version released
-under the [GNU AGPL v3.0](LICENSE) stays available under it.
+Karma has no Contributor License Agreement and asks for no signature. You keep the copyright in
+your work, and by opening a pull request you offer it under the project's own licence, the
+[GNU AGPL v3.0 or later](LICENSE). Karma is a fork of openGym; the original authorship and the
+openGym notices stay in [NOTICE.md](NOTICE.md) and the source files.

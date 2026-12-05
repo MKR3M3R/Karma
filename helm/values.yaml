@@ -94,7 +94,7 @@ affinity: {}
 
 api:
   image:
-    repository: ghcr.io/duartesantos8/opengym-api
+    repository: karma-api        # no published image yet: build it (docs/SELF_HOSTING_KUBERNETES.md) and push it to your own registry
     pullPolicy: IfNotPresent
     tag: 1.4.5               # keep in step with web.image.tag
   service:
@@ -174,7 +174,7 @@ api:
 
 web:
   image:
-    repository: ghcr.io/duartesantos8/opengym-web
+    repository: karma-web        # same: build and push to your own registry
     pullPolicy: IfNotPresent
     tag: 1.4.5
   service:

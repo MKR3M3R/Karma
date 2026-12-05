@@ -1,5 +1,11 @@
 name: Publish Docker images
 
+# DISABLED IN KARMA until the owner authorises publishing: the build job only runs when the
+# repository variable KARMA_PUBLISH_IMAGES is set to 'true'. When it is, images go to
+# ghcr.io/<owner>/karma-{api,web,mcp} (never to the openGym names). Nothing is published by
+# default, so a merge to main or a release does not create any image.
+#
+
 # Images are published from a *published release*, never from a bare tag push.
 # A tag that is later deleted (the versioning rule consolidates unreleased tags)
 # would otherwise leave its image tags behind in GHCR forever, and dependency
@@ -43,6 +49,7 @@ concurrency:
 
 jobs:
   build:
+    if: vars.KARMA_PUBLISH_IMAGES == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -94,7 +101,7 @@ jobs:
       - uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         id: meta
         with:
-          images: ghcr.io/${{ steps.repo.outputs.owner }}/opengym-${{ matrix.image }}
+          images: ghcr.io/${{ steps.repo.outputs.owner }}/karma-${{ matrix.image }}
           tags: |
             type=raw,value=edge,enable=${{ github.ref == 'refs/heads/main' }}
             type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/') }}

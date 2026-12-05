@@ -43,23 +43,13 @@ describe('Settings → Garmin', () => {
     expect(api).toHaveBeenCalledWith('garminPick')
   })
 
-  it('a Garmin without the app: Garmin Connect opens the store page', async () => {
-    const open = vi.spyOn(window, 'open').mockImplementation(() => null)
+  it('a Garmin without the app: no "Get Karma for Garmin" row, because Karma has no Connect IQ listing', async () => {
     const api = vi.fn(async name => (name === 'garminStatus' ? { supported: true, state: 'ready', installed: false, store: true, devices: [{ id: '7', name: 'fenix 8', connected: true, installed: false }] } : { ok: true }))
     await mount(api)
     expect(host.textContent).toContain('Karma isn’t on it yet')
-    await act(async () => { rowTitled('Get Karma for Garmin').click() })
-    expect(api).toHaveBeenCalledWith('garminStore')
-    expect(open).not.toHaveBeenCalled()
-  })
-
-  it('and when Garmin Connect cannot open it, the store page on the web does (never a dead button)', async () => {
-    const open = vi.spyOn(window, 'open').mockImplementation(() => null)
-    // garminStore answers { ok: false }: the link is not up, or Garmin Connect said no
-    await mount(fake({ supported: true, state: 'ready', installed: false, store: true, devices: [{ id: '7', name: 'fenix 8', connected: true, installed: false }] }))
-    await act(async () => { rowTitled('Get Karma for Garmin').click() })
-    expect(GARMIN_STORE).toBe('https://apps.garmin.com/apps/62e66310-66de-4bdd-8e40-5d2c0d853a08')
-    expect(open).toHaveBeenCalledWith(GARMIN_STORE, '_blank', 'noopener,noreferrer')
+    expect(host.textContent).not.toContain('Get Karma for Garmin')
+    expect(GARMIN_STORE).toBeNull()
+    expect(api).not.toHaveBeenCalledWith('garminStore')
   })
 
   it('Garmin Connect missing: says to install it and come back, and asks again by itself', async () => {

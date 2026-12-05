@@ -18,8 +18,8 @@ Android app (APK and Play builds, `android/app/src/ciq`) and in the iPhone app
 (`ios/App/App/GarminLink.swift`, the Swift package added at build time by `ios/ci/add-garmin.rb`),
 behind the same `WatchBridge` plugin as the other watches, with Settings → Garmin for pairing and
 status. Both compile in CI; none of it has met a real Garmin yet. The watch app is in the
-[Connect IQ Store](https://apps.garmin.com/apps/62e66310-66de-4bdd-8e40-5d2c0d853a08) since
-November 2026; each release's `openGym.iq` goes up there by hand, together with the phone release
+Connect IQ Store, openGym's listing (store id 62e66310-66de-4bdd-8e40-5d2c0d853a08), since
+November 2026. Karma has no listing of its own and its app does not link to that one; each release's `openGym.iq` goes up there by hand, together with the phone release
 (see "What the owner does" and `/root/uploads/opengym-146/garmin-store/`). It needs openGym 1.4.5
 or later on the phone, and the F-Droid build has no Garmin link at all.
 
@@ -476,8 +476,9 @@ Hindi, Bengali or Persian, and one Portuguese (pt).
    and "requires a companion app" pointing at the Play Store and App Store listings. Garmin reviews
    it, usually within a few days (done: approved in November 2026). The app id in `manifest.xml`
    stays the same forever.
-   Its store id (62e66310-66de-4bdd-8e40-5d2c0d853a08, https://apps.garmin.com/apps/62e66310-66de-4bdd-8e40-5d2c0d853a08)
-   is in `GarminLink.STORE_ID` (Android) and `GarminLink.storeId` (iPhone), so "Get openGym for Garmin" opens its store page. The listing text and a checklist are in
+   Its store id (62e66310-66de-4bdd-8e40-5d2c0d853a08) is in `GarminLink.STORE_ID` (Android) and
+   `GarminLink.storeId` (iPhone). In Karma the "Get Karma for Garmin" row is hidden until Karma has a
+   store listing of its own (`STORE_PAGES.garmin` in `frontend/src/lib/distribution.js`). The listing text and a checklist are in
    `/root/uploads/opengym-146/garmin-store/` on the release machine.
 7. Each release after that: `monkeyc … -e` with the same key and the new `version` in
    `manifest.xml`, uploaded as a new version of the same app.

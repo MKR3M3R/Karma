@@ -63,10 +63,10 @@ export default function GarminSettingsPage ({ api = garminCall }) {
     {view.devices.length > 0 && <Section title={t('Your Garmins')}>
       {view.devices.map(d => <Row key={d.id} icon="watch" iconTint={d.connected ? 'var(--green)' : 'var(--grey)'} title={d.name || 'Garmin'} subtitle={deviceLine(d)} />)}
     </Section>}
-    {(view.pick || view.getApp) && <Section>
+    {(view.pick || (view.getApp && GARMIN_STORE)) && <Section>
       {view.pick && <Row icon={status?.picker ? 'plusCircle' : 'repeat'} iconTint="var(--blue)" accessory="chevron"
         title={status?.picker ? t('Choose watches') : t('Look again')} onClick={pick} />}
-      {view.getApp && <Row icon="download" iconTint="var(--green)" accessory="chevron" title={t('Get Karma for Garmin')} onClick={getApp} />}
+      {view.getApp && GARMIN_STORE && <Row icon="download" iconTint="var(--green)" accessory="chevron" title={t('Get Karma for Garmin')} onClick={getApp} />}
     </Section>}
     {prefs.enabled && view.key !== 'build' && <Section footer={t('Start a workout on the phone and your Garmin asks to open Karma.')}>
       <Row icon="bolt" iconTint="var(--green)" title={t('Open on the watch')}>

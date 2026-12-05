@@ -27,7 +27,7 @@ describe('Karma and its upstream', () => {
 
   it('has no release, store, donation, issue or download destination yet', () => {
     expect(D.UPDATE_REPO).toBeNull()
-    expect(D.STORE_PAGES).toEqual({ googlePlay: null, appStore: null })
+    expect(D.STORE_PAGES).toEqual({ googlePlay: null, appStore: null, garmin: null })
     expect(D.DONATION_LINKS).toEqual([])
     expect(D.EXERCISE_ISSUE_URL).toBeNull()
     expect(D.DOWNLOAD_PAGE).toBeNull()
@@ -69,5 +69,61 @@ describe('Karma and its upstream', () => {
     expect(readme).not.toMatch(/shields\.io\/github\/[a-z-]+\/DuarteSantos8/)
     expect(readFileSync(join(root, 'website/site.js'), 'utf8')).toContain("api.github.com/repos/MKR3M3R/Karma'")
     expect(readFileSync(join(root, 'website/index.html'), 'utf8')).not.toMatch(/data-gh="stars"[^\n]*DuarteSantos8/)
+  })
+
+  // Step 3 (independence): where a person is sent to download, update, report or run Karma.
+  describe('independence from the original project\'s infrastructure', () => {
+    const root = new URL('../../../', import.meta.url).pathname
+    const read = p => readFileSync(join(root, p), 'utf8')
+    const walk = (p, out = []) => {
+      const full = join(root, p)
+      if (!existsSync(full)) return out
+      if (statSync(full).isDirectory()) { for (const n of readdirSync(full)) walk(join(p, n), out); return out }
+      out.push(p)
+      return out
+    }
+
+    it('has no mirror, CLA or analytics-of-the-author workflow, and the publishing ones are off by default', () => {
+      for (const f of ['mirror.yml', 'cla.yml', 'cla-issue.yml']) expect(existsSync(join(root, '.github/workflows', f))).toBe(false)
+      expect(existsSync(join(root, 'CLA.md'))).toBe(false)
+      expect(read('.github/workflows/docker-publish.yml')).toContain("vars.KARMA_PUBLISH_IMAGES == 'true'")
+      expect(read('.github/workflows/docker-publish.yml')).not.toMatch(/opengym-\$\{\{/)
+      const pages = read('.github/workflows/pages.yml')
+      expect(pages).toContain("vars.KARMA_PAGES_ENABLED == 'true'")
+      expect(pages).not.toMatch(/^\s+push:/m)
+      expect(read('.gitlab-ci.yml')).toContain('$KARMA_GITLAB_CI != "true"')
+    })
+
+    it('pulls no openGym image in compose, Helm or Kubernetes', () => {
+      const files = ['docker-compose.yml', ...walk('helm'), ...walk('kubernetes')]
+      const offenders = files.filter(f => /(image|repository):.*(duartesantos8|opengym-(api|web|mcp))/i.test(read(f)))
+      expect(offenders).toEqual([])
+    })
+
+    it('lists no download, store, release or update destination of openGym in the docs, the site or the policies', () => {
+      const bad = /apps\.apple\.com\/app\/id6822275400|play\.google\.com\/(store|apps)|apps\.garmin\.com\/apps|testflight\.apple\.com|DuarteSantos8\/openGym\/releases|opengym\.ch\/(demo|#download)|groups\.google\.com\/g\/opengym|DuarteSantos8\/openGym\/security|stats\.duarte-santos\.ch/
+      const found = []
+      for (const p of ['README.md', 'SECURITY.md', 'CONTRIBUTING.md', 'docs', 'website/index.html', 'website/about.html', 'website/docs.html', 'website/brand.html', 'website/privacy.html', 'website/api.html', 'website/site.js', 'scripts/site', 'scripts/build-api-docs.mjs', 'api/openapi.yaml']) {
+        for (const f of walk(p)) {
+          if (!/\.(md|html|js|mjs|yaml|yml)$/.test(f) || /IMPLEMENTATION_PROGRESS|IDENTITY_INVENTORY|\/dev\//.test(f)) continue
+          if (bad.test(read(f))) found.push(f)
+        }
+      }
+      expect(found).toEqual([])
+    })
+
+    it('has a site that claims no domain, loads no analytics and never offers a download', () => {
+      for (const f of ['index', 'about', 'docs', 'brand', 'privacy', 'api']) {
+        const html = read(`website/${f}.html`)
+        expect(html, f).toContain('content="noindex,nofollow"')
+        expect(html, f).not.toMatch(/<script[^>]+src="https?:|mailto:/)
+        expect(html, f).not.toMatch(/opengym\.ch|duarte-santos\.ch|href="\/#download"/)
+      }
+      expect(read('website/robots.txt')).toContain('Disallow: /')
+    })
+
+    it('offers no "Get Karma for Garmin" row until Karma has a listing', () => {
+      expect(D.STORE_PAGES.garmin).toBeNull()
+    })
   })
 })

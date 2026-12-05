@@ -18,8 +18,8 @@ ARG VERSION=dev
 ARG VCS_REF=dev
 ARG BUILD_DATE=unknown
 
-LABEL maintainer="Duarte Santos https://github.com/DuarteSantos8" \
-    org.opencontainers.image.title="opengym-api" \
+LABEL maintainer="Karma https://github.com/MKR3M3R/Karma (fork of openGym by Duarte Santos)" \
+    org.opencontainers.image.title="karma-api" \
     org.opencontainers.image.description="Backend for Self-hosted gym & body-weight tracker — plan routines, log workouts (supersets & cardio too), track your weight and progress, passkey login. Your data, your server." \
     org.opencontainers.image.source="https://github.com/MKR3M3R/Karma" \
     org.opencontainers.image.url="https://github.com/MKR3M3R/Karma" \

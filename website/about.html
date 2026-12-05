@@ -3,24 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>openGym: About</title>
-<meta name="description" content="The story behind openGym: a gym tracker that started as a tiny personal app on a homelab server and grew into an open-source project.">
+<title>Karma: About</title>
+<meta name="description" content="About Karma: a fork of openGym with its own nutrition, mobility and goals modules.">
 <meta name="theme-color" content="#000000">
-<meta name="robots" content="index,follow,max-image-preview:large">
-<link rel="preconnect" href="https://stats.duarte-santos.ch">
-<meta property="og:title" content="About openGym">
-<meta property="og:description" content="How openGym came to be: a tracker built for one user, open-sourced under the AGPL, with every release documented.">
-<meta property="og:image" content="https://opengym.ch/img/social.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="openGym: your training, your data, your server. Two phones showing the home and workout screens.">
-<meta property="og:url" content="https://opengym.ch/about.html">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="openGym">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="About openGym">
-<meta name="twitter:image" content="https://opengym.ch/img/social.jpg">
-<link rel="canonical" href="https://opengym.ch/about.html">
+<meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="96x96" href="/icon-96.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -29,41 +15,27 @@
 <link rel="stylesheet" href="styles.css?v=33">
 <link rel="stylesheet" href="ref.css?v=5">
 <script>document.documentElement.className += ' js'</script>
-<!-- Umami web analytics for opengym.ch (self-hosted, cookieless). -->
-<script defer src="https://stats.duarte-santos.ch/script.js" data-website-id="db36019e-50f4-453c-9c56-d0588aefe233"></script>
 </head>
 <body class="topnav ref-page">
 <a class="skip" href="#main">Skip to content</a>
 
 <nav><div class="wrap nav-in">
-  <a class="brand" href="/" aria-label="openGym">
-    <svg class="brand-mark" viewBox="80 169 352 174" aria-hidden="true"><path d="M80 242h352v28H80zM80 199h36v114H80zM131 169h47v174h-47zM334 169h47v174h-47zM396 199h36v114h-36z"/></svg><span class="brand-word">open<span>Gym</span></span>
+  <a class="brand" href="/" aria-label="Karma">
+    <svg class="brand-mark" viewBox="28 72 460 376" aria-hidden="true"><polygon points="110,72 218,72 153,207 48,286"/><polygon points="264,72 458,72 273,224 174,224"/><polygon points="165,268 270,268 132,448 28,448"/><polygon points="292,268 378,268 488,448 366,448"/></svg><span class="brand-word">Karma</span>
   </a>
   <div class="nav-quick">
-    <a class="ql site" href="/#features">Features</a>
-    <a class="ql site" href="/#screens">Screenshots</a>
-    <a class="ql site" href="/#demo">Demo</a>
-    <a class="ql site" href="/routines/">Routines</a>
     <a class="ql site" href="/docs.html">Docs</a>
     <a class="ql site" href="/api.html">API</a>
     <a class="ql site" href="/about.html">About</a>
     <a class="ql" href="https://github.com/MKR3M3R/Karma" rel="noopener">GitHub <span data-gh="stars"></span></a>
-    <a class="cta" href="/#download">Download</a>
   </div>
   <button class="nav-toggle" id="navtoggle" aria-expanded="false" aria-controls="sitemenu" aria-label="Menu">
     <span></span><span></span>
   </button>
 </div></nav>
 
-<!-- The navigation sheet: the header's links again, for the widths where the bar has
-     room only for the brand and the download. Byte-identical on every page, like the
-     bar above it, so nothing is ever dropped because of which page you are on. -->
 <div class="navsheet" id="sitemenu" role="navigation" aria-label="Site" aria-hidden="true">
   <div class="nl-rows">
-    <a class="nl" href="/#features">Features</a>
-    <a class="nl" href="/#screens">Screenshots</a>
-    <a class="nl" href="/#demo">Demo</a>
-    <a class="nl" href="/routines/">Routines</a>
     <a class="nl" href="/docs.html">Docs</a>
     <a class="nl" href="/api.html">API</a>
     <a class="nl" href="/about.html">About</a>
@@ -71,15 +43,10 @@
   </div>
 </div>
 
-<!-- The one control that opens the contents, at every width. The drawer it opens is
-     closed in CSS, so it is shut on first paint whether or not the script runs. -->
 <button class="toc-btn" id="tocbtn" aria-expanded="false" aria-controls="menu">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h10"/></svg>
-  Contents
+  <span>Contents</span>
 </button>
-
-<!-- The contents drawer: one list, one way in, one way out. Closed by default at
-     every width, and no preference is remembered. See .side in styles.css. -->
 <aside class="side" id="menu" aria-label="Contents" aria-hidden="true">
   <div class="side-top">
     <p class="side-title">Contents</p>
@@ -87,100 +54,55 @@
   </div>
   <p class="side-label">On this page</p>
   <div class="side-group">
-    <a class="side-link" href="#milestones-h"><b>Milestones</b></a>
+    <a class="side-link" href="#what-karma-is"><b>What Karma is</b></a>
   </div>
   <div class="side-group">
-    <a class="side-link" href="#principles"><b>Principles</b></a>
+    <a class="side-link" href="#credit-to-opengym"><b>Credit to openGym</b></a>
+  </div>
+  <div class="side-group">
+    <a class="side-link" href="#licence"><b>Licence</b></a>
+  </div>
+  <div class="side-group">
+    <a class="side-link" href="#status"><b>Status</b></a>
   </div>
   <p class="side-label">More</p>
   <a class="side-link" href="/"><b>Home</b></a>
-  <a class="side-link" href="/docs"><b>Docs</b></a>
-  <a class="side-link" href="/api"><b>API</b></a>
-  <a class="side-link" href="/about"><b>About</b></a>
-  <a class="side-link" href="/brand"><b>Brand</b></a>
-  <a class="side-link" href="/privacy"><b>Privacy</b></a>
+  <a class="side-link" href="/docs.html"><b>Docs</b></a>
+  <a class="side-link" href="/api.html"><b>API</b></a>
+  <a class="side-link" href="/about.html"><b>About</b></a>
+  <a class="side-link" href="/brand.html"><b>Brand</b></a>
+  <a class="side-link" href="/privacy.html"><b>Privacy</b></a>
 </aside>
 
 <main id="main" class="wrap ref">
 <nav class="ref-toc" aria-label="On this page">
-  <div class="ref-toc-group"><a class="ref-toc-a" href="#milestones-h">Milestones</a></div>
-  <div class="ref-toc-group"><a class="ref-toc-a" href="#principles">Principles</a></div>
+  <div class="ref-toc-group"><a class="ref-toc-a" href="#what-karma-is">What Karma is</a></div>
+  <div class="ref-toc-group"><a class="ref-toc-a" href="#credit-to-opengym">Credit to openGym</a></div>
+  <div class="ref-toc-group"><a class="ref-toc-a" href="#licence">Licence</a></div>
+  <div class="ref-toc-group"><a class="ref-toc-a" href="#status">Status</a></div>
 </nav>
 <article class="ref-doc prose">
-  <h1>About openGym</h1>
-  <p class="lead">openGym was not planned as a product. It started as a tiny app built for
-     exactly one user: me.</p>
+<h1>About Karma</h1>
+<p class="lead">Karma is an independent fork of openGym, a self-hosted gym and body-weight tracker.</p>
 
-  <p>I wanted three things at the gym: log my workouts, track my body weight, and see whether
-     any of it was going anywhere. Every app I tried wanted a subscription, an account, or my
-     training data on someone else's servers, and usually all three. So I did the homelab
-     thing: built a small mobile web page, put it on my own server, and started logging.</p>
+<h2 id="what-karma-is">What Karma is</h2>
+<p>Karma started from the openGym source code and keeps its core: logging workouts, tracking progress, and keeping your data on a server you control. It adds its own modules on top, such as nutrition (meal plans, shopping lists and food search), mobility routines and goals, and its own name and visual identity.</p>
+<p>It is maintained on GitHub by <a href="https://github.com/MKR3M3R" rel="noopener">MKR3M3R</a>. There is no company, store listing or hosted service behind it.</p>
 
-  <p>It turns out a tracker you build for yourself gets sharpened in a way products don't.
-     Every awkward tap at the squat rack became that evening's fix. The guided workout flow,
-     the weight pre-fills, the rest timer, the ritual of asking for body weight before the
-     first set: none of that came off a feature list. It came from standing in the gym with
-     the thing in my hand.</p>
+<h2 id="credit-to-opengym">Credit to openGym</h2>
+<p>Karma would not exist without <a href="https://github.com/DuarteSantos8/openGym" rel="noopener">openGym</a>, written by Duarte Santos and its contributors. The original copyright notices, the credits and the licence terms stay in the repository (<a href="https://github.com/MKR3M3R/Karma/blob/main/NOTICE.md" rel="noopener">NOTICE.md</a> and <a href="https://github.com/MKR3M3R/Karma/blob/main/LICENSE" rel="noopener">LICENSE</a>). The name openGym and its logo belong to the original project and are not part of Karma.</p>
 
-  <p>Then friends wanted in. That brought passkey profiles, so everyone signs in with a
-     fingerprint and keeps their own data, and sync, so the log survives any phone. Somewhere
-     along the way the little page was rewritten into a proper React app, learned 19 languages,
-     grew a muscle map that reads three ways (where the volume went, what is still recovering,
-     and what each muscle is actually strong at), picked up importers for FitNotes, Strong,
-     Hevy and Apple Health, and finally became a native Android app you can install from
-     this site.</p>
+<h2 id="licence">Licence</h2>
+<p>Karma is free software under the GNU Affero General Public License, version 3 or later. The exercise stills and animations are licensed separately by their authors; see NOTICE.md before reusing them.</p>
 
-  <p>In July 2026 I open-sourced the whole thing under the <b>AGPL</b>. The license is the
-     point, not a footnote: your training data should be yours, the software that holds it
-     should be inspectable, and nobody, me included, should be able to take a closed, paid
-     version of it away from the community.</p>
+<h2 id="status">Status</h2>
+<p>Karma has not published a release. The website, downloads, update channel and support channels are all still to be decided; this page will be rewritten when they exist.</p>
 
-  <p>openGym still runs on the same homelab server it started on, and I still log every
-     session with it. That is the quality bar: I am the first user of every release.</p>
-  <p>Since people ask: I build openGym with <a href="https://claude.com/claude-code" rel="noopener">Claude Code</a>,
-     Anthropic's coding agent. A lot of the code, the tests and the documentation start as
-     Claude Code drafts. Deciding what goes in, reviewing it, testing every release on a staging
-     server and on my own phone, and shipping it stays with me &mdash; and pull requests from the
-     community go through the same review. The app itself needs no AI: the coach and the MCP
-     server are optional and off by default.</p>
-
-  <p class="who"><a href="https://duarte-santos.ch" rel="noopener">Duarte Santos</a></p>
-
-  <h2 id="milestones-h">Milestones</h2>
-  <!-- The releases below are a static fallback: site.js replaces them with the live list
-       of published GitHub releases, so this page never needs manual updating. Only the
-       first entry (pre-open-source) is permanent. -->
-  <ul class="tl" id="milestones">
-    <li><b>The personal app</b><span class="when">early summer 2026</span>
-      <p>A hand-written vanilla-JS page on my own server. One user, zero ambitions.</p></li>
-    <li data-fallback><b>v1.0.0: open-sourced</b><span class="when">July 20, 2026</span>
-      <p>Docker Compose self-hosting, passkey profiles, guided workouts, a 1,324-exercise
-         library. AGPL from day one.</p></li>
-    <li data-fallback><b>Every release since</b><span class="when">ongoing</span>
-      <p>See the full list on <a href="https://github.com/DuarteSantos8/openGym/releases" rel="noopener">GitHub → Releases</a>.</p></li>
-  </ul>
-
-  <h2 id="principles">Principles</h2>
-  <ul>
-    <li><b>Your data is yours.</b> Local-first, one-file backups, no lock-in. Leaving openGym
-        must always be one export away.</li>
-    <li><b>No telemetry, ever.</b> If a feature needs analytics to justify itself, it does
-        not ship.</li>
-    <li><b>Dependency-light.</b> The backend is plain Node with two dependencies; the
-        frontend is React, a router and a store. Small enough to actually audit.</li>
-    <li><b>Open source that stays open.</b> AGPL-3.0, so every fork and every hosted version
-        owes its code back to everyone.</li>
-  </ul>
-
-  <div class="actions" style="margin:38px 0 0">
-    <a class="btn" href="/#download">Get openGym</a>
-    <a class="link" href="https://github.com/MKR3M3R/Karma" rel="noopener">Star it on GitHub</a>
-  </div>
 </article>
 </main>
 
 <footer><div class="wrap foot">
-  <span class="c">openGym · AGPL-3.0 · © 2026 <a href="https://duarte-santos.ch" rel="noopener">Duarte Santos</a></span>
+  <span class="c">Karma · AGPL-3.0-or-later · Fork of <a href="https://github.com/DuarteSantos8/openGym" rel="noopener">openGym</a> by Duarte Santos</span>
   <div class="links">
     <a href="/docs">Docs</a>
     <a href="/api">API</a>
@@ -188,7 +110,6 @@
     <a href="/brand">Brand</a>
     <a href="/privacy">Privacy</a>
     <a href="https://github.com/MKR3M3R/Karma" rel="noopener">GitHub</a>
-    <a href="/#download">Download</a>
   </div>
 </div></footer>
 

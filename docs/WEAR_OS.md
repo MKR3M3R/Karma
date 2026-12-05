@@ -111,7 +111,7 @@ with the same package name **and the same signing key**, so:
 | Phone app | Watch app |
 | --- | --- |
 | Google Play | Play Store on the watch → "Apps on your phone" → openGym |
-| The APK from opengym.ch / GitHub | `openGym-Wear-<version>.apk` of the same release (same key) |
+| The APK of a release (Karma has none yet) | `openGym-Wear-<version>.apk` of the same release (same key) |
 | F-Droid, openGym Offline | none: no Google Play services, no Wear OS link |
 
 A watch with the other one looks to the phone exactly like a watch without the app. Settings →

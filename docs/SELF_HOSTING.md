@@ -25,17 +25,15 @@ HTTPS on a LAN without a public domain has [its own guide](SELF_HOSTING_HTTPS.md
 Requirements: [Docker](https://docs.docker.com/get-docker/) with the Compose plugin.
 
 ```bash
-git clone https://github.com/DuarteSantos8/openGym   # or https://gitlab.com/DuarteSantos8/opengym — same repo
-cd openGym
+git clone https://github.com/MKR3M3R/Karma
+cd Karma
 cp .env.example .env
-docker compose pull   # prebuilt images from ghcr.io (amd64 + arm64; the same images are on GitLab's registry) — or skip and build from source
-docker compose up -d
+docker compose up -d --build   # Karma has no published images yet: this builds them from source
 ```
 
 - The exercise stills and animations (180 px, ~80 MB) ship inside the web image; nothing is downloaded on first start. An old `media/` folder and its two volume lines from before v1.4.0 are no longer used: harmless if you keep them, safe to delete.
 - Open **http://localhost:8080** and create a profile with a passkey.
-- Rather build from source than pull prebuilt images? Skip `docker compose pull` and run
-  `docker compose up -d --build` instead — no Node needed locally either way.
+- Karma publishes no Docker images yet, so there is no `docker compose pull`: `--build` is the only way, and no Node is needed locally. Do not point `image:` at the openGym images (`ghcr.io/duartesantos8/opengym-*`): they are a different project.
 
 Check it's healthy:
 
@@ -723,10 +721,10 @@ in a folder of their own, so `./data` and `env_file: .env` resolve somewhere you
 them. Spell them out (here for QNAP; use your share's path):
 
 ```yaml
-name: opengym
+name: karma
 services:
   api:
-    image: ghcr.io/duartesantos8/opengym-api:latest
+    image: karma-api:local   # build it first (docker compose build) or load your own copy
     restart: unless-stopped
     env_file: /share/Container/opengym/.env
     environment:
@@ -736,7 +734,7 @@ services:
     volumes:
       - /share/Container/opengym/data:/data
   web:
-    image: ghcr.io/duartesantos8/opengym-web:latest
+    image: karma-web:local
     restart: unless-stopped
     depends_on: [api]
     ports:
@@ -799,7 +797,7 @@ and it asks its own address for the API, so everything stays inside the prefix o
 ```caddy
 example.com {
     handle_path /gym/* {
-        reverse_proxy opengym-web:80
+        reverse_proxy karma-web-1:80
     }
 }
 ```
@@ -1155,15 +1153,14 @@ and to that member's own sharing log.
 
 ## 8. Updating
 
-Running prebuilt images:
+Karma has no prebuilt images, so an update is always a rebuild:
 
 ```bash
 git pull                    # picks up compose/config changes
-docker compose pull
-docker compose up -d
+docker compose up -d --build
 ```
 
-Building from source instead:
+The same, spelled out:
 
 ```bash
 git pull
@@ -1337,7 +1334,7 @@ browser (see section 2).
 | "This server only takes changes made at ...", or `refused cross-origin` in the API log | `ORIGIN` is not the address in your browser. The log line names the `ORIGIN=` and `RP_ID=` to set; then `docker compose up -d`. See [On a NAS](#on-a-nas-synology-qnap-unraid-truenas). |
 | The sign-in screen accepts nothing, only "Continue without account" works | The `api` service is not running or `web` cannot reach it (`BACKEND`, `PORT`). Without it you are a guest and nothing is saved on the server. |
 | "verification failed" on login | `RP_ID`/`ORIGIN` don't match the URL in the address bar. See the section above — start with what the server logged on startup. |
-| Exercise pictures missing | You are on an image older than v1.4.0 or a custom build: `docker compose pull && docker compose up -d`. A source build needs `catalogue/media/` checked out. |
+| Exercise pictures missing | You are on an image older than v1.4.0 or a custom build: `docker compose up -d --build`. A source build needs `catalogue/media/` checked out. |
 | Port 8080 already used | Set `WEB_PORT=9090` in `.env` (and update `ORIGIN` for local testing). |
 | A photo or video will not upload ("refused as too large", or it stops partway) | A proxy in front caps the body or cuts the request off: see [Photos and videos](#photos-and-videos-of-custom-exercises) for the body size and timeouts it needs. |
 | No "Reminders" page in Settings | Requires a signed-in profile and HTTPS (or `localhost`) — guest mode and plain HTTP over LAN can't subscribe. |
@@ -1349,7 +1346,7 @@ browser (see section 2).
 | The app says "Your server no longer accepts this phone" (or "this browser") | The server answered 401. Usual causes: "sign out everywhere" was used, the account was disabled, `data/secret` was lost or replaced when the stack was moved (every session and pairing dies with it), or a proxy with its own login rejects requests that carry `Authorization: Bearer`. Nothing on the device is lost: pair the phone again (browser: Settings → "Pair the mobile app"), or sign in again in the browser, and what the device kept is merged into the account. |
 | The app says the server "answered with something other than openGym (HTTP 200)" | Something other than the API answered `/api/*` with a success page — an auth proxy's sign-in page, or a catch-all route serving `index.html`. Every API answer is JSON; forward `/api/*` to the API unchanged. |
 | The app says "Your server answered with an error (HTTP …)" | The code is what the server or its proxy sent: 502/504 usually means the API container is down or unreachable from `web`, 413 that the proxy's upload limit is too small. Changes stay on the device and go through once the server answers. |
-| `docker compose pull` fails with "denied" / "unauthorized" | The prebuilt images aren't published yet, or need to be, or the GHCR package is still private — build from source instead (`docker compose up -d --build`). |
+| `docker compose pull` fails with "denied" / "unauthorized" | Karma has no published images, so there is nothing to pull. Build from source instead (`docker compose up -d --build`). |
 | Exercise images/GIFs blank when a routine is open | Fixed in current images (issue #79). On an older build, see the note below. |
 | An exercise shows a plain tile instead of its animation when offline | The web app installed on the home screen keeps the media of every exercise in your plan and your current workout, fetched in the background once the app has settled (not on a cellular or Data Saver connection, where the browser says so), plus everything it has shown you, up to 150 MB, across updates. In an ordinary browser tab nothing is fetched ahead: only what it has shown you is kept. An exercise outside your plan that was never shown while online has nothing to show offline. The phone app carries its exercise media inside the package, so it has them offline anyway. |
 

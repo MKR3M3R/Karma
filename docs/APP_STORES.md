@@ -1,14 +1,18 @@
-# openGym in Google Play and the App Store
+# Google Play and the App Store (inherited from openGym)
+
+> **Karma is not published in any store.** This guide was written for openGym, where it describes how
+> the original is released. It is kept for whoever publishes Karma later; none of the listings below
+> belongs to Karma, and nothing here should be read as a place to get Karma.
 
 openGym ships to phones three ways, and to watches two more, all from the same code and the same version number:
 
 | | Where | Who installs updates | Built where |
 |---|---|---|---|
-| Android APK | GitHub release, opengym.ch | the app itself (Settings → About) | release machine |
+| Android APK | GitHub release (none for Karma yet) | the app itself (Settings → About) | release machine |
 | Android, Google Play | Play Store | Google Play | release machine |
 | iPhone (+ Apple Watch) | App Store, TestFlight beta | the App Store | Mac runner (compile) + release machine (finish, sign, upload) |
 | Wear OS watch | Play Store (Wear OS closed test), `openGym-Wear-X.Y.Z.apk` on the GitHub release | Google Play, or by hand for the APK | release machine (`scripts/android/build-wear.sh`) |
-| Garmin watch | [Connect IQ Store](https://apps.garmin.com/apps/62e66310-66de-4bdd-8e40-5d2c0d853a08) | Garmin Connect | release machine (`openGym.iq`, uploaded by hand, see GARMIN.md) |
+| Garmin watch | Connect IQ Store (openGym's listing, not Karma's) | Garmin Connect | release machine (`openGym.iq`, uploaded by hand, see GARMIN.md) |
 
 The two Android builds are flavours of one Gradle project (`frontend/android/app/build.gradle`):
 `sideload` keeps the updater (InstallPlugin, `REQUEST_INSTALL_PACKAGES`), `play` leaves both out,
@@ -123,7 +127,7 @@ own widget. Each is a separate bundle id with its own App Store provisioning pro
    5. poll `GET /v1/buildUploads/{id}` until its state is complete (or failed, with the reason).
 
    The build shows up in TestFlight after Apple's processing. Internal testers get it at once; the
-   public beta (https://testflight.apple.com/join/RKATb61k) after Beta App Review. Submit it for
+   public beta (openGym's TestFlight group; Karma has none) after Beta App Review. Submit it for
    App Store review from there.
 
 #### Animation packs (Background Assets)
@@ -209,6 +213,8 @@ on the phone (Settings → Reset, or uninstall).
 ## Licensing
 
 The repository's `NOTICE.md` carries an app-store exception to the AGPL (an additional
-permission under AGPL §7, since July 2026). The [Contributor License Agreement](../CLA.md)
-(live since October 2026) covers the rest: it lets the project keep publishing and updating the
-store apps long term, contributions included.
+permission under AGPL §7, since July 2026). Karma has no
+Contributor License Agreement (the one openGym uses is not part of this project), so whether and
+how Karma can ever be published in a store is an open decision: the exception in `NOTICE.md` was
+granted by openGym's copyright holder for his own code, and contributions to Karma are under the
+plain AGPL-3.0-or-later.

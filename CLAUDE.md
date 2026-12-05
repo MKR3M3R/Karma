@@ -30,7 +30,7 @@ mcp/        Optional MCP server: stdio (src/index.js, reads DATA_DIR or the api)
             HTTP (src/http.js, the opt-in `mcp` container behind /mcp, scoped tokens only).
             Write tools (log_workout, routines) save through the api. docs/MCP_REMOTE.md.
 scripts/    Build, CI and release helpers (scripts/README.md).
-website/    opengym.ch, plain HTML/CSS/JS, deployed separately.
+website/    placeholder Karma site, plain HTML/CSS/JS, not published (website/README.md).
 helm/, kubernetes/, contrib/nix/   Other ways to deploy.
 docs/       Guides indexed in docs/README.md; docs/dev/ holds feature design notes.
 ```
@@ -38,7 +38,7 @@ docs/       Guides indexed in docs/README.md; docs/dev/ holds feature design not
 ## Commands
 
 ```bash
-# Local stack (api + web, prebuilt or built from source)
+# Local stack (api + web, built from source: Karma publishes no images)
 cp .env.example .env
 docker compose up -d --build
 
@@ -66,8 +66,9 @@ cd frontend && npm run build:mobile   # VITE_MOBILE build + 180 px media from ca
 There is no linter/formatter config and no TypeScript; match the existing style by hand.
 
 GitHub (`github.com/MKR3M3R/Karma`) is the home of the project, a fork of openGym
-(`github.com/DuarteSantos8/openGym`). `.github/workflows/mirror.yml` is inherited and only runs in the
-upstream repository (never push or merge to its GitLab mirror).
+(`github.com/DuarteSantos8/openGym`). Karma has no GitLab mirror: `mirror.yml`, the CLA workflows and the inherited
+`.gitlab-ci.yml` are removed or disabled, and `docker-publish.yml` and `pages.yml` run only when the owner
+sets `KARMA_PUBLISH_IMAGES` / `KARMA_PAGES_ENABLED`.
 Pull requests are gated by `.github/workflows/test.yml`; `ios.yml` compiles the iPhone app on a Mac
 runner. Release packages (APK, Play bundle, App Store IPA) are built and signed on the release
 machine, never in CI (see "Exercise media" below and docs/APP_STORES.md).

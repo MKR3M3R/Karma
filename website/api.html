@@ -1,29 +1,15 @@
 <!DOCTYPE html>
 <!-- GENERATED FILE - do not edit by hand.
-     Built by scripts/build-api-docs.mjs from api/openapi.yaml (openGym API v1.4.5).
+     Built by scripts/build-api-docs.mjs from api/openapi.yaml (Karma API v1.4.5).
      Regenerate with: node scripts/build-api-docs.mjs -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>openGym: API</title>
-<meta name="description" content="The complete openGym HTTP API, documented as an OpenAPI spec: passkey auth, state sync, push notifications, pairing and admin routes.">
+<title>Karma: API</title>
+<meta name="description" content="The complete Karma HTTP API, documented as an OpenAPI spec: passkey auth, state sync, push notifications, pairing and admin routes.">
 <meta name="theme-color" content="#000000">
-<meta name="robots" content="index,follow,max-image-preview:large">
-<link rel="preconnect" href="https://stats.duarte-santos.ch">
-<meta property="og:title" content="openGym API reference">
-<meta property="og:description" content="The complete openGym HTTP API as an OpenAPI spec: passkey auth, state sync, push notifications, pairing and admin routes.">
-<meta property="og:image" content="https://opengym.ch/img/social.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="openGym: your training, your data, your server. Two phones showing the home and workout screens.">
-<meta property="og:url" content="https://opengym.ch/api.html">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="openGym">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="openGym API reference">
-<meta name="twitter:image" content="https://opengym.ch/img/social.jpg">
-<link rel="canonical" href="https://opengym.ch/api.html">
+<meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="96x96" href="/icon-96.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -32,8 +18,6 @@
 <link rel="stylesheet" href="styles.css?v=33">
 <link rel="stylesheet" href="ref.css?v=5">
 <script>document.documentElement.className += ' js'</script>
-<!-- Umami web analytics for opengym.ch (self-hosted, cookieless). -->
-<script defer src="https://stats.duarte-santos.ch/script.js" data-website-id="db36019e-50f4-453c-9c56-d0588aefe233"></script>
 <style>
 /* ------------------------------------------------------------- API reference
    Generated page. The reference itself is static HTML in the site's design.
@@ -159,19 +143,14 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
 <a class="skip" href="#main">Skip to content</a>
 
 <nav><div class="wrap nav-in">
-  <a class="brand" href="/" aria-label="openGym">
-    <svg class="brand-mark" viewBox="80 169 352 174" aria-hidden="true"><path d="M80 242h352v28H80zM80 199h36v114H80zM131 169h47v174h-47zM334 169h47v174h-47zM396 199h36v114h-36z"/></svg><span class="brand-word">open<span>Gym</span></span>
+  <a class="brand" href="/" aria-label="Karma">
+    <svg class="brand-mark" viewBox="28 72 460 376" aria-hidden="true"><polygon points="110,72 218,72 153,207 48,286"/><polygon points="264,72 458,72 273,224 174,224"/><polygon points="165,268 270,268 132,448 28,448"/><polygon points="292,268 378,268 488,448 366,448"/></svg><span class="brand-word">Karma</span>
   </a>
   <div class="nav-quick">
-    <a class="ql site" href="/#features">Features</a>
-    <a class="ql site" href="/#screens">Screenshots</a>
-    <a class="ql site" href="/#demo">Demo</a>
-    <a class="ql site" href="/routines/">Routines</a>
     <a class="ql site" href="/docs.html">Docs</a>
     <a class="ql site" href="/api.html">API</a>
     <a class="ql site" href="/about.html">About</a>
     <a class="ql" href="https://github.com/MKR3M3R/Karma" rel="noopener">GitHub <span data-gh="stars"></span></a>
-    <a class="cta" href="/#download">Download</a>
   </div>
   <button class="nav-toggle" id="navtoggle" aria-expanded="false" aria-controls="sitemenu" aria-label="Menu">
     <span></span><span></span>
@@ -183,10 +162,6 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
      bar above it, so nothing is ever dropped because of which page you are on. -->
 <div class="navsheet" id="sitemenu" role="navigation" aria-label="Site" aria-hidden="true">
   <div class="nl-rows">
-    <a class="nl" href="/#features">Features</a>
-    <a class="nl" href="/#screens">Screenshots</a>
-    <a class="nl" href="/#demo">Demo</a>
-    <a class="nl" href="/routines/">Routines</a>
     <a class="nl" href="/docs.html">Docs</a>
     <a class="nl" href="/api.html">API</a>
     <a class="nl" href="/about.html">About</a>
@@ -279,11 +254,11 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   </div>
   <p class="side-label">More</p>
   <a class="side-link" href="/"><b>Home</b></a>
-  <a class="side-link" href="/docs"><b>Docs</b></a>
-  <a class="side-link" href="/api"><b>API</b></a>
-  <a class="side-link" href="/about"><b>About</b></a>
-  <a class="side-link" href="/brand"><b>Brand</b></a>
-  <a class="side-link" href="/privacy"><b>Privacy</b></a>
+  <a class="side-link" href="/docs.html"><b>Docs</b></a>
+  <a class="side-link" href="/api.html"><b>API</b></a>
+  <a class="side-link" href="/about.html"><b>About</b></a>
+  <a class="side-link" href="/brand.html"><b>Brand</b></a>
+  <a class="side-link" href="/privacy.html"><b>Privacy</b></a>
 </aside>
 
 <main id="main" class="wrap ref">
@@ -311,10 +286,10 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
 </nav>
 <article class="ref-doc api-main">
   <h1>API</h1>
-  <p class="lead">Every route the openGym backend serves (passkey auth, state sync,
+  <p class="lead">Every route the Karma backend serves (passkey auth, state sync,
      push, pairing, admin) as one hand-written
      OpenAPI&nbsp;spec. The same file lives
-     <a href="https://github.com/DuarteSantos8/openGym/blob/main/api/openapi.yaml" rel="noopener">in the repository</a>
+     <a href="https://github.com/MKR3M3R/Karma/blob/main/api/openapi.yaml" rel="noopener">in the repository</a>
      at <code>api/openapi.yaml</code>, next to the one server file it documents.</p>
   <div class="actions api-actions">
     <a class="btn" href="openapi.yaml" download>
@@ -323,17 +298,17 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   </div>
   <p class="api-facts">
     <span>OpenAPI 3.1.0</span>
-    <span>openGym v1.4.5</span>
+    <span>Karma v1.4.5</span>
     <span>179 endpoints</span>
     <span>AGPL-3.0-or-later</span>
   </p>
 
   <section class="api-sec" id="overview">
     <h2>Overview</h2>
-    <p class="sub">Passkey (WebAuthn) auth + per-user state storage for openGym. One Node file, no framework, JSON-file
+    <p class="sub">Passkey (WebAuthn) auth + per-user state storage for Karma. One Node file, no framework, JSON-file
        storage, HMAC-signed session cookies.</p>
     <div class="srv">
-  <div class="srv-row"><code>/</code><span>Same origin as the openGym web app (the normal deployment)</span></div>
+  <div class="srv-row"><code>/</code><span>Same origin as the Karma web app (the normal deployment)</span></div>
   <div class="srv-row"><code>https://opengym.example.com</code><span>Your self-hosted instance</span></div>
     </div>
     <div class="ov-grid">
@@ -1049,7 +1024,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="ep-sum">A pairing code for a Zepp OS watch</span>
   </summary>
   <div class="ep-body">
-<p>A signed-in device asks for a code that the Zepp app's settings page for openGym redeems (<code>POST /api/watch/redeem</code>). 12 characters typed as <code>XXXX-XXXX-XXXX</code>, one per profile (a new one replaces the last), good for ten minutes, held only as a hash.</p>
+<p>A signed-in device asks for a code that the Zepp app's settings page for Karma redeems (<code>POST /api/watch/redeem</code>). 12 characters typed as <code>XXXX-XXXX-XXXX</code>, one per profile (a new one replaces the last), good for ten minutes, held only as a hash.</p>
     <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
 
 
@@ -1075,7 +1050,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="ep-sum">Redeem a watch pairing code for a watch token</span>
   </summary>
   <div class="ep-body">
-<p>Called by the openGym watch app's Side Service inside the Zepp phone app. The code is the credential (CSRF-exempt, throttled per address like a device link). The answer is a watch token (<code>ogw_…</code>) that opens <code>GET</code>/<code>POST /api/watch/box</code> and nothing else; it ends with &quot;sign out everywhere&quot;, a new password, a disabled account, an unlink, or 90 days without use.</p>
+<p>Called by the Karma watch app's Side Service inside the Zepp phone app. The code is the credential (CSRF-exempt, throttled per address like a device link). The answer is a watch token (<code>ogw_…</code>) that opens <code>GET</code>/<code>POST /api/watch/box</code> and nothing else; it ends with &quot;sign out everywhere&quot;, a new password, a disabled account, an unlink, or 90 days without use.</p>
     <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Public: no authentication required.</span></p>
 
 <p class="ep-h">Request body <span class="p-hint">(JSON)</span></p><div class="ptab">
@@ -4145,7 +4120,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
 
 <section class="api-sec" id="mcp">
   <h2>MCP connector</h2>
-  <p class="sub">The MCP connector's OAuth sign-in (docs/MCP_REMOTE.md), for Claude, ChatGPT and other assistants that add openGym by URL. Only with <code>MCP=on</code>, otherwise 404. What it issues is an ordinary scoped API token, made when the person approves it on the consent screen.</p>
+  <p class="sub">The MCP connector's OAuth sign-in (docs/MCP_REMOTE.md), for Claude, ChatGPT and other assistants that add Karma by URL. Only with <code>MCP=on</code>, otherwise 404. What it issues is an ordinary scoped API token, made when the person approves it on the consent screen.</p>
   <div class="eps">
 
 <details class="ep" id="op-getOauthServerMetadata">
@@ -4178,7 +4153,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="ep-sum">MCP connector: the same metadata under its OpenID Connect discovery name</span>
   </summary>
   <div class="ep-body">
-<p>The MCP spec's clients look here after RFC 8414; under <code>BASE_PATH</code> this is the address below the prefix (<code>&lt;BASE_PATH&gt;/.well-known/openid-configuration</code>). openGym issues no ID tokens.</p>
+<p>The MCP spec's clients look here after RFC 8414; under <code>BASE_PATH</code> this is the address below the prefix (<code>&lt;BASE_PATH&gt;/.well-known/openid-configuration</code>). Karma issues no ID tokens.</p>
     <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
 
 
@@ -4244,7 +4219,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="ep-sum">MCP connector: register an OAuth client (RFC 7591)</span>
   </summary>
   <div class="ep-body">
-<p>Only with <code>MCP=on</code>. Public clients (no secret), redirect URIs https or loopback only. Used by Claude and ChatGPT when they add openGym as a custom connector (docs/MCP_REMOTE.md).</p>
+<p>Only with <code>MCP=on</code>. Public clients (no secret), redirect URIs https or loopback only. Used by Claude and ChatGPT when they add Karma as a custom connector (docs/MCP_REMOTE.md).</p>
     <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
 
 
@@ -10121,7 +10096,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
 </main>
 
 <footer><div class="wrap foot">
-  <span class="c">openGym · AGPL-3.0 · © 2026 <a href="https://duarte-santos.ch" rel="noopener">Duarte Santos</a></span>
+  <span class="c">Karma · AGPL-3.0-or-later · Fork of <a href="https://github.com/DuarteSantos8/openGym" rel="noopener">openGym</a> by Duarte Santos</span>
   <div class="links">
     <a href="/docs">Docs</a>
     <a href="/api">API</a>
@@ -10129,7 +10104,6 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <a href="/brand">Brand</a>
     <a href="/privacy">Privacy</a>
     <a href="https://github.com/MKR3M3R/Karma" rel="noopener">GitHub</a>
-    <a href="/#download">Download</a>
   </div>
 </div></footer>
 

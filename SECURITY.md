@@ -1,9 +1,10 @@
 # Security policy
 
 > **Karma is a fork of [openGym](https://github.com/DuarteSantos8/openGym).** This policy was written
-> for openGym. Karma has no private reporting channel of its own yet, and a report about Karma must
-> not be sent to the original project's advisory page below, which is its maintainer's, not Karma's.
-> Until the maintainer of Karma sets one up, open a private conversation with them directly.
+> for openGym and is adapted here. **Karma has no private reporting channel yet**: GitHub's private
+> vulnerability reporting is not enabled on this repository, its issue tracker is closed and there is no
+> security e-mail. A report about Karma must not be sent to openGym's advisory page, e-mail or Discord:
+> they belong to the original project and its maintainer, who does not maintain Karma.
 
 openGym is a self-hosted app: you run the server, you hold the data. This file says which
 versions get fixes, how to report something privately, and (the part most people actually
@@ -11,25 +12,21 @@ need) what the app protects you from and what it doesn't.
 
 ## Supported versions
 
-Only the **latest release**. Releases are semver tags (`v1.0.0` → `v1.2.3`, see
-[CHANGELOG.md](CHANGELOG.md)); there is no LTS or maintenance branch and older tags are never
-patched. A fix ships in the next release and in the `latest` images on both registries.
-
-Updating a self-hosted instance:
+Karma has not published a release yet, so only the **latest commit of the default branch** is
+considered. There is no LTS or maintenance branch. A fix lands on the default branch; there are no
+published images, so a self-hosted instance picks it up by rebuilding:
 
 ```bash
-git pull && docker compose pull && docker compose up -d
+git pull && docker compose up -d --build
 ```
 
 ## Reporting a vulnerability
 
-Use GitHub's private vulnerability reporting:
-<https://github.com/DuarteSantos8/openGym/security/advisories/new>. The report is visible only to
-you and the maintainer, and it becomes the advisory thread where the fix is discussed and, once
-released, published.
-
-If you can't use GitHub, Karma has no other private channel yet (openGym's Discord and e-mail
-belong to that project); ask its maintainer directly, without giving any details.
+There is no private channel to point you to, and this file does not invent one. Until the maintainer
+sets one up (enabling private vulnerability reporting on the repository is the likely way, and is
+their decision), do not publish the details of a flaw that can be used against other people's
+instances. If the flaw is in code Karma inherited from openGym and also affects the original
+project, report it to that project through its own security policy.
 
 Please don't put a working exploit in a public issue if it can be used against other people's
 instances, and not in any public room either. Everything else (a crash you can
@@ -39,11 +36,8 @@ Useful in a report: the version or commit, whether you're running the prebuilt i
 source build, your `RP_ID`/`ORIGIN` and what sits in front of the app, steps to reproduce, and
 what an attacker gets out of it.
 
-**On response times:** this is a hobby project maintained by one person alongside school. There
-is no SLA and no bounty. Expect days rather than hours, and longer during exam periods. If a
-week goes by with no reply, comment on the advisory thread. It's more likely to be a missed
-notification than a decision. If a report goes unfixed and you want to disclose publicly, say so
-in the thread; there's no objection, and no request to sit on it indefinitely.
+**On response times:** Karma is a personal project. There is no SLA, no bounty and no guaranteed
+reply.
 
 ## In scope
 
@@ -61,12 +55,13 @@ in the thread; there's no objection, and no request to sit on it indefinitely.
   change a signed-in user's data.
 - **Shipped deployment config**: `docker-compose.yml`, `web/nginx.conf.template`, the two Dockerfiles:
   a default that exposes something a self-hoster wouldn't expect to be exposed.
-- **The published images** `registry.gitlab.com/duartesantos8/opengym/{api,web}` and
-  `ghcr.io/duartesantos8/opengym-{api,web}`.
-- **The phone apps** (Android APK and Google Play, the iPhone app with its Apple Watch app and
+- **The images you build** from this repository (`karma-api`, `karma-web`). Karma publishes none, and
+  the openGym images (`ghcr.io/duartesantos8/opengym-*`) are not Karma's.
+- **The phone apps** (the Android app, the iPhone app with its Apple Watch app and
   widgets): getting the pairing token or a Coach API key out of the phone's secure storage
-  (Android Keystore, iOS Keychain), another app or a web page reaching into openGym's data, or the
-  APK's self-updater installing something that isn't a signed openGym release.
+  (Android Keystore, iOS Keychain), another app or a web page reaching into Karma's data, or the
+  APK's self-updater installing something that isn't a signed release (the updater is disabled until
+  Karma has a release repository).
 
 ## Out of scope
 

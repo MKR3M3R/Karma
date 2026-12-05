@@ -20,8 +20,6 @@ Pick the part that matches what you're doing. If you just have a question, try t
 | [Backup to WebDAV](WEBDAV_BACKUP.md) | You want a daily copy in your own Nextcloud or WebDAV folder, and to restore it on a new phone |
 | [Calendar feed](CALENDAR.md) | Your planned sessions (and finished workouts) should show up in Apple, Google or Outlook calendar |
 
-The [live demo](https://opengym.ch/demo/) is the real app with example data, nothing
-to install.
 
 ## Hosting it
 

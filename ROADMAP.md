@@ -1,5 +1,9 @@
 # Roadmap
 
+> **Inherited from openGym.** This is the original project's roadmap, kept as history and for credit. It is
+> not Karma's plan: the milestones, store tests, releases and testers groups it names belong to openGym.
+> Karma has no published roadmap yet.
+
 Where openGym is going, in the order it is likely to land. The next two releases are planned in
 detail; everything after that is a list in rough order, and any date on it is a guess. The GitHub
 milestones and the issues in them are the working plan, this file is the readable summary.
@@ -11,7 +15,7 @@ Version numbers follow the release rule, not the size of the change: the next re
 published one plus one patch (1.4.2 → 1.4.3), and a minor bump is saved for a step as big as the
 new exercise database (v1.4.0).
 
-- Milestones: https://github.com/DuarteSantos8/openGym/milestones
+- Milestones (openGym's, not Karma's): https://github.com/DuarteSantos8/openGym/milestones
 - Next, in order: Google Play for everyone, F-Droid, Wear OS out of beta, the set menu on the watches
   and routine folders (v1.4.6) →
   the rest of the progression engine → the list after that
@@ -233,9 +237,7 @@ The biggest release so far. Everything is in [CHANGELOG.md](CHANGELOG.md); the h
 
 ## v1.4.6: Stores & polish  (planned for December)
 
-- **Google Play for everyone.** The closed test runs since v1.4.4 (join:
-  https://groups.google.com/g/opengym-testers/about, then
-  https://play.google.com/apps/testing/ch.duartesantos.opengym). Production access opens once
+- **Google Play for everyone.** openGym's closed test runs since v1.4.4 (openGym's testers group, not Karma's). Production access opens once
   12 testers have had it for 14 days; until then the signed APK on GitHub is the Android app
 - **F-Droid** (#325): the recipe goes in after the v1.4.5 tag, and their review can take a few weeks
 - **The Wear OS app out of beta**, fixing what real wrists find (#673), and the rest timer in

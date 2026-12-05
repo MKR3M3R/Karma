@@ -1,4 +1,4 @@
-// opengym.ch has two templates. The home page (index.html) is the landing page. Every other page
+// The Karma site has two templates. The home page (index.html) is the landing page. Every other page
 // (docs, API, about, privacy, brand) is a reference page: the site's 1120 px column, a sticky
 // contents column on the left built from the page's own h2/h3, one reading column, and the same
 // phone drawer (.side) built from the same list. All pages share one header and one footer.
@@ -9,7 +9,7 @@
 // Styles: website/ref.css. Behaviour (scrollspy, collapsing chapters): website/site.js.
 
 export const FOOTER = `<footer><div class="wrap foot">
-  <span class="c">openGym · AGPL-3.0 · © 2026 <a href="https://duarte-santos.ch" rel="noopener">Duarte Santos</a></span>
+  <span class="c">Karma · AGPL-3.0-or-later · Fork of <a href="https://github.com/DuarteSantos8/openGym" rel="noopener">openGym</a> by Duarte Santos</span>
   <div class="links">
     <a href="/docs">Docs</a>
     <a href="/api">API</a>
@@ -17,13 +17,12 @@ export const FOOTER = `<footer><div class="wrap foot">
     <a href="/brand">Brand</a>
     <a href="/privacy">Privacy</a>
     <a href="https://github.com/MKR3M3R/Karma" rel="noopener">GitHub</a>
-    <a href="/#download">Download</a>
   </div>
 </div></footer>`
 
 export const REF_CSS = 'ref.css?v=5'
 
-const MORE = [['/', 'Home'], ['/docs', 'Docs'], ['/api', 'API'], ['/about', 'About'], ['/brand', 'Brand'], ['/privacy', 'Privacy']]
+const MORE = [['/', 'Home'], ['/docs.html', 'Docs'], ['/api.html', 'API'], ['/about.html', 'About'], ['/brand.html', 'Brand'], ['/privacy.html', 'Privacy']]
 const strip = s => s.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()
 const slug = s => strip(s).toLowerCase().replace(/&[a-z]+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48)
 

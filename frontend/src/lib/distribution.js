@@ -23,8 +23,8 @@ export const UPSTREAM = Object.freeze({ name: 'openGym', author: 'Duarte Santos'
  */
 export const UPDATE_REPO = null
 
-/** Karma's own store pages. None yet, so no "rate the app" rows. */
-export const STORE_PAGES = Object.freeze({ googlePlay: null, appStore: null })
+/** Karma's own store pages. None yet, so no "rate the app" rows and no "Get Karma for Garmin" row. */
+export const STORE_PAGES = Object.freeze({ googlePlay: null, appStore: null, garmin: null })
 
 /** Karma's own donation pages. None yet, so the Support section is not shown. */
 export const DONATION_LINKS = Object.freeze([])

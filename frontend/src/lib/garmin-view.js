@@ -6,17 +6,20 @@
 //           | build (this build has no Garmin link: F-Droid, or an iPhone build without the SDK)
 
 // The guide (building and sideloading the watch app).
-import { KARMA_DOCS } from './distribution.js'
+import { KARMA_DOCS, STORE_PAGES } from './distribution.js'
 
 export const GARMIN_DOCS = KARMA_DOCS + 'GARMIN.md'
-// The watch app's page in the Connect IQ Store (the same id as GarminLink.STORE_ID / storeId):
-// where "Get openGym for Garmin" goes when Garmin Connect cannot open it itself.
+// The Connect IQ store id the native bridges carry (GarminLink.STORE_ID / storeId). It is the one the
+// project was forked from: it points at openGym's watch app, not at a Karma listing. The UI never
+// offers it (GARMIN_STORE below is null until Karma has its own listing); it stays only because the
+// native code and the pairing protocol still use openGym's watch app (docs/IDENTITY_INVENTORY.md).
 export const GARMIN_STORE_ID = '62e66310-66de-4bdd-8e40-5d2c0d853a08'
-export const GARMIN_STORE = 'https://apps.garmin.com/apps/' + GARMIN_STORE_ID
+// Where "Get Karma for Garmin" goes. null: Karma has no Connect IQ listing, so the row is not shown.
+export const GARMIN_STORE = STORE_PAGES.garmin
 
 /**
  * The page's one line about the link, as an English key for t(), and what it offers:
- * `pick` (choose or look for watches), `getApp` (put openGym on the watch).
+ * `pick` (choose or look for watches), `getApp` (put the watch app on the watch; offered only when Karma has a store listing).
  */
 export function garminView (status) {
   if (!status) return { key: 'checking', pick: false, getApp: false, devices: [] }

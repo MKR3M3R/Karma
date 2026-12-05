@@ -137,8 +137,7 @@ You need [Docker](https://docs.docker.com/get-docker/) with Compose.
 git clone https://github.com/MKR3M3R/Karma
 cd Karma
 cp .env.example .env
-docker compose pull      # prebuilt images, amd64 + arm64 (skip this to build from source)
-docker compose up -d
+docker compose up -d --build   # builds the images from source; Karma has no prebuilt images yet
 ```
 
 Open <http://localhost:8080>, tap **Create profile**, and you're in. The exercise animations are
@@ -150,10 +149,10 @@ Traefik and nginx, and there are separate guides for
 [HTTPS on a LAN](docs/SELF_HOSTING_HTTPS.md), [a Mac with Tailscale](docs/SELF_HOSTING_MAC.md) and [Kubernetes](docs/SELF_HOSTING_KUBERNETES.md).
 
 > [!NOTE]
-> Images are published from the same tag to `ghcr.io/duartesantos8/opengym-{api,web}`
-> (what `docker-compose.yml` pulls) and `registry.gitlab.com/duartesantos8/opengym/{api,web}`. Swap
-> the `image:` lines if you prefer GitLab's registry, or run `docker compose up -d --build` to build
-> locally. Either way you don't need Node on the host.
+> Karma does not publish Docker images yet, so there is nothing to pull: `docker compose up -d --build`
+> builds them on your machine (`karma-api:local`, `karma-web:local`) and you don't need Node on the
+> host. Do not use the openGym images (`ghcr.io/duartesantos8/opengym-*`) to run Karma: they are a
+> different project and do not contain Karma's changes.
 
 <details>
 <summary><b>Configuration reference</b> (all through <code>.env</code>)</summary>
@@ -299,8 +298,7 @@ Karma has no Discord, discussions or issue tracker open yet. Changes go through
 ### Where the code lives
 
 [github.com/MKR3M3R/Karma](https://github.com/MKR3M3R/Karma). The original project is
-[github.com/DuarteSantos8/openGym](https://github.com/DuarteSantos8/openGym), with a GitLab mirror
-that Karma does not push to. In the changelog, `!NN` and `#NNN` refer to the original project's merge
+[github.com/DuarteSantos8/openGym](https://github.com/DuarteSantos8/openGym). Karma has no mirror. In the changelog, `!NN` and `#NNN` refer to the original project's merge
 requests and issues.
 
 ## How Karma is built
@@ -344,8 +342,8 @@ version's source under the same license.
 > non-commercial fork may keep them unmodified with the notice; anything else needs your own licence
 > from gymvisual.com. The exercise text in `catalogue/` is openGym's and open to contributions.
 
-**Contributing:** pull requests are signed off once with the [Contributor License Agreement](CLA.md):
-you keep the copyright in your work, openGym may use and relicense it (so the app can stay in the
-App Store and Google Play long term), and every version released under the AGPL stays AGPL.
+**Contributing:** Karma has no Contributor License Agreement. You keep the copyright in your work and
+contribute it under the AGPL-3.0-or-later, like the rest of the project (see
+[CONTRIBUTING.md](CONTRIBUTING.md)). The openGym notices stay in [NOTICE.md](NOTICE.md).
 
 Full third-party notices, including the body-diagram geometry, are in [NOTICE.md](NOTICE.md).
