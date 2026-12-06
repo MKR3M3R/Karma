@@ -8,6 +8,7 @@
 import { t } from '../lib/i18n.js'
 import { ACCENT_NAMES } from '../lib/format.js'
 import { MODULES } from '../lib/modules.js'
+import { ZEPP_ENABLED } from '../lib/distribution.js'
 import { OFFLINE_OFF_MODULES } from '../lib/build-caps.js'
 import { available, shownThemes } from '../lib/seasonal.js'
 import { DOWNLOAD_PAGE, UPDATE_REPO } from '../lib/distribution.js'
@@ -106,7 +107,7 @@ export function pageVisible(page, ctx) {
   // A Zepp OS watch reaches openGym through a server (lib/watch-relay.js). Signed in, the page pairs
   // one; a phone on its own gets the page too, saying why it needs a server and how to connect
   // (Discord, ravk_: on three Android phones the page was simply not there).
-  if (page === 'zepp') return !ctx.demo && (!!ctx.user || !!ctx.mobile)
+  if (page === 'zepp') return ZEPP_ENABLED && !ctx.demo && (!!ctx.user || !!ctx.mobile)
   // The phone app only: a browser cannot watch where you are with the page closed.
   if (page === 'gym' || page === 'gym-find' || page === 'gym-edit') return !!ctx.mobile && ctx.gymReminder !== false
   // The health store of the phone this runs on (unknown counts as yes, as for the watch).

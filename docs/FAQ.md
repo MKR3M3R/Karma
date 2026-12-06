@@ -35,10 +35,11 @@ debug APK yourself or take the one the repository's CI produces (see [MOBILE.md]
 
 ### Which watches work?
 
-The code carries three watch designs inherited from openGym: Apple Watch, Wear OS and Garmin. None of
-them is distributed for Karma: there is no Karma watch app in any store, and the watch apps are not
-migrated to Karma's identity (see [WEAR_OS.md](WEAR_OS.md) and [GARMIN.md](GARMIN.md) for building them
-yourself). The phone runs the workout and the watch follows it. The F-Droid build and the offline build
+The code carries four watch designs inherited from openGym. None of them is distributed for Karma: there
+is no Karma watch app in any store. The Apple Watch and Wear OS apps follow the phone app's new id
+(`io.github.mkr3m3r.karma`) when you build them yourself ([WEAR_OS.md](WEAR_OS.md)); the Garmin app is
+postponed and keeps openGym's Connect IQ identity ([GARMIN.md](GARMIN.md)); the Zepp OS link is switched
+off, code kept ([ZEPP_OS.md](ZEPP_OS.md)). The phone runs the workout and the watch follows it. The F-Droid build and the offline build
 have no watch link.
 
 ### Where is my data?
@@ -101,6 +102,14 @@ and the server looks after what that phone doesn't know about, but it can't alwa
 phone has seen. One case it gets wrong on purpose: if the old phone sets something back to exactly
 what it was before, after another device changed it, the other device's change wins. Once every
 device is updated, nobody has to guess.
+
+### I used openGym. Can I bring my data to Karma?
+
+Yes, with a backup file; nothing moves by itself. Karma has its own app id (`io.github.mkr3m3r.karma`),
+so the phone treats it as a different app that installs next to openGym. Export a backup in openGym,
+install Karma and import it. API keys, tokens and server pairings are never in a backup: enter them
+again. Old backups and plan files stay readable. Step by step:
+[MIGRATING_FROM_OPENGYM.md](MIGRATING_FROM_OPENGYM.md).
 
 ### I'm moving from another app. Can I bring my history?
 

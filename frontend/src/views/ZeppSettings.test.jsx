@@ -4,6 +4,9 @@
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+// The Zepp link is off in the distributed product (lib/distribution.js ZEPP_ENABLED); these tests are about the link itself.
+vi.mock('../lib/distribution.js', async orig => ({ ...(await orig()), ZEPP_ENABLED: true }))
 import ZeppSettingsPage, { ZEPP_INSTALL_DOCS } from './ZeppSettings.jsx'
 import { pageVisible } from './settings-pages.js'
 import { useUI } from '../store/useUI.js'

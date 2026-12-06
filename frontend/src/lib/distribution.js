@@ -34,3 +34,11 @@ export const EXERCISE_ISSUE_URL = null
 
 /** The page that offers the Android app for download. null: no site of its own yet. */
 export const DOWNLOAD_PAGE = null
+
+/**
+ * The Zepp OS watch link (watch-zepp/, lib/watch-relay.js, docs/ZEPP_OS.md) is switched off in the
+ * distributed product: its watch app and Side Service were published under openGym's identity and
+ * are not Karma's to ship yet. The code, the server relay and the history stay, untouched, so it can
+ * come back; no screen offers it and the app never starts the relay while this is false.
+ */
+export const ZEPP_ENABLED = false

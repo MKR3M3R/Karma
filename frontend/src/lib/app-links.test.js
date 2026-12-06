@@ -1,118 +1,46 @@
-// The links that open the phone apps instead of opengym.ch (lib/routine-link.js, lib/nfc-tags.js,
-// lib/library-link.js): what the Android intent filters and the iPhone's apple-app-site-association
-// claim, matched the way the phones match them, against the paths the app can actually handle.
+// How the phone apps are opened by a link, after the move to Karma's own identity: custom schemes
+// and NFC only, no web domain. Karma has no domain to host assetlinks.json or an
+// apple-app-site-association, so nothing may depend on one (Android autoVerify, iOS
+// associated-domains). Old opengym:// links and old opengym.ch NFC stickers are still understood,
+// locally, without a request (lib/nfc-tags.js, lib/routine-link.js).
 import { describe, it, expect } from 'vitest'
-import { readFileSync } from 'node:fs'
-import { libraryLinkFromUrl } from './library-link.js'
+import { existsSync, readFileSync } from 'node:fs'
 
-const manifest = readFileSync(new URL('../../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8')
-const aasa = JSON.parse(readFileSync(new URL('../../../website/.well-known/apple-app-site-association', import.meta.url), 'utf8'))
+const at = p => new URL(p, import.meta.url)
+const manifest = readFileSync(at('../../android/app/src/main/AndroidManifest.xml'), 'utf8')
+const filters = [...manifest.matchAll(/<intent-filter[^>]*>([\s\S]*?)<\/intent-filter>/g)].map(m => m[0])
 
-// Android's PatternMatcher PATTERN_SIMPLE_GLOB (AOSP), the one android:pathPattern uses: "." any
-// char, "x*" any run of x, ".*" any run up to the first occurrence of the character after it,
-// and the whole path has to match.
-function simpleGlob(pattern, s) {
-  let ip = 0, im = 0
-  const NP = pattern.length, NM = s.length
-  let nextChar = pattern[0]
-  while (ip < NP && im < NM) {
-    let c = nextChar
-    ip++
-    nextChar = ip < NP ? pattern[ip] : null
-    const escaped = c === '\\'
-    if (escaped) { c = nextChar; ip++; nextChar = ip < NP ? pattern[ip] : null }
-    if (nextChar === '*') {
-      if (!escaped && c === '.') {
-        if (ip >= NP - 1) return true
-        ip++
-        nextChar = pattern[ip]
-        if (nextChar === '\\') { ip++; nextChar = ip < NP ? pattern[ip] : null }
-        do { if (s[im] === nextChar) break; im++ } while (im < NM)
-        if (im === NM) return false
-        ip++
-        nextChar = ip < NP ? pattern[ip] : null
-        im++
-      } else {
-        while (s[im] === c) { im++; if (im >= NM) break }
-        ip++
-        nextChar = ip < NP ? pattern[ip] : null
-      }
-    } else {
-      if (c !== '.' && s[im] !== c) return false
-      im++
-    }
-  }
-  if (ip >= NP && im >= NM) return true
-  return ip === NP - 2 && pattern[ip] === '.' && pattern[ip + 1] === '*'
-}
-
-const httpsFilters = [...manifest.matchAll(/<intent-filter android:autoVerify="true">([\s\S]*?)<\/intent-filter>/g)].map(m => m[1])
-const androidClaims = path => httpsFilters.some(f => [...f.matchAll(/<data ([^>]*)\/>/g)].some(([, attrs]) => {
-  const a = Object.fromEntries([...attrs.matchAll(/android:(\w+)="([^"]*)"/g)].map(x => [x[1], x[2]]))
-  if (a.scheme !== 'https' || a.host !== 'opengym.ch') return false
-  if (a.path) return a.path === path
-  if (a.pathPrefix) return path.startsWith(a.pathPrefix)
-  if (a.pathPattern) return simpleGlob(a.pathPattern.replace(/\\\\/g, '\\'), path)
-  return false
-}))
-
-// AASA components: the first one that matches decides; "*" is any run of characters (slashes
-// too), "?" one character.
-const globRe = g => new RegExp('^' + g.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$')
-const iosClaims = path => {
-  const hit = aasa.applinks.details[0].components.find(c => globRe(c['/']).test(path))
-  return !!hit && !hit.exclude
-}
-
-const ROUTINE_PAGES = ['/routines/bar-and-floor/', '/routines/ppl-six-days/', '/routines/a/']
-const NOT_CLAIMED = ['/routines/', '/routines', '/routines/index.html', '/routines/plans/bar-and-floor.opengym-plan.json',
-  '/routines/media/0025.webp', '/routines/assets/routines.css', '/routines/covers/x.jpg', '/routines/index.json',
-  '/routines/names.json', '/routines/sitemap.xml', '/routines/bar-and-floor/index.html', '/routines/submit/index.html', '/', '/demo/']
-
-describe('app links', () => {
-  it('the simple-glob port behaves like Android’s', () => {
-    expect(simpleGlob('/routines/.*/', '/routines/x/')).toBe(true)
-    expect(simpleGlob('/routines/.*/', '/routines/')).toBe(false)
-    expect(simpleGlob('/routines/.*/', '/routines/plans/x.json')).toBe(false)
-    expect(simpleGlob('/a.*', '/abc')).toBe(true)
-  })
-
-  it('both phones open a library routine’s page in the app', () => {
-    for (const p of ROUTINE_PAGES) {
-      expect(androidClaims(p), 'android ' + p).toBe(true)
-      expect(iosClaims(p), 'ios ' + p).toBe(true)
-      expect(libraryLinkFromUrl('https://opengym.ch' + p, 'https://opengym.ch/routines/index.json')?.kind, p).toBe('routine')
+describe('Android', () => {
+  it('has no verified web link (no autoVerify, no https filter for a host of ours but the old stickers)', () => {
+    expect(manifest).not.toMatch(/autoVerify="true"/)
+    for (const f of filters) {
+      if (!/android:scheme="https"/.test(f)) continue
+      // The one https filter left is the NDEF one, for stickers written by the old app.
+      expect(f).toMatch(/android.nfc.action.NDEF_DISCOVERED/)
+      expect(f).toMatch(/android:pathPrefix="\/nfc"/)
     }
   })
-
-  it('neither claims the list, the files under it, or the app’s own way back to the browser', () => {
-    for (const p of NOT_CLAIMED) {
-      expect(androidClaims(p), 'android ' + p).toBe(false)
-      expect(iosClaims(p), 'ios ' + p).toBe(false)
-    }
+  it('opens karma:// and the old opengym:// from a link, and karma://nfc from a sticker', () => {
+    const view = filters.find(f => /android.intent.action.VIEW/.test(f) && /android:scheme="karma"/.test(f))
+    expect(view).toBeTruthy()
+    expect(view).toMatch(/android:scheme="opengym"/)
+    expect(filters.some(f => /NDEF_DISCOVERED/.test(f) && /android:scheme="karma"/.test(f) && /android:host="nfc"/.test(f))).toBe(true)
   })
-
-  it('the submit form: never on iPhone; on Android (no "except" there) the app hands it back', () => {
-    expect(iosClaims('/routines/submit/')).toBe(false)
-    expect(androidClaims('/routines/submit/')).toBe(true)
-    const back = libraryLinkFromUrl('https://opengym.ch/routines/submit/', 'https://opengym.ch/routines/index.json')
-    expect(back.kind).toBe('page')
-    expect(androidClaims(new URL(back.browserUrl).pathname)).toBe(false)
+  it('has no domain verification file left to serve', () => {
+    expect(existsSync(at('../../../website/.well-known/assetlinks.json'))).toBe(false)
   })
+})
 
-  it('every way back to the browser is a path neither phone claims', () => {
-    for (const p of [...ROUTINE_PAGES, ...NOT_CLAIMED, '/routines/submit/', '/routines/a/b/']) {
-      const l = libraryLinkFromUrl('https://opengym.ch' + p, 'https://opengym.ch/routines/index.json')
-      if (!l) continue
-      const back = new URL(l.browserUrl).pathname
-      expect(androidClaims(back), 'android ' + back).toBe(false)
-      expect(iosClaims(back), 'ios ' + back).toBe(false)
-    }
+describe('iPhone', () => {
+  const ent = readFileSync(at('../../ios/App/App/App.entitlements'), 'utf8')
+  const plist = readFileSync(at('../../ios/App/App/Info.plist'), 'utf8')
+  it('has no associated domain', () => {
+    expect(ent).not.toMatch(/associated-domains/)
+    expect(ent).not.toMatch(/applinks:/)
+    expect(existsSync(at('../../../website/.well-known/apple-app-site-association'))).toBe(false)
   })
-
-  it('still opens the shared-routine and sticker links', () => {
-    expect(androidClaims('/r')).toBe(true)
-    expect(iosClaims('/r')).toBe(true)
-    expect(iosClaims('/nfc')).toBe(true)
+  it('registers karma:// and keeps opengym:// for old links', () => {
+    expect(plist).toMatch(/<string>karma<\/string>/)
+    expect(plist).toMatch(/<string>opengym<\/string>/)
   })
 })

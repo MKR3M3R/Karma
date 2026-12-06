@@ -2,14 +2,48 @@
 
 Karma is a fork of openGym (Duarte Santos, AGPL-3.0-or-later) and still carries openGym's technical
 identifiers. This file lists them, says what depends on each, and proposes how to move to Karma's own
-identity. **Nothing here has been migrated**: no application id, bundle id, version number, signing
-setting or URL scheme was changed, because the change is not reversible once a build with the new
-identity has been installed or published. The decisions it needs are the owner's.
+identity. Step 6 migrated the identifiers listed in section 0; the tables from section 1 on are the
+**original inventory** (what each identifier was and what depends on it), kept as the record of the
+change. The decisions it needed were the owner's and are in section 0.
 
 Credit and licence text that names openGym or Duarte Santos (README, NOTICE.md, LICENSE, source
 headers, the About line in Settings) is attribution, not identity, and stays.
 
-## 1. Inventory
+## 0. Status after the migration (step 6)
+
+| Identifier | Was | Now |
+|---|---|---|
+| Android applicationId, Capacitor appId, iOS bundle id | `ch.duartesantos.opengym` / `ch.opengym.app` | `io.github.mkr3m3r.karma` (debug `.test`, offline `.offline`, offline debug `.offline.test`) |
+| Wear OS applicationId | the phone's old id | the phone's new id (the Data Layer needs equal ids and keys) |
+| iOS App Group | `group.ch.opengym.app` | `group.io.github.mkr3m3r.karma` (5 entitlement files, `Info.plist`, Swift, `ios/ci`) |
+| iOS background task, Keychain service default | `ch.opengym.app.*` | `io.github.mkr3m3r.karma.*` |
+| URL scheme | `opengym://` | `karma://` written; `opengym://` still read (Android filter, `Info.plist`, `lib/*-link*.js`, OIDC return) |
+| `https://opengym.ch/nfc` stickers | opened the app, hosted page | still read **locally, no request** (one NDEF filter kept on Android) |
+| Android App Links (`autoVerify`), `assetlinks.json` | opengym.ch | **removed** |
+| iOS Universal Links, apple-app-site-association | `applinks:opengym.ch` | **removed** |
+| Auto-backup folder / names | `Documents/openGym/opengym-backup-*` | `Documents/Karma/karma-backup-*`; both name prefixes read |
+| Backup zip entry, WebDAV index | `opengym-backup.json`, `opengym-backups.json` | `karma-backup.json`, `karma-backups.json`; legacy ones read |
+| iOS NFC writing | on | **off** (`IOS_WRITE_ENABLED`); reading kept |
+| Release artifacts | `openGym-<ver>.apk`, `.aab` | `Karma-<ver>.apk`, `Karma-<ver>.aab`; `QUALITY_ROOT` has no default |
+
+**Kept on purpose:** Java/Kotlin namespaces `ch.duartesantos.opengym` and `…wear` (invisible to the system and
+to users); `versionCode 46` / `versionName 1.4.5` (no technical reason to change them: a new package id starts its own
+version history); Data Layer paths `/opengym/…`; plan format `opengym_plan`; Health Connect/Apple Health
+origin recognition of the old ids (`OWN_ORIGIN`, `HealthReadCore.ownPrefixes`) so records the old app wrote stay
+recognised; broadcast action strings under the old namespace (internal).
+
+**Not migrated, deliberately:** Garmin (Connect IQ app id, store id, `opengym-ciq` scheme: postponed, not distributed);
+Zepp OS (switched off, `ZEPP_ENABLED`, code kept).
+
+**Consequence:** the new ids make Karma a separate app. No data moves between packages or bundle ids
+by itself: export → install → import ([MIGRATING_FROM_OPENGYM.md](MIGRATING_FROM_OPENGYM.md)).
+
+**Not verified on a device:** every item above was checked by unit tests, file checks and the CI debug
+build, not on a phone, watch or sticker. Deep links, NFC, widgets, Health Connect and the Wear Data
+Layer have not been run on hardware with the new id; the iOS project has not been compiled by this change
+(only `ios.yml` on a Mac runner can).
+
+## 1. Inventory (the original, before step 6)
 
 ### Android (phone)
 

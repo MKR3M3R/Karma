@@ -19,6 +19,8 @@ final class HealthReadCoreTests: XCTestCase {
         XCTAssertTrue(HealthReadCore.isOwn(source: "ch.duartesantos.opengym", syncId: nil))
         XCTAssertTrue(HealthReadCore.isOwn(source: "ch.duartesantos.opengym.watchkitapp", syncId: nil))
         XCTAssertFalse(HealthReadCore.isOwn(source: "ch.duartesantos.opengymx", syncId: nil))
+        XCTAssertTrue(HealthReadCore.isOwn(source: "io.github.mkr3m3r.karma.watchkitapp", syncId: nil))
+        XCTAssertFalse(HealthReadCore.isOwn(source: "io.github.mkr3m3r.karmax", syncId: nil))
         XCTAssertFalse(HealthReadCore.isOwn(source: "com.garmin.connect.mobile", syncId: "abc"))
     }
 

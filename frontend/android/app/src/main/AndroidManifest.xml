@@ -24,41 +24,28 @@
             android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize"
             android:exported="true">
-            <!-- openGym's own NFC stickers (NfcTagsPlugin, lib/nfc-tags.js): a tap opens the app,
-                 closed or not. Only links on our own stickers, nothing else NFC. -->
+            <!-- Karma's NFC stickers (NfcTagsPlugin, lib/nfc-tags.js): a tap opens the app, closed or not.
+                 Only links on our own stickers, nothing else NFC. Stickers written by openGym carry an
+                 https address; this filter only lets the app open from them, and nothing is fetched. -->
             <intent-filter>
                 <action android:name="android.nfc.action.NDEF_DISCOVERED" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:scheme="https" android:host="opengym.ch" android:pathPrefix="/nfc" />
             </intent-filter>
-            <!-- A friend's routine link, https://opengym.ch/r#<routine> (components/RoutineShare.jsx):
-                 straight into the app instead of the page. Verified once opengym.ch serves
-                 /.well-known/assetlinks.json for this app; until then Android may ask which app. -->
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
+            <intent-filter>
+                <action android:name="android.nfc.action.NDEF_DISCOVERED" />
                 <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="opengym.ch" android:path="/r" />
-                <data android:scheme="https" android:host="opengym.ch" android:path="/r/" />
+                <data android:scheme="karma" android:host="nfc" />
             </intent-filter>
-            <!-- A whole routine from the library, https://opengym.ch/routines/<slug>/ (lib/library-link.js):
-                 the app fetches its plan file and shows the import sheet. The glob's ".*" stops at the
-                 next "/", so this is exactly one path segment plus the slash: never the list itself
-                 (/routines/) or a file under it (/routines/plans/x.json, /routines/media/x.webp).
-                 An intent filter has no "except", so /routines/submit/ still lands here; the app sends
-                 it on to /routines/submit/index.html, which no filter claims, in the browser. -->
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="opengym.ch" android:pathPattern="/routines/.*/" />
-            </intent-filter>
-            <!-- opengym://nfc?... from opengym.ch/nfc, the page a sticker opens in a browser, and
-                 opengym://r#<routine> from opengym.ch/r. -->
+            <!-- karma://nfc?... on Karma's stickers, karma://r#<routine> in a shared link and the
+                 home-screen widgets' karma://home etc. opengym:// is still accepted, for stickers and
+                 links made before Karma had its own scheme. No web address is claimed: Karma hosts no
+                 domain, so there is nothing for Android to verify (no autoVerify, no assetlinks). -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="karma" />
                 <data android:scheme="opengym" />
             </intent-filter>
         </activity>

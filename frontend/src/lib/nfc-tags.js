@@ -3,9 +3,9 @@
 // The app writes plain NDEF URI records itself (lib/nfc.js, NfcTagsPlugin on the phones, Web NFC
 // in Chrome on Android). Two kinds:
 //
-//   opengym://nfc?do=start            start today's workout (or open the one running)
-//   opengym://nfc?do=checkin&card=ID  show the gym membership code (views/CheckIn.jsx)
-//   opengym://nfc?ex=ID               a machine: jump to that exercise in the workout
+//   karma://nfc?do=start              start today's workout (or open the one running)
+//   karma://nfc?do=checkin&card=ID    show the gym membership code (views/CheckIn.jsx)
+//   karma://nfc?ex=ID                 a machine: jump to that exercise in the workout
 //
 // The app's own scheme and no web address: Karma hosts no domain. Android hands such a tag to the
 // app through its opengym:// filter. iOS background tag reading only routes web links, so on an
@@ -20,7 +20,9 @@ import { canonicalExId } from './exercises.js'
 // Stickers written before Karma carry https://opengym.ch/nfc?...: still read (locally), never written.
 export const LEGACY_TAG_HOST = 'opengym.ch'
 export const TAG_PATH = '/nfc'
-export const SCHEME = 'opengym'
+// New stickers carry karma://; opengym:// (openGym's, and Karma's own before 1.5) is still read.
+export const SCHEME = 'karma'
+export const LEGACY_SCHEME = 'opengym'
 const ID_RE = /^[A-Za-z0-9_-]{1,64}$/
 const cleanId = v => (typeof v === 'string' && ID_RE.test(v) ? v : null)
 
@@ -38,7 +40,7 @@ export function tagUrl(tag) {
   } else {
     throw new Error('unknown tag')
   }
-  return `opengym://nfc?${q}`
+  return `${SCHEME}://nfc?${q}`
 }
 
 const fromQuery = q => {
@@ -65,8 +67,8 @@ export function parseTagUrl(raw) {
     if (u.pathname.replace(/\.html$/, '').replace(/\/+$/, '') !== TAG_PATH) return null
     return fromQuery(u.searchParams)
   }
-  if (proto !== SCHEME + ':') return null
-  // opengym://nfc?…, opengym://checkin?start=1, opengym://start, opengym://exercise/<id>
+  if (proto !== SCHEME + ':' && proto !== LEGACY_SCHEME + ':') return null
+  // karma://nfc?…, karma://checkin?start=1, karma://start, karma://exercise/<id> (and the same on opengym://)
   const host = (u.hostname || '').toLowerCase()
   const rest = u.pathname.replace(/^\/+/, '').replace(/\/+$/, '')
   if (host === 'nfc' && !rest) return fromQuery(u.searchParams)

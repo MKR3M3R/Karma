@@ -49,7 +49,7 @@ describe('what stays as it was', () => {
   it('keeps the ".test" package suffix, so the debug build installs next to a store copy', () => {
     const g = text('../build.gradle')
     expect(g).toMatch(/debug \{[^}]*applicationIdSuffix "\.test"/)
-    expect(g).toContain('applicationId "ch.duartesantos.opengym"')
+    expect(g).toContain('applicationId "io.github.mkr3m3r.karma"')
   })
   it('keeps every icon choice and the default alias', () => {
     const m = text('main/AndroidManifest.xml')

@@ -1,5 +1,13 @@
 # openGym on Wear OS
 
+> **Karma:** the watch app follows the phone app's id. Its `applicationId` is the phone's,
+> `io.github.mkr3m3r.karma` (debug: `.test`), because the Data Layer links two apps only with the
+> same id **and** the same signing key; the Kotlin namespace `ch.duartesantos.opengym.wear` and the
+> `/opengym/...` Data Layer paths are unchanged (they are not ids). A watch app of the old openGym id
+> is a different app that does not pair with Karma's phone app: install both sides from the same
+> build. Checked here by unit tests and by the Gradle wiring in CI; **not tried on a real watch** by
+> this change. Labels still say "openGym" in places: see `docs/IDENTITY_INVENTORY.md`.
+
 A watch app for Wear OS 3 and later: Samsung Galaxy Watch 4 and newer, Pixel Watch, OnePlus Watch,
 TicWatch, Fossil Gen 6 and the rest. It is the Apple Watch app's twin: the phone stays the source
 of truth, and the watch follows the workout the phone runs, logs sets on it and can start a
@@ -99,7 +107,7 @@ Debug builds show any screen with a demo workout (`src/debug/assets/demo-snapsho
 and numbers only):
 
 ```bash
-adb shell am start -n ch.duartesantos.opengym.test/ch.duartesantos.opengym.wear.MainActivity --es demo rest
+adb shell am start -n io.github.mkr3m3r.karma.test/ch.duartesantos.opengym.wear.MainActivity --es demo rest
 # start, rest, overview, metrics, media, fix, hold, summary, weighin, countdown, go, idle; --es ambient 1 for Always On
 ```
 
@@ -175,7 +183,7 @@ session logic (`SessionCore.kt`) is a port of `ios/App/WatchCore` with its cases
 
 ```bash
 cd frontend/android
-./gradlew :wear:assembleDebug          # debug APK, ch.duartesantos.opengym.test (pairs with the phone's debug build)
+./gradlew :wear:assembleDebug          # debug APK, io.github.mkr3m3r.karma.test (pairs with the phone's debug build)
 ./gradlew :wear:testDebugUnitTest      # SessionCore, the codec, the offline scenarios (OfflineSyncTest)
 node wear/wear-strings.mjs             # the strings, from the app's and the Apple Watch's translations
 scripts/android/build-wear.sh <keystore> <password-file> <alias-file> [out]   # release AAB + APK

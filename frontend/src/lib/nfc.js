@@ -4,7 +4,7 @@
 // NfcTagsPlugin.java with the NfcAdapter's reader mode) writes a sticker. Reading needs nothing
 // running: Android starts the app for one of our links (the NDEF_DISCOVERED filter in the
 // manifest, delivered by the plugin's `open` event), iOS reads stickers in the background and
-// the link comes back as opengym://nfc?... through @capacitor/app's appUrlOpen.
+// the link comes back as karma://nfc?... through @capacitor/app's appUrlOpen.
 // Web: Web NFC (NDEFReader), which only Chrome on Android has. It writes, and reads while the page
 // is open and the site already has the NFC permission (asked when you first write a sticker).
 // Anywhere else nfcSupport() answers false and the NFC rows stay away.
@@ -31,7 +31,14 @@ export function nfcSupport() {
   if (!supportP) supportP = askSupport().then(r => { if (!r.supported) supportP = null; return r })
   return supportP
 }
+// Writing stickers is switched off on iPhone for now: a sticker can only open the app from the
+// background through a web link (Universal Link), and Karma has no domain to host one. Reading a
+// sticker (the scan in the app) is untouched; so is writing on Android.
+export const IOS_WRITE_ENABLED = false
+const iosWriteOff = () => !IOS_WRITE_ENABLED && platformNow() === 'ios'
+
 async function askSupport() {
+  if (iosWriteOff()) return { supported: false, enabled: false }
   if (webNfc()) return { supported: true, enabled: true, web: true }
   try {
     const w = await nfcPlugin()
@@ -67,6 +74,7 @@ let webAbort = null
  */
 export async function writeTag(url, { alert = '', done = '' } = {}) {
   const fail = e => { const err = new Error(String(e?.message || e)); err.code = writeErrorCode(e); throw err }
+  if (iosWriteOff()) fail('unsupported')
   if (webNfc()) {
     webAbort?.abort()
     webAbort = typeof AbortController === 'function' ? new AbortController() : null

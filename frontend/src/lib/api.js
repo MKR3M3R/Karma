@@ -365,7 +365,7 @@ export async function pairRedeem(serverBase, code, { probeMs = PROBE_MS } = {}) 
   return data
 }
 
-// The phone app's provider sign-in (lib/oidc-app.js): the one-time code from opengym://oidc and
+// The phone app's provider sign-in (lib/oidc-app.js): the one-time code from karma://oidc (or opengym://oidc) and
 // the verifier only this app holds, traded for the same token a pairing gives. Straight to the
 // server typed in, like pairRedeem.
 export async function oidcRedeem(serverBase, code, verifier) {

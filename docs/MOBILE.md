@@ -17,9 +17,13 @@ TestFlight beta) on an iPhone, the APK on Android. Then read
 
 Karma has no signed release, store listing or download page. Do not use openGym's releases, App Store
 app, Google Play listing or website to get Karma: they are another project and do not contain Karma's
-changes. The application id is still openGym's (`ch.duartesantos.opengym`); a Karma id is a pending
-decision (`docs/IDENTITY_INVENTORY.md`), so a Karma build can replace an openGym install signed with the
-same key and cannot be told apart from it by the system.
+changes. Karma has its own identity: Android application id and iPhone bundle id
+`io.github.mkr3m3r.karma`, App Group `group.io.github.mkr3m3r.karma`, link scheme `karma://`
+(`docs/IDENTITY_INVENTORY.md`). Because the id is new, a Karma build is a **separate app** next to any
+openGym install, never an update of it, and the system moves no data between the two. To bring your
+data over, export a backup from openGym, install Karma and import it:
+[docs/MIGRATING_FROM_OPENGYM.md](MIGRATING_FROM_OPENGYM.md). The Java/Kotlin namespace stays
+`ch.duartesantos.opengym`: it is not visible to a user or to the system, only to the source.
 
 The APK and the Google Play app are signed with the same key, so a phone can move from one to
 the other, or between Standard, Plus and HD, without losing its data. How the store builds are made and
@@ -148,7 +152,7 @@ Where the phone keeps things, in case you ever need them by hand:
   belongs to: a paired phone only ever takes the file back for that account.
 - `opengym-stash.json`, same directory: changes kept by "Disconnect anyway" or by another
   account pairing, waiting for their server and account.
-- `Documents/openGym/opengym-backup-YYYY-MM-DD.json`: only with Settings → Data & backup → **Auto-backup on
+- `Documents/Karma/karma-backup-YYYY-MM-DD.json` (older `opengym-backup-…` copies in it are still read and pruned the same way): only with Settings → Data & backup → **Auto-backup on
   changes** switched on: a dated copy after every finished workout or edited routine, in a
   folder of its own under the phone's Documents folder, where a file manager or a sync app
   (Syncthing, a cloud folder) can reach it without taking the rest of Documents along. One
@@ -160,7 +164,7 @@ Where the phone keeps things, in case you ever need them by hand:
   system folder picker (a sync app's folder, an SD card) and the copies go there instead,
   pruned to the same 14. The choice belongs to this phone and does not sync. If the folder
   stops accepting copies (the permission revoked, the folder deleted), they go to
-  `Documents/openGym` again and Settings says so until you choose the folder again or tap
+  `Documents/Karma` again and Settings says so until you choose the folder again or tap
   **Use default folder**.
 
 ### Photos and videos of your own exercises
@@ -309,7 +313,7 @@ default, each independent of writing and of the other:
   permission), afterwards from the newest seen minus two days. `lib/health-read.js` `mergeWeighIns`
   keeps every sample with its time as a weigh-in of its day (#859, `lib/weigh-ins.js`), under an id
   made from the hub's own record id, so two phones reading the same sample add it once. It skips
-  openGym's own records (`clientRecordId` `opengym-*`, origin `ch.duartesantos.opengym*`), a sample
+  openGym's own records (`clientRecordId` `opengym-*`, origin `io.github.mkr3m3r.karma*`, and `ch.duartesantos.opengym*` / `ch.opengym.app*` for what the old app wrote), a sample
   at a minute the day already has a weigh-in for (typed in, or read before), one removed in openGym
   (the day's `gone`), and a whole day deleted in openGym after it was measured, and converts to lb
   for an lb profile. Imported weigh-ins carry `src` and are never written back (`healthRecords`
@@ -410,7 +414,7 @@ and **Delete**.
   `ios/App/AnimationPacksDownloader` (a `StoreDownloaderExtension`), added and embedded by
   `ios/ci/add-asset-downloader.rb` (run once and commit the project; CI runs it until then), the
   Info.plist keys `BAAppGroupID`, `BAHasManagedAssetPacks`, `BAUsesAppleHosting`, and the App
-  Group `group.ch.opengym.app` on the app and the extension. `scripts/ios/finish-ipa.sh` signs the
+  Group `group.io.github.mkr3m3r.karma` on the app and the extension. `scripts/ios/finish-ipa.sh` signs the
   extension with its own profile (`EXT_PROFILE`).
 - **Android:** in the `play` flavour the same interface goes through Play Asset Delivery (status,
   download with progress, Wi-Fi only with Play's own prompt for mobile data, remove) for the packs
@@ -424,9 +428,9 @@ and **Delete**.
   built-in animations: 180 px in the Standard APK, 240 px in Plus, 360 px in HD. Each APK's updater
   stays with its own kind (`pickApk` in `lib/update.js`, told by `VITE_APK_VARIANT`).
 
-App Store Connect, once: the App Group `group.ch.opengym.app`; the bundle id
-`ch.opengym.app.AnimationPacksDownloader` (an app extension); the App Groups capability on
-`ch.opengym.app` and on the extension, both with that group; an App Store provisioning profile
+App Store Connect, once (not configured: Karma has no App Store distribution yet): the App Group `group.io.github.mkr3m3r.karma`; the bundle id
+`io.github.mkr3m3r.karma.AnimationPacksDownloader` (an app extension); the App Groups capability on
+`io.github.mkr3m3r.karma` and on the extension, both with that group; an App Store provisioning profile
 for each; then the ten packs uploaded as Apple-hosted background assets for the app.
 
 Worth checking on a device: picking 720 px starts a download that shows its progress; the
@@ -552,7 +556,7 @@ quiet; a black-holed server: posts after the 3 s bound; no server: posts).
 
 ### Routine links: "Share with a friend" (v1.4.4)
 
-> **Karma:** links are made in the app's own scheme, `opengym://r#<payload>`, with no web host: the
+> **Karma:** links are made in the app's own scheme, `karma://r#<payload>` (`opengym://r#…` from the old app is still read), with no web host: the
 > routine is entirely inside the link and nothing is hosted anywhere. Messengers often do not make
 > a custom-scheme link tappable, so the recipient may have to copy it; the plan file (Plan → Export
 > plan file, also the automatic fallback for a long routine) is the robust way to share. Links made
@@ -615,10 +619,14 @@ the AASA components against the paths the app handles.
 
 ### NFC stickers (v1.4.4)
 
-> **Karma:** stickers are written as `opengym://nfc?…` (the app's own scheme, no domain). Android
-> opens the app from such a tag through its `opengym:` filter (not tested on a device here). iOS
-> background tag reading only routes web links, so on an iPhone read a sticker from inside the app
-> (Plan → Scan). Stickers openGym wrote (`https://opengym.ch/nfc?…`) are still read. The text below
+> **Karma:** stickers are written as `karma://nfc?…` (the app's own scheme, no domain), on Android
+> only: **writing is switched off on iPhone** (`IOS_WRITE_ENABLED` in `lib/nfc.js`) because an iPhone
+> opens an app from a background tag read only through a web link, and Karma has no domain. Android
+> opens the app from such a tag through its `karma` NDEF filter (simulated in tests, not tried on a
+> device here). On an iPhone read a sticker from inside the app (Plan → Scan). Stickers openGym wrote
+> (`https://opengym.ch/nfc?…`, `opengym://nfc?…`) are still read, locally, with no request; the
+> manifest keeps the one NDEF filter for the old https address so an old sticker still starts the app
+> on Android. There is no `autoVerify` web link and no iOS associated domain any more. The text below
 > is openGym's original design.
 
 Settings → Look & Home → **Set up an NFC sticker** writes a blank NTAG sticker (NTAG213 or bigger;

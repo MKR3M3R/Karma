@@ -734,14 +734,14 @@ paths:
         as that profile), or `reauth` (sign in at the provider again, `prompt=login`, so the
         next change to a way in may use `provider: true` as its proof).
 
-        For `mode=app`, `return` must be exactly `opengym://oidc`, `challenge` the base64url
+        For `mode=app`, `return` must be exactly `karma://oidc` (or `opengym://oidc`, which apps from before Karma's own id still send), `challenge` the base64url
         SHA-256 of a verifier only the app holds (43 characters), and `astate` the app's own
         state, which comes back unchanged. Anything else is a 400, never a redirect.
       security: []
       parameters:
         - { name: mode, in: query, schema: { type: string, enum: [web, app, link, reauth] } }
         - { name: ticket, in: query, schema: { type: string } }
-        - { name: return, in: query, schema: { type: string, enum: ['opengym://oidc'] } }
+        - { name: return, in: query, schema: { type: string, enum: ['karma://oidc', 'opengym://oidc'] } }
         - { name: challenge, in: query, schema: { type: string, pattern: '^[A-Za-z0-9_-]{43}$' } }
         - { name: astate, in: query, schema: { type: string, pattern: '^[A-Za-z0-9_-]{16,128}$' } }
       responses:
@@ -775,7 +775,7 @@ paths:
         Answers 302 to the app with `?oidc=signed-in|linked|confirmed` and a session cookie, or
         `?oidc-error=<code>`: `state`, `token`, `provider`, `cancelled`, `group`, `link-needed`,
         `invite`, `disabled`, `taken`, `already-linked`, `wrong-account`, `link-expired`,
-        `throttled`. In app mode, 302 to `opengym://oidc?code=…&astate=…` (or `error=`) and no
+        `throttled`. In app mode, 302 to `<return>?code=…&astate=…` (`karma://oidc` or `opengym://oidc`, the one that was sent) (or `error=`) and no
         cookie. Rate-limited per address; wrong states and tokens count toward the address pause.
       security: []
       parameters:
@@ -792,7 +792,7 @@ paths:
       operationId: oidcAppRedeem
       summary: Trade the phone app's one-time code for a Bearer token
       description: >-
-        The code from `opengym://oidc?code=…` and the verifier whose SHA-256 the app sent as
+        The code from `karma://oidc?code=…` (or `opengym://oidc?code=…`) and the verifier whose SHA-256 the app sent as
         `challenge`. One try per code, 2 minutes. Returns the same token POST /api/pair/redeem
         does. CSRF-exempt, like pair/redeem: the credential is in the body, and nothing comes
         back as a cookie.

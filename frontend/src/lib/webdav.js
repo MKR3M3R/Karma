@@ -23,13 +23,16 @@
 
 export const CONFIG_KEY = 'gym_webdav_v1'
 export const SECRET_KEY = 'webdav.password'
-export const INDEX_NAME = 'opengym-backups.json'
+export const INDEX_NAME = 'karma-backups.json'
+// The index and the files openGym left in the same folder are still read.
+export const LEGACY_INDEX_NAME = 'opengym-backups.json'
 export const KEEP = 14
 export const DAY_MS = 86400000
 // A daily backup is due once the last good one is this old (a little under a day, so one taken at
 // 08:10 is due again at 08:00 the next morning).
 export const DUE_MS = 20 * 3600000
-export const NAME_RE = /^opengym-backup-\d{4}-\d{2}-\d{2}\.json$/
+export const NAME_RE = /^(?:karma|opengym)-backup-\d{4}-\d{2}-\d{2}\.json$/
+const dateOf = n => String(n).replace(/^(?:karma|opengym)-backup-/, '')
 
 const store = () => { try { return typeof localStorage === 'undefined' ? null : localStorage } catch { return null } }
 
@@ -113,7 +116,7 @@ export function basicAuth(user, pass) {
 export const backupName = (day = new Date()) => {
   const d = day instanceof Date ? day : new Date(day)
   const p = n => String(n).padStart(2, '0')
-  return `opengym-backup-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.json`
+  return `karma-backup-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.json`
 }
 
 /** An index as stored: our file names only, newest first, no repeats. */
@@ -126,7 +129,7 @@ export function cleanIndex(doc) {
     seen.add(b.name)
     out.push({ name: b.name, at: Number.isFinite(b.at) ? b.at : 0, size: Number.isFinite(b.size) ? b.size : 0, ...(Number.isFinite(b.workouts) ? { workouts: b.workouts } : {}) })
   }
-  return out.sort((a, b) => b.name.localeCompare(a.name) || b.at - a.at)
+  return out.sort((a, b) => dateOf(b.name).localeCompare(dateOf(a.name)) || b.at - a.at)
 }
 
 /** The index after a backup named `entry.name`: it first, the oldest past KEEP dropped (and returned). */
@@ -197,9 +200,9 @@ export function davClient({ url, user, password, fetchFn }) {
       if (!(res.ok || res.status === 404)) throw statusError(res.status)
     },
     async index() {
-      const text = await api.get(INDEX_NAME)
-      if (!text) return []
-      try { return cleanIndex(JSON.parse(text)) } catch { return [] }
+      const read = async n => { const text = await api.get(n); if (!text) return []; try { return cleanIndex(JSON.parse(text)) } catch { return [] } }
+      const [own, old] = [await read(INDEX_NAME), await read(LEGACY_INDEX_NAME)]
+      return cleanIndex({ backups: [...own, ...old] })
     },
   }
   return api
@@ -216,7 +219,7 @@ export async function backupTo(client, S, { now = Date.now() } = {}) {
   const name = backupName(new Date(now))
   await client.put(name, text)
   const { list, drop } = nextIndex(await client.index(), { name, at: now, size: text.length, workouts: countOf(S) })
-  await client.put(INDEX_NAME, JSON.stringify({ v: 1, app: 'openGym', backups: list }, null, 1))
+  await client.put(INDEX_NAME, JSON.stringify({ v: 1, app: 'Karma', backups: list }, null, 1))
   for (const old of drop) { try { await client.del(old) } catch { /* next time */ } }
   return { name, size: text.length, at: now }
 }

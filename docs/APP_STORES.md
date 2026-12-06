@@ -1,5 +1,12 @@
 # Google Play and the App Store (inherited from openGym)
 
+> **Karma:** this guide is openGym's store process, kept as a reference. Karma has **no** store
+> listing, no signing key in the repository, no App Store Connect or Play Console setup and no
+> published release. Ids and names below follow Karma's identity (`io.github.mkr3m3r.karma`);
+> store names, accounts, keys and profiles are placeholders to be decided and created by the owner
+> in a later step, outside the repository. Never commit a keystore, a `.p12`, a provisioning profile
+> or a password file: `scripts/android/build-release.sh` takes them as arguments for that reason.
+
 > **Karma is not published in any store.** This guide was written for openGym, where it describes how
 > the original is released. It is kept for whoever publishes Karma later; none of the listings below
 > belongs to Karma, and nothing here should be read as a place to get Karma.
@@ -79,7 +86,7 @@ with the release notes from the changelog.
 ### F-Droid
 
 F-Droid builds the `fdroid` flavour itself from the release tag (fdroiddata recipe
-`metadata/ch.duartesantos.opengym.yml`): the Wear OS module deleted, then
+`metadata/io.github.mkr3m3r.karma.yml`): the Wear OS module deleted, then
 `scripts/android/fdroid-prebuild.sh` (`npm ci`, the phone bundle with the repo's 180 px media,
 the ML Kit plugin out of the Gradle build), then `assembleFdroidRelease`. The build is
 reproducible, so F-Droid ships it with our signature when we give it a matching signed copy:
@@ -187,17 +194,16 @@ on the phone (Settings → Reset, or uninstall).
 1. Apple Developer Program (99 USD a year, as an individual; the seller name shown is your
    legal name).
 2. App Store Connect → new app "openGym: Workout Tracker" (plain "openGym" is taken as an App
-   Store name; the home screen still says openGym), bundle id `ch.opengym.app`. The iPhone app
-   has its own bundle id because `ch.duartesantos.opengym` is held by another Apple team (an
-   Xcode build of the public code reserves it); Android keeps `ch.duartesantos.opengym`.
+   Store name; the home screen still says openGym), bundle id `io.github.mkr3m3r.karma` (the same id as Android's applicationId; Karma's identity
+   no longer shares anything with the openGym ids held by another team).
 3. Signing material, all doable from Linux:
    - `openssl req -new -newkey rsa:2048 -nodes -keyout dist.key -out dist.csr -subj "/CN=Duarte Santos/emailAddress=…"`,
      upload the CSR under Certificates → Apple Distribution, download `distribution.cer`, then
      `openssl x509 -inform der -in distribution.cer -out dist.pem && openssl pkcs12 -export -legacy -inkey dist.key -in dist.pem -out dist.p12`.
-   - Profiles → an App Store Connect profile for `ch.opengym.app` → `openGym_AppStore.mobileprovision`,
-     and one each for `ch.opengym.app.AnimationPacksDownloader`, `ch.opengym.app.widgets`,
-     `ch.opengym.app.watchkitapp` and `ch.opengym.app.watchkitapp.widgets`. The app, the downloader,
-     the widgets and the watch widget share the App Group `group.ch.opengym.app`; the app and the
+   - Profiles → an App Store Connect profile for `io.github.mkr3m3r.karma` → `openGym_AppStore.mobileprovision`,
+     and one each for `io.github.mkr3m3r.karma.AnimationPacksDownloader`, `io.github.mkr3m3r.karma.widgets`,
+     `io.github.mkr3m3r.karma.watchkitapp` and `io.github.mkr3m3r.karma.watchkitapp.widgets`. The app, the downloader,
+     the widgets and the watch widget share the App Group `group.io.github.mkr3m3r.karma`; the app and the
      watch app have HealthKit.
    - Users and Access → Integrations → App Store Connect API key (Admin) for uploads; with it the
      bundle id, certificate and profile can also be created through the API instead of the portal.

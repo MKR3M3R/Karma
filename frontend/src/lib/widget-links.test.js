@@ -4,6 +4,13 @@ import { parseWidgetLink, runWidgetLink } from './widget-links.js'
 // What a tap on a widget opens (the links are built in ios/App/App/WidgetViews.swift and
 // android/.../OpenGymWidgetProvider.java: keep the three in step).
 describe('parseWidgetLink', () => {
+  it('karma:// is the scheme now, opengym:// from the old app means the same', () => {
+    for (const [a, b] of [['home', { to: '/' }], ['stats', { to: '/stats' }], ['weigh-in', { action: 'weigh-in' }], ['start?r=r1', { action: 'start', ids: ['r1'] }]]) {
+      expect(parseWidgetLink('karma://' + a)).toEqual(b)
+      expect(parseWidgetLink('opengym://' + a)).toEqual(b)
+    }
+    expect(parseWidgetLink('karma://stats/../admin')).toBeNull()
+  })
   it('reads the four links', () => {
     expect(parseWidgetLink('opengym://home')).toEqual({ to: '/' })
     expect(parseWidgetLink('opengym://stats')).toEqual({ to: '/stats' })

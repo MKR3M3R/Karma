@@ -1,5 +1,14 @@
 # openGym on Zepp OS
 
+> **Karma: switched off.** The Zepp OS link is disabled in the distributed Karma (`ZEPP_ENABLED = false`
+> in `frontend/src/lib/distribution.js`): no settings page, no pairing code, and the app never starts
+> the watch relay. The watch app in `watch-zepp/` and its Side Service were published under openGym's
+> identity and are not Karma's to ship, so nothing here is published or submitted. **Nothing is
+> deleted**: the source, the server relay endpoints, the tests and this guide stay so the link can be
+> turned back on in a later step (set the flag, publish a Karma-named watch app). Limits meanwhile:
+> an Amazfit cannot log sets through Karma, and a Zepp watch app already installed from openGym's
+> listing talks to nothing. No server and no cost are added to keep the code.
+
 A watch app for Amazfit watches on Zepp OS 3 and later (API level 3.0): Balance and Balance 2,
 GTR 4, GTS 4, Active and Active 2, Active Edge, Cheetah, Falcon, T-Rex 2, 3 and Ultra, Bip 5 and 6,
 and the rest of the family. It is the Wear OS app's twin (docs/WEAR_OS.md): it runs the same session

@@ -18,22 +18,23 @@
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
 	<string>$(MARKETING_VERSION)</string>
-	<!-- opengym:// links: a widget tap opens the screen it is about (lib/widget-links.js), and opengym.ch/nfc hands a read sticker to the app as opengym://nfc?... (NfcTagsPlugin), and opengym.ch/r a friend's routine as opengym://r#... (RoutineShare.jsx). -->
+	<!-- karma:// links: a widget tap opens the screen it is about (lib/widget-links.js), a read sticker comes back as karma://nfc?... (NfcTagsPlugin) and a friend's routine as karma://r#... (RoutineShare.jsx). opengym:// is the old scheme of the app this one replaces: still opened, never written. No Universal Links: Karma has no web domain. -->
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>ch.opengym.app.widgets</string>
+			<string>io.github.mkr3m3r.karma.widgets</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
+				<string>karma</string>
 				<string>opengym</string>
 			</array>
 		</dict>
-		<!-- Garmin Connect Mobile comes back here with the Garmins picked for openGym
+		<!-- Garmin Connect Mobile comes back here with the Garmins picked for Karma
 		     (GarminLink.swift, docs/GARMIN.md). -->
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>ch.opengym.app.garmin</string>
+			<string>io.github.mkr3m3r.karma.garmin</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>opengym-ciq</string>
@@ -108,20 +109,20 @@
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Used to record the sound of a video you take of an exercise you add yourself or of a set you film, and the voice clips you record for the rest timer.</string>
 	<key>BAAppGroupID</key>
-	<string>group.ch.opengym.app</string>
+	<string>group.io.github.mkr3m3r.karma</string>
 	<key>BAHasManagedAssetPacks</key>
 	<true/>
 	<key>BAUsesAppleHosting</key>
 	<true/>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
-		<string>ch.opengym.app.nudge-check</string>
+		<string>io.github.mkr3m3r.karma.nudge-check</string>
 	</array>
 	<!-- processing: as in Apple's iPhone workout sample ("Building a workout app for iPhone and
 	     iPad", WWDC25 322) for the iPhone's own workout session (#818, AirPods heart rate, iOS 26).
 	     Not watchOS's workout-processing, which Apple lists for the watch only. -->
 	<key>UIBackgroundModes</key>
-	<!-- bluetooth-central: a Garmin picked for openGym (GarminLink.swift) talks to the iPhone over
+	<!-- bluetooth-central: a Garmin picked for Karma (GarminLink.swift) talks to the iPhone over
 	     Bluetooth, and a set logged on it reaches the phone in the pocket too, as the Apple Watch's
 	     do. Only used once a Garmin was picked. -->
 	<array>

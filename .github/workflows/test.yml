@@ -537,7 +537,7 @@ jobs:
         run: scripts/android/check-offline.sh
       # Karma itself for trying on a phone: the sideload debug build (the normal app: network sync,
       # barcode scanner, Wear OS and Garmin links). Debug-signed, so a phone installs it directly;
-      # its own package (ch.duartesantos.opengym.test) lets it sit next to a store copy. Named for
+      # its own package (io.github.mkr3m3r.karma.test) lets it sit next to a store copy. Named for
       # the product: the artifact karma-android-debug-v<version>-code<code> holds
       # Karma-<version>-Android-debug.apk (a copy of Gradle's app-sideload-debug.apk; the build
       # itself is untouched). The commit built is in the job summary. 180 px animations only; the
@@ -565,7 +565,7 @@ jobs:
           path: ${{ steps.apk.outputs.dir }}/Karma-*-Android-debug.apk
           retention-days: 14
           if-no-files-found: error
-      # For trying it on a phone: a debug build (its own package, ch.duartesantos.opengym.offline.test),
+      # For trying it on a phone: a debug build (its own package, io.github.mkr3m3r.karma.offline.test),
       # with the repository's 180 px animations only, kept a week.
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:

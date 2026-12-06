@@ -44,17 +44,17 @@ describe('the folder address', () => {
 
 describe('the index', () => {
   it('keeps our files only, newest first, and drops past fourteen', () => {
-    expect(cleanIndex({ backups: [{ name: '../../etc/passwd' }, { name: 'opengym-backup-2026-11-01.json', at: 1 }, { name: 'opengym-backup-2026-11-03.json', at: 3 }, { name: 'opengym-backup-2026-11-01.json' }] }).map(b => b.name))
-      .toEqual(['opengym-backup-2026-11-03.json', 'opengym-backup-2026-11-01.json'])
+    expect(cleanIndex({ backups: [{ name: '../../etc/passwd' }, { name: 'karma-backup-2026-11-01.json', at: 1 }, { name: 'karma-backup-2026-11-03.json', at: 3 }, { name: 'karma-backup-2026-11-01.json' }] }).map(b => b.name))
+      .toEqual(['karma-backup-2026-11-03.json', 'karma-backup-2026-11-01.json'])
     const list = Array.from({ length: KEEP }, (_, i) => ({ name: backupName(new Date(2026, 9, i + 1)), at: i }))
     const { list: next, drop } = nextIndex(cleanIndex({ backups: list }), { name: backupName(new Date(2026, 10, 1)), at: 99 })
     expect(next.length).toBe(KEEP)
-    expect(next[0].name).toBe('opengym-backup-2026-11-01.json')
-    expect(drop).toEqual(['opengym-backup-2026-10-01.json'])
+    expect(next[0].name).toBe('karma-backup-2026-11-01.json')
+    expect(drop).toEqual(['karma-backup-2026-10-01.json'])
   })
   it('a second backup on a day replaces that day’s', () => {
-    const { list } = nextIndex([{ name: 'opengym-backup-2026-11-01.json', at: 1 }], { name: 'opengym-backup-2026-11-01.json', at: 2 })
-    expect(list).toEqual([{ name: 'opengym-backup-2026-11-01.json', at: 2, size: 0 }])
+    const { list } = nextIndex([{ name: 'karma-backup-2026-11-01.json', at: 1 }], { name: 'karma-backup-2026-11-01.json', at: 2 })
+    expect(list).toEqual([{ name: 'karma-backup-2026-11-01.json', at: 2, size: 0 }])
   })
 })
 
@@ -63,7 +63,7 @@ describe('a backup and a restore', () => {
     const srv = server({ needsFolder: true })
     const c = davClient({ url: URL_, user: 'me', password: 'pw', fetchFn: srv.fetchFn })
     const out = await backupTo(c, S, { now: new Date(2026, 10, 6, 8).getTime() })
-    expect(out.name).toBe('opengym-backup-2026-11-06.json')
+    expect(out.name).toBe('karma-backup-2026-11-06.json')
     expect(srv.calls.some(x => x.method === 'MKCOL')).toBe(true)
     expect(JSON.parse(srv.files.get(INDEX_NAME)).backups[0]).toMatchObject({ name: out.name, workouts: 1 })
     expect(JSON.parse(await readBackup(c, out.name))).toEqual(S)
@@ -75,7 +75,7 @@ describe('a backup and a restore', () => {
     for (let d = 1; d <= KEEP + 2; d++) await backupTo(c, S, { now: new Date(2026, 9, d, 8).getTime() })
     const names = [...srv.files.keys()].filter(n => n !== INDEX_NAME).sort()
     expect(names.length).toBe(KEEP)
-    expect(names[0]).toBe('opengym-backup-2026-10-03.json')
+    expect(names[0]).toBe('karma-backup-2026-10-03.json')
   })
   it('says what went wrong in words', async () => {
     const bad = davClient({ url: URL_, user: 'me', password: 'nope', fetchFn: server().fetchFn })
@@ -115,7 +115,7 @@ describe('the runs (lib/webdav-run.js)', () => {
     saveConfig({ url: URL_, user: 'me', daily: true })
     await setPassword('pw')
     const now = new Date(2026, 10, 6, 9).getTime()
-    expect(await runBackup({ now, fetchFn: srv.fetchFn })).toMatchObject({ ok: true, name: 'opengym-backup-2026-11-06.json' })
+    expect(await runBackup({ now, fetchFn: srv.fetchFn })).toMatchObject({ ok: true, name: 'karma-backup-2026-11-06.json' })
     expect(loadConfig()).toMatchObject({ lastOk: now, last: { ok: true } })
     expect(await runBackup({ now: now + 3600000, fetchFn: srv.fetchFn })).toMatchObject({ skipped: 'not-due' })
     await setPassword('wrong')
@@ -146,7 +146,7 @@ describe('one person’s folder (shared devices)', () => {
       const r = await runBackup({ manual: true, now: now + 2 * DAY_MS, fetchFn: srv.fetchFn })
       expect(r.error.code).toBe('foreign')
       await expect(listBackups({ fetchFn: srv.fetchFn })).rejects.toMatchObject({ code: 'foreign' })
-      await expect(fetchBackup('opengym-backup-2026-11-06.json', { fetchFn: srv.fetchFn })).rejects.toMatchObject({ code: 'foreign' })
+      await expect(fetchBackup('karma-backup-2026-11-06.json', { fetchFn: srv.fetchFn })).rejects.toMatchObject({ code: 'foreign' })
     }
     expect(srv.calls.length).toBe(calls)
     // Her settings are untouched: back on her account, the daily backup goes on.

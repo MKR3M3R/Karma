@@ -497,7 +497,7 @@ What it does:
   passkey sign-up: the very first profile on an empty instance becomes its admin and owner.
 - The phone app finds the button on its "Connect to my server" sheet as soon as the address is
   typed. It opens the provider in the system browser (Safari's sign-in sheet on iPhone, a Custom Tab
-  on Android) and comes back on `opengym://oidc`. Nothing to register for that: the app's way back
+  on Android) and comes back on `karma://oidc` (or `opengym://oidc`, from phone apps of the old id). Nothing to register for that: the app's way back
   is a one-time code the server hands out itself, and it only works with a secret that never
   leaves the phone.
 - A passkey profile can link the provider in Settings → Account → **Sign in with {label}**

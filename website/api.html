@@ -817,7 +817,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   </summary>
   <div class="ep-body">
 <p>A browser navigation, not a fetch. Answers 302 to the provider's authorization endpoint with the authorization code flow, PKCE (S256), a fresh <code>state</code> and <code>nonce</code>, and sets a 10-minute <code>gymoidc</code> cookie (<code>__Host-gymoidc</code> over https) that ties the callback to this browser. <code>mode</code>: <code>web</code> (default), <code>app</code> (the phone app, see below), <code>link</code> (Settings, with the <code>ticket</code> from POST /api/oidc/link, in the browser signed in as that profile), or <code>reauth</code> (sign in at the provider again, <code>prompt=login</code>, so the next change to a way in may use <code>provider: true</code> as its proof).</p>
-<p>For <code>mode=app</code>, <code>return</code> must be exactly <code>opengym://oidc</code>, <code>challenge</code> the base64url SHA-256 of a verifier only the app holds (43 characters), and <code>astate</code> the app's own state, which comes back unchanged. Anything else is a 400, never a redirect.</p>
+<p>For <code>mode=app</code>, <code>return</code> must be exactly <code>karma://oidc</code> (or <code>opengym://oidc</code>, which apps from before Karma's own id still send), <code>challenge</code> the base64url SHA-256 of a verifier only the app holds (43 characters), and <code>astate</code> the app's own state, which comes back unchanged. Anything else is a 400, never a redirect.</p>
     <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Public: no authentication required.</span></p>
 <p class="ep-h">Query parameters</p><div class="ptab">
   <div class="prow">
@@ -832,7 +832,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   </div>
   <div class="prow">
     <span class="p-name">return</span>
-    <span class="p-type">&quot;opengym://oidc&quot;</span>
+    <span class="p-type">&quot;karma://oidc&quot; | &quot;opengym://oidc&quot;</span>
     <span class="p-desc"></span>
   </div>
   <div class="prow">
@@ -870,7 +870,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   </summary>
   <div class="ep-body">
 <p>The redirect URI to register at the provider: <code>&lt;ORIGIN&gt;/api/oidc/callback</code> (or OIDC_REDIRECT_URI). Checks the <code>state</code> and the flow cookie, trades the code at the token endpoint with the PKCE verifier, and verifies the ID token: the signature against the provider's JWKS (RS*, PS*, ES*, EdDSA; never <code>none</code> or HS*), <code>iss</code>, <code>aud</code>/<code>azp</code>, <code>exp</code>, <code>iat</code>, <code>nbf</code> and the <code>nonce</code>. Groups and the e-mail are read from userinfo when the ID token has none.</p>
-<p>Then: a profile linked to this identity signs in; otherwise, with OIDC_EMAIL_LINKING=1, a profile whose sign-in e-mail matches a <code>email_verified: true</code> address is linked; otherwise a new profile is made, if the groups let this person in (OIDC_ALLOWED_GROUPS, or an <code>access=</code> rule in OIDC_ROLE_MAP) and FIRST_USER_ADMIN applies as for any sign-up. Answers 302 to the app with <code>?oidc=signed-in|linked|confirmed</code> and a session cookie, or <code>?oidc-error=&lt;code&gt;</code>: <code>state</code>, <code>token</code>, <code>provider</code>, <code>cancelled</code>, <code>group</code>, <code>link-needed</code>, <code>invite</code>, <code>disabled</code>, <code>taken</code>, <code>already-linked</code>, <code>wrong-account</code>, <code>link-expired</code>, <code>throttled</code>. In app mode, 302 to <code>opengym://oidc?code=…&amp;astate=…</code> (or <code>error=</code>) and no cookie. Rate-limited per address; wrong states and tokens count toward the address pause.</p>
+<p>Then: a profile linked to this identity signs in; otherwise, with OIDC_EMAIL_LINKING=1, a profile whose sign-in e-mail matches a <code>email_verified: true</code> address is linked; otherwise a new profile is made, if the groups let this person in (OIDC_ALLOWED_GROUPS, or an <code>access=</code> rule in OIDC_ROLE_MAP) and FIRST_USER_ADMIN applies as for any sign-up. Answers 302 to the app with <code>?oidc=signed-in|linked|confirmed</code> and a session cookie, or <code>?oidc-error=&lt;code&gt;</code>: <code>state</code>, <code>token</code>, <code>provider</code>, <code>cancelled</code>, <code>group</code>, <code>link-needed</code>, <code>invite</code>, <code>disabled</code>, <code>taken</code>, <code>already-linked</code>, <code>wrong-account</code>, <code>link-expired</code>, <code>throttled</code>. In app mode, 302 to <code>&lt;return&gt;?code=…&amp;astate=…</code> (<code>karma://oidc</code> or <code>opengym://oidc</code>, the one that was sent) (or <code>error=</code>) and no cookie. Rate-limited per address; wrong states and tokens count toward the address pause.</p>
     <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Public: no authentication required.</span></p>
 <p class="ep-h">Query parameters</p><div class="ptab">
   <div class="prow">
@@ -908,7 +908,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="ep-sum">Trade the phone app's one-time code for a Bearer token</span>
   </summary>
   <div class="ep-body">
-<p>The code from <code>opengym://oidc?code=…</code> and the verifier whose SHA-256 the app sent as <code>challenge</code>. One try per code, 2 minutes. Returns the same token POST /api/pair/redeem does. CSRF-exempt, like pair/redeem: the credential is in the body, and nothing comes back as a cookie.</p>
+<p>The code from <code>karma://oidc?code=…</code> (or <code>opengym://oidc?code=…</code>) and the verifier whose SHA-256 the app sent as <code>challenge</code>. One try per code, 2 minutes. Returns the same token POST /api/pair/redeem does. CSRF-exempt, like pair/redeem: the credential is in the body, and nothing comes back as a cookie.</p>
     <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Public: no authentication required.</span></p>
 
 <p class="ep-h">Request body <span class="p-hint">(JSON)</span></p><div class="ptab">

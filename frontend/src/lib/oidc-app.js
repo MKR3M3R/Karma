@@ -6,7 +6,9 @@
 import { oidcRedeem } from './api.js'
 import { oidcErrorText } from './oidc.js'
 
-export const APP_RETURN = 'opengym://oidc'
+export const APP_RETURN = 'karma://oidc'
+// The address a server of openGym's time (and a Karma before 1.5) sends the browser back on.
+export const LEGACY_APP_RETURN = 'opengym://oidc'
 const WAIT_MS = 10 * 60000
 // Android: back in the app without the link means the tab was closed. The link can land a moment
 // after the app comes to the front, so it gets this long.
@@ -55,7 +57,7 @@ export async function openForReturn(url, deps, returnTo = APP_RETURN) {
     const done = (fn, v) => { clearTimeout(timer); clearTimeout(graceTm); handles.forEach(h => { try { h.remove() } catch { /* gone */ } }); fn(v) }
     const timer = setTimeout(() => done(reject, cancelled()), WAIT_MS)
     Promise.all([
-      App.addListener('appUrlOpen', e => { if (String(e?.url || '').startsWith(returnTo)) done(resolve, e.url) }),
+      App.addListener('appUrlOpen', e => { if (String(e?.url || '').startsWith(returnTo) || (returnTo === APP_RETURN && String(e?.url || '').startsWith(LEGACY_APP_RETURN))) done(resolve, e.url) }),
       App.addListener('resume', () => { clearTimeout(graceTm); graceTm = setTimeout(() => done(reject, cancelled()), RESUME_GRACE_MS) })
     ]).then(hs => {
       handles.push(...hs)

@@ -24,7 +24,7 @@ import java.io.IOException;
  * Reading needs no session: the manifest's NDEF_DISCOVERED filter (https://opengym.ch/nfc...)
  * makes Android start the app for one of our stickers, with the app closed too, and the link goes
  * to the page as the `open` event (kept until the page listens, so a cold start arrives). An
- * opengym:// link from opengym.ch/nfc comes through the same way.
+ * karma:// (or opengym://) link comes through the same way.
  *
  * Writing uses the adapter's reader mode while the page's sheet waits: the sticker comes straight
  * here, not to the system's tag dispatch, and is written as one NDEF URI record (a blank sticker
@@ -56,7 +56,7 @@ public class NfcTagsPlugin extends Plugin {
     static boolean isOurLink(Uri uri) {
         if (uri == null || uri.getScheme() == null) return false;
         String scheme = uri.getScheme().toLowerCase();
-        if (scheme.equals("opengym")) return true;
+        if (scheme.equals("karma") || scheme.equals("opengym")) return true;
         if (!scheme.equals("https") && !scheme.equals("http")) return false;
         String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase();
         if (host.startsWith("www.")) host = host.substring(4);

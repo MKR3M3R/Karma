@@ -237,16 +237,20 @@ test('phone app: exact return address, and the code is worth nothing without the
   const verifier = b64u(crypto.randomBytes(40));
   const astate = b64u(crypto.randomBytes(16));
   const q = r => `?mode=app&return=${encodeURIComponent(r)}&challenge=${s256(verifier)}&astate=${astate}`;
-  for (const bad of ['opengym://oidc/../x', 'https://evil.example/cb', 'opengym://oidcx', 'evil://oidc']) {
+  for (const bad of ['karma://oidc/../x', 'opengym://oidc/../x', 'https://evil.example/cb', 'karma://oidcx', 'opengym://oidcx', 'evil://oidc']) {
     const r = await h.get('/api/oidc/start' + q(bad));
     assert.equal(r.status, 400, bad);
     assert.equal(r.headers.get('location'), null);
   }
-  const r = await roundTrip(h, { query: q('opengym://oidc') });
+  // Karma's own scheme, and the old openGym one an app of the old id still sends: both come back to the one that asked.
+  const old = await roundTrip(h, { query: q('opengym://oidc') });
+  assert.equal(old.status, 302);
+  assert.equal(new URL(old.location).protocol + '//' + new URL(old.location).host, 'opengym://oidc');
+  const r = await roundTrip(h, { query: q('karma://oidc') });
   assert.equal(r.status, 302);
   assert.equal(r.session, null, 'no cookie for the app');
   const back = new URL(r.location);
-  assert.equal(back.protocol + '//' + back.host, 'opengym://oidc');
+  assert.equal(back.protocol + '//' + back.host, 'karma://oidc');
   assert.equal(back.searchParams.get('astate'), astate);
   const code = back.searchParams.get('code');
   const wrong = await h.post('/api/oidc/app/redeem', { code, verifier: b64u(crypto.randomBytes(40)) }, { headers: { Origin: 'https://localhost', 'Sec-Fetch-Site': 'cross-site' } });
@@ -256,7 +260,7 @@ test('phone app: exact return address, and the code is worth nothing without the
   const late = await h.post('/api/oidc/app/redeem', { code, verifier }, { headers: { Origin: 'https://localhost', 'Sec-Fetch-Site': 'cross-site' } });
   assert.equal(late.status, 400);
 
-  const r2 = await roundTrip(h, { query: q('opengym://oidc') });
+  const r2 = await roundTrip(h, { query: q('karma://oidc') });
   const code2 = new URL(r2.location).searchParams.get('code');
   const ok = await h.post('/api/oidc/app/redeem', { code: code2, verifier }, { headers: { Origin: 'https://localhost', 'Sec-Fetch-Site': 'cross-site' } });
   assert.equal(ok.status, 200);

@@ -5,12 +5,14 @@ import CoreNFC
 #endif
 
 /**
- * openGym's NFC stickers (lib/nfc.js, components/Nfc.jsx): writes one openGym link onto a sticker
- * with Core NFC's own sheet ("Hold the top of your iPhone near the sticker").
+ * Karma's NFC stickers (lib/nfc.js, components/Nfc.jsx): writes one Karma link onto a sticker
+ * with Core NFC's own sheet ("Hold the top of your iPhone near the sticker"). The JS side keeps
+ * writing off on iPhone for now (lib/nfc.js IOS_WRITE_ENABLED), so this is dormant there.
  *
- * Reading needs nothing here: an iPhone XS or newer reads NDEF stickers in the background, and the
- * https://opengym.ch/nfc link on ours comes back to the page as opengym://nfc?... (through
- * opengym.ch/nfc, or straight away once opengym.ch is an associated domain), via @capacitor/app.
+ * Reading needs nothing here: an iPhone XS or newer reads NDEF stickers in the background. Only a
+ * web link opens the app from the background, and Karma has no domain for one, so a sticker is read
+ * in the app (the scan row), where an old https://opengym.ch/nfc sticker is understood without any
+ * request (lib/nfc-tags.js parseTagUrl), via @capacitor/app.
  *
  * Only NDEF stickers: no card emulation, nothing reads or copies a gym's access card.
  *

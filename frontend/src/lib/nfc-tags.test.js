@@ -21,9 +21,9 @@ describe('tagUrl / parseTagUrl', () => {
   })
 
   it('writes links in the app\'s own scheme, never on a web host', () => {
-    expect(tagUrl({ kind: 'checkin', start: true })).toBe('opengym://nfc?do=start')
-    expect(tagUrl({ kind: 'checkin', start: false, card: 'c1' })).toBe('opengym://nfc?do=checkin&card=c1')
-    expect(tagUrl({ kind: 'exercise', id: '0025' })).toBe('opengym://nfc?ex=0025')
+    expect(tagUrl({ kind: 'checkin', start: true })).toBe('karma://nfc?do=start')
+    expect(tagUrl({ kind: 'checkin', start: false, card: 'c1' })).toBe('karma://nfc?do=checkin&card=c1')
+    expect(tagUrl({ kind: 'exercise', id: '0025' })).toBe('karma://nfc?ex=0025')
     // NTAG213 holds 137 bytes of NDEF: even a long custom id stays far below.
     expect(tagUrl({ kind: 'exercise', id: 'x'.repeat(64) }).length).toBeLessThan(110)
   })
@@ -33,7 +33,7 @@ describe('tagUrl / parseTagUrl', () => {
     expect(() => tagUrl({ kind: 'exercise', id: '' })).toThrow()
     expect(() => tagUrl({ kind: 'nope' })).toThrow()
     // A card id that is not one is left off, not written.
-    expect(tagUrl({ kind: 'checkin', card: 'a b' })).toBe('opengym://nfc?do=checkin')
+    expect(tagUrl({ kind: 'checkin', card: 'a b' })).toBe('karma://nfc?do=checkin')
   })
 
   it('reads the opengym:// forms, from opengym.ch/nfc and written by hand', () => {

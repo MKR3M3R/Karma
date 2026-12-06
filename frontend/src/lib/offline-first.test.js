@@ -72,13 +72,13 @@ describe('nothing reaches opengym.ch any more', () => {
   it('stickers and shared routines are written without a web host, and old ones are still read', async () => {
     for (const tag of [{ kind: 'checkin', start: true }, { kind: 'exercise', id: '0025' }]) {
       const u = tagUrl(tag)
-      expect(u.startsWith('opengym://')).toBe(true)
+      expect(u.startsWith('karma://')).toBe(true)
       expect(parseTagUrl(u)).not.toBeNull()
     }
     expect(parseTagUrl('https://opengym.ch/nfc?do=start')).toEqual({ kind: 'checkin', start: true, card: null })
     const S = { unit: 'kg', week: {}, customEx: [], routines: [{ id: 'r1', name: 'Push', ex: [{ id: '0025', sets: 3, reps: 8 }] }] }
     const link = await routineLink(S, S.routines[0], {})
-    expect(link.url.startsWith('opengym://r#')).toBe(true)
+    expect(link.url.startsWith('karma://r#')).toBe(true)
     expect(routinePayloadFromUrl(link.url)).toBe(link.payload)
     expect(routinePayloadFromUrl('https://opengym.ch/r#' + link.payload)).toBe(link.payload)
   })

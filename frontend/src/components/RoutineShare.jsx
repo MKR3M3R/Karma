@@ -192,7 +192,7 @@ const openIncoming = item => (item.payload ? openRoutinePayload(item.payload) : 
 
 /**
  * Listens for routine links for the whole app: the one the web app opened with, a later
- * #/r/... in the address bar, and in the phone apps opengym://r#... and https://opengym.ch/r#...
+ * #/r/... in the address bar, and in the phone apps karma://r#... (opengym://r#... from the old app) and https://opengym.ch/r#...
  * plus a whole library routine, https://opengym.ch/routines/<slug>/ (lib/library-link.js).
  * One that arrives before the app is set up waits until it is.
  */

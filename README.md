@@ -16,6 +16,13 @@
 > donation pages or community channels of its own yet, and nothing here should be read as
 > openGym's. Debug APKs come from the artifacts of the `Tests` workflow. The sections below were
 > written for openGym and are being brought over one by one.
+>
+> **Own identity.** Karma's Android application id and iPhone bundle id are `io.github.mkr3m3r.karma`
+> (App Group `group.io.github.mkr3m3r.karma`, link scheme `karma://`). It is a separate app from
+> openGym: it installs next to it and **no data moves automatically**. To bring your history over,
+> export a backup in openGym, install Karma and import it:
+> [docs/MIGRATING_FROM_OPENGYM.md](docs/MIGRATING_FROM_OPENGYM.md). The Zepp OS watch link is switched off
+> and Garmin is not distributed.
 
 ## Why Karma
 
@@ -198,7 +205,7 @@ the phone, no account) or connect them to your server and sync.
 
 | | Get it |
 |---|---|
-| **Android** | Not published yet. A debug APK (its own package, `ch.duartesantos.opengym.test`) is built by the `Tests` workflow on every push to a `ci-*` branch and kept as a run artifact for 14 days. Building it yourself: [docs/MOBILE.md](docs/MOBILE.md) |
+| **Android** | Not published yet. A debug APK (its own package, `io.github.mkr3m3r.karma.test`) is built by the `Tests` workflow on every push to a `ci-*` branch and kept as a run artifact for 14 days. Building it yourself: [docs/MOBILE.md](docs/MOBILE.md) |
 | **iPhone, iPad and watches** | No Karma build is published. The code is in `frontend/ios`; it has not been built for Karma yet |
 
 Details, building it yourself and connecting to your server: [docs/MOBILE.md](docs/MOBILE.md).

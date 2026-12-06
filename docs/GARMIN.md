@@ -1,5 +1,11 @@
 # openGym on Garmin
 
+> **Karma: postponed.** No Garmin migration or publication in this step. The watch app keeps its Connect IQ
+> app id and manifest (`frontend/garmin`), which belong to openGym's listing; Karma publishes no Garmin app,
+> has no store page for it (`STORE_PAGES.garmin` is null) and the Garmin watch is **not part of the active
+> distribution**. The phone-side link code is untouched. A later step has to decide a Karma Connect IQ
+> listing and id (and the iOS `opengym-ciq` scheme) before any Garmin watch works with Karma.
+
 A Connect IQ watch app for Garmin watches, the Apple Watch and Wear OS apps' little sibling: the
 phone stays the source of truth, the watch follows the workout the phone runs, logs sets on it and
 can start today's routine by itself. Source: `frontend/garmin` (Monkey C).

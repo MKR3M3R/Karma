@@ -1,4 +1,4 @@
-// openGym for Wear OS (docs/WEAR_OS.md). The watch follows the workout the phone runs and logs sets
+// Karma for Wear OS (docs/WEAR_OS.md). The watch follows the workout the phone runs and logs sets
 // on it; the phone stays the source of truth. It speaks the same JSON as the Apple Watch app
 // (frontend/src/lib/watch-sync.js), carried over the Wearable Data Layer instead of WatchConnectivity.
 //
@@ -26,7 +26,7 @@ android {
     namespace = "ch.duartesantos.opengym.wear"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "ch.duartesantos.opengym"
+        applicationId "io.github.mkr3m3r.karma"
         minSdkVersion rootProject.ext.wearMinSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode phoneCode + WEAR_VERSION_OFFSET

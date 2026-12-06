@@ -45,14 +45,20 @@ edits all of it.
 |---|---|
 | `opengym.ch/routines/index.json` (community routines) | No default library; built-in starter plans only. An admin may set an index of their own |
 | `opengym.ch/openrouter/` (phone OAuth bridge) | Removed; headless code paste |
-| `opengym.ch/r#…` share links, `opengym.ch/nfc?…` NFC links | Written as `opengym://…` (the old forms are still read, locally) |
+| `opengym.ch/r#…` share links, `opengym.ch/nfc?…` NFC links | Written as `karma://…` (`opengym://…` and the old https forms are still read, locally) |
 | `opengym.ch` as User-Agent, OpenRouter referer, share-card footer, Health Connect policy link, MCP website | Karma name and repository |
 | openGym update/release/store links | Removed in earlier steps; the updater is off until Karma has a release repository |
 
-`opengym.ch` is no longer contacted by the app or the API. It still appears in the Android manifest
-(App Links, NFC filter), `AASA`, the iOS entitlements and the inherited `website/r`, `nfc`,
-`openrouter` and `routines` pages. Those are technical identifiers kept on purpose until the
-identity migration (`docs/IDENTITY_INVENTORY.md`); they make no request.
+`opengym.ch` is no longer contacted by the app or the API, and nothing verifies against it any more: the
+Android App Links (`autoVerify`), `assetlinks.json`, the iOS `applinks:` entitlement and the
+apple-app-site-association file were removed in the identity migration
+(`docs/IDENTITY_INVENTORY.md`). The only mention left in the manifest is one NDEF filter that lets an
+old `https://opengym.ch/nfc` sticker start the app (it is read locally, no request); the inherited
+`website/r`, `nfc`, `openrouter` and `routines` pages are an unpublished placeholder.
+
+Integrations: the Zepp OS watch link is switched off (`ZEPP_ENABLED`) and Garmin is not distributed; neither
+adds a server or a cost, and their code stays. No domain, server or paid service is needed for Karma's
+own links (`karma://`) or for moving data between apps (backup files).
 
 ## Mandatory cost that remains
 

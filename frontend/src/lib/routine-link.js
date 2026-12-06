@@ -1,4 +1,4 @@
-// "Share with a friend" (v1.4.4): one routine as a link, opengym://r#<payload>.
+// "Share with a friend" (v1.4.4): one routine as a link, karma://r#<payload>.
 //
 // The payload is a plan file (lib/plan-share.js buildPlanBundle) holding just that routine, so it
 // carries the same `opengym_plan` format version and the receiving app reads it with the same
@@ -9,8 +9,8 @@
 //   encoding  d = deflate-raw (CompressionStream), j = plain JSON (a browser without one)
 //
 // It lives in the URL FRAGMENT: browsers never send that part to a server, so the routine never
-// leaves the two phones. The same payload opens the app as opengym://r#<payload> (or the older
-// https://opengym.ch/r#<payload>) or a web app at <server>/#/r/<payload>.
+// leaves the two phones. The same payload opens the app as karma://r#<payload> (or the older
+// opengym://r#<payload> and https://opengym.ch/r#<payload>) or a web app at <server>/#/r/<payload>.
 //
 // Besides the plan file, the bundle carries two things an older app simply ignores: `from`, the
 // sender's name when they chose to add it, and `names`, the English catalogue names of the
@@ -21,8 +21,8 @@ import { t } from './i18n-core.js'
 
 export const LINK_FMT = 1
 // The app's own scheme, no host: a link is just the payload, nothing is hosted. Links made before
-// Karma (https://opengym.ch/r#...) are still read.
-export const LINK_BASE = 'opengym://r'
+// Karma (opengym://r#... and https://opengym.ch/r#...) are still read.
+export const LINK_BASE = 'karma://r'
 // Past this a link starts breaking in chat apps and SMS: the share falls back to a plan file.
 export const MAX_LINK = 2000
 // What a link may hold at all, before and after inflating: far past any real routine.
@@ -176,7 +176,7 @@ const PAYLOAD_RE = /^\d{1,4}\.[a-z]\.[A-Za-z0-9_-]+$/
 /**
  * The payload of a routine link, or null for anything else. Never throws. Reads
  *   https://opengym.ch/r#P  https://opengym.ch/r/#P  (www. too)
- *   opengym://r#P  opengym://r/#P
+ *   karma://r#P  karma://r/#P  opengym://r#P  opengym://r/#P
  *   any web app's  .../#/r/P  (the hash route the website's "Open in the web app" uses)
  */
 export function routinePayloadFromUrl(raw) {
@@ -194,7 +194,7 @@ export function routinePayloadFromUrl(raw) {
     if (u.pathname.replace(/\/index\.html$/, '').replace(/\/+$/, '') !== '/r') return null
     return ok(hash)
   }
-  if (proto !== 'opengym:') return null
+  if (proto !== 'karma:' && proto !== 'opengym:') return null
   const host = (u.hostname || '').toLowerCase()
   const rest = u.pathname.replace(/^\/+/, '').replace(/\/+$/, '')
   if (host !== 'r' || rest) return null
