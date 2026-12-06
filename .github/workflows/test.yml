@@ -569,7 +569,7 @@ jobs:
       # with the repository's 180 px animations only, kept a week.
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
-          name: opengym-offline-debug-apk
+          name: karma-offline-debug-apk
           path: frontend/android/app/build/outputs/apk/offline/debug/*.apk
           retention-days: 7
           if-no-files-found: error
