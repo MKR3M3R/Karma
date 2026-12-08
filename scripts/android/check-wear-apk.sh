@@ -29,8 +29,12 @@ badging() { "$aapt2" dump badging "$1"; }
 field() { # <badging text> <package attribute>
   printf '%s\n' "$1" | sed -n "s/^package:.* $2='\([^']*\)'.*/\1/p" | head -1
 }
-signer() { # <apk>: the SHA-256 of the signing certificate
-  "$apksigner" verify --print-certs "$1" | sed -n 's/^Signer #1 certificate SHA-256 digest: *//p' | head -1
+signer() { # <apk>: the SHA-256 of the signing certificate (any "... certificate SHA-256 digest: <hex>" line)
+  local out digest
+  out=$("$apksigner" verify --verbose --print-certs "$1" 2>&1) || { echo "apksigner could not verify $1:" >&2; printf '%s\n' "$out" >&2; return 1; }
+  digest=$(printf '%s\n' "$out" | sed -n 's/.*[Cc]ertificate SHA-256 digest: *//p' | head -1 | tr -d '[:space:]')
+  [ -n "$digest" ] || { echo "apksigner printed no certificate digest for $1:" >&2; printf '%s\n' "$out" >&2; }
+  printf '%s' "$digest"
 }
 
 pb=$(badging "$phone"); wb=$(badging "$wear")
