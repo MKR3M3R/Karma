@@ -119,18 +119,40 @@ with the same package name **and the same signing key**, so:
 | Phone app | Watch app |
 | --- | --- |
 | Google Play | Play Store on the watch → "Apps on your phone" → openGym |
-| The APK of a release (Karma has none yet) | `openGym-Wear-<version>.apk` of the same release (same key) |
+| The APK of a release (Karma has none yet) | `Karma-Wear-<version>.apk` of the same release (same key) |
+| A GitHub Actions test build (debug) | `Karma-<version>-WearOS-debug.apk`, the watch artifact of the **same run** as the phone `Karma-<version>-Android-debug.apk` (see below) |
 | F-Droid, openGym Offline | none: no Google Play services, no Wear OS link |
 
 A watch with the other one looks to the phone exactly like a watch without the app. Settings →
 Wear OS watch on the phone says which of the two you need.
+
+### The test pair from GitHub Actions
+
+Each run of the `android` job builds both debug APKs in one Gradle run and uploads them as two
+artifacts: `karma-android-debug-v<version>-code<code>` (the phone) and
+`karma-wear-debug-v<version>-code<watch code>` (the watch; the watch code is the phone's + 10000). Both
+have the package `io.github.mkr3m3r.karma.test`, and both are signed with the one debug key that
+run made, so they pair. The job runs `scripts/android/check-wear-apk.sh` on the two finished APKs
+and fails unless the package, the signing certificate and the versions agree.
+
+Limits, so a test does not fail for a reason that is not the watch:
+
+- Take the watch APK and the phone APK from **the same run**. A debug key is made on each runner,
+  so two different runs sign with two different keys, and the Data Layer does not link them (the
+  phone keeps saying the watch app is not on the watch, as in "If it does not connect" below). A later run's phone APK also cannot be
+  installed over an earlier one: uninstall first (export a backup before, Settings → Data & backup).
+- Only the normal phone build (`sideload`) has the Wear OS link. The Offline build and F-Droid do not.
+- These are debug builds, not release builds: no store, no automatic update. A fixed signing key
+  for the pair across runs would need a key kept outside the repository (a decision for later).
+- The CI proves the two files are a consistent pair; it does not install them. Installing, pairing,
+  sync, notifications and complications are still to be tried on a real watch.
 
 Sideloading the APK (Galaxy Watch 4 and newer, Pixel Watch):
 
 1. On the watch: Settings → About watch → Software → tap "Software version" seven times, then
    Settings → Developer options → ADB debugging on, Wireless debugging on. Note the IP and port.
 2. On a computer in the same Wi-Fi: `adb pair <ip>:<pair-port>` (the code is on the watch), then
-   `adb connect <ip>:<port>` and `adb install openGym-Wear-<version>.apk`. No computer? A
+   `adb connect <ip>:<port>` and `adb install Karma-<version>-WearOS-debug.apk` (or `Karma-Wear-<version>.apk` of a release). No computer? A
    sideloading app on the phone such as Wear Installer does the same over wireless debugging.
 3. Open openGym on the phone once, then on the watch. Settings → Wear OS watch on the phone should
    say "openGym is on your watch and in reach" and, a moment later, when it last heard from the watch.
@@ -228,7 +250,7 @@ The watch app goes into the phone app's listing (same package), as its own bundl
    factor → Wear OS**, and accept the Wear OS terms.
 2. Store listing → the Wear OS section: at least one Wear OS screenshot (384 × 384 or larger,
    round content on a square canvas) and, optionally, a Wear-specific description.
-3. Upload `openGym-Wear-<version>.aab` to the **Wear OS** track (closed testing first; Wear OS has
+3. Upload `Karma-Wear-<version>.aab` to the **Wear OS** track (closed testing first; Wear OS has
    its own dedicated tracks), with the same release notes.
 4. Data safety: unchanged in kind (heart rate stays on the device and goes only to the user's own
    phone app), but add "Health info: heart rate" as collected, not shared, if the review asks.

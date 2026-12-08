@@ -524,10 +524,12 @@ jobs:
         run: npm run build:mobile
         working-directory: frontend
       # The Wear OS watch app too (wear/, docs/WEAR_OS.md): its JVM tests (the sync protocol, the
-      # codec contract with the phone, the redesign's rules) and a release compile.
-      - name: JVM unit tests, sideload APK, play flavour compiles, F-Droid APK, openGym Offline APK, Wear OS
+      # codec contract with the phone, the redesign's rules), a release compile and its debug APK.
+      # One Gradle run on one runner: the phone's sideload debug APK and the watch's debug APK are
+      # both signed with this job's one debug key, which is what the Data Layer needs to pair them.
+      - name: JVM unit tests, sideload APK, play flavour compiles, F-Droid APK, Karma Offline APK, Wear OS (tests, compile, debug APK)
         working-directory: frontend/android
-        run: ./gradlew --no-daemon testSideloadDebugUnitTest assembleSideloadDebug compilePlayDebugJavaWithJavac assembleFdroidRelease assembleOfflineDebug :wear:testDebugUnitTest :wear:compileReleaseKotlin
+        run: ./gradlew --no-daemon testSideloadDebugUnitTest assembleSideloadDebug compilePlayDebugJavaWithJavac assembleFdroidRelease assembleOfflineDebug :wear:testDebugUnitTest :wear:compileReleaseKotlin :wear:assembleDebug
       # The build F-Droid makes from this source (unsigned here, as on F-Droid's server): nothing
       # from Google Play services, Firebase or ML Kit in it.
       - name: F-Droid build is free of Google Play services
@@ -565,6 +567,44 @@ jobs:
           path: ${{ steps.apk.outputs.dir }}/Karma-*-Android-debug.apk
           retention-days: 14
           if-no-files-found: error
+      # The watch app that goes with the phone APK above, for a Wear OS watch (docs/WEAR_OS.md
+      # "Installing"): the wear module's debug APK, package io.github.mkr3m3r.karma.test like the
+      # phone's, versionCode the phone's + 10000. check-wear-apk.sh reads both built APKs and fails
+      # the job unless they are a pair: same package, same signing certificate, versions that agree,
+      # a watch-only manifest. Debug-signed with the key of this run (no secret is used), so the
+      # pair works for this run's two files only: a later run has another key (see the doc).
+      # Artifact karma-wear-debug-v<version>-code<watch code> holds Karma-<version>-WearOS-debug.apk.
+      - name: Name the Wear OS APK and check it pairs with the phone APK
+        id: wear
+        working-directory: frontend/android
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -- app/build/outputs/apk/sideload/debug/*.apk
+          [ "$#" -eq 1 ] && [ -f "$1" ] || { echo "::error::expected exactly one sideload debug APK, found: $*"; exit 1; }
+          phone="$1"
+          set -- wear/build/outputs/apk/debug/*.apk
+          [ "$#" -eq 1 ] && [ -f "$1" ] || { echo "::error::expected exactly one Wear OS debug APK, found: $*"; exit 1; }
+          wear="$1"
+          ../../scripts/android/check-wear-apk.sh "$phone" "$wear" > "$RUNNER_TEMP/wear-check.txt"
+          cat "$RUNNER_TEMP/wear-check.txt"
+          v=$(sed -n 's/^version=//p' "$RUNNER_TEMP/wear-check.txt")
+          wc=$(sed -n 's/^wear_code=//p' "$RUNNER_TEMP/wear-check.txt")
+          pkg=$(sed -n 's/^package=//p' "$RUNNER_TEMP/wear-check.txt")
+          sig=$(sed -n 's/^signer=//p' "$RUNNER_TEMP/wear-check.txt")
+          [ -n "$v" ] && [ -n "$wc" ] || { echo "::error::version of the Wear OS APK not read"; exit 1; }
+          out="$RUNNER_TEMP/karma-wear-apk"
+          mkdir -p "$out"
+          cp "$wear" "$out/Karma-${v}-WearOS-debug.apk"
+          echo "artifact=karma-wear-debug-v${v}-code${wc}" >> "$GITHUB_OUTPUT"
+          echo "dir=$out" >> "$GITHUB_OUTPUT"
+          echo "- Karma ${v} (code ${wc}) Wear OS debug APK: Karma-${v}-WearOS-debug.apk, package ${pkg}, same signing certificate as the phone APK (SHA-256 ${sig:0:16}…), commit ${HEAD_SHA::7}" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: ${{ steps.wear.outputs.artifact }}
+          path: ${{ steps.wear.outputs.dir }}/Karma-*-WearOS-debug.apk
+          retention-days: 14
+          if-no-files-found: error
       # For trying it on a phone: a debug build (its own package, io.github.mkr3m3r.karma.offline.test),
       # with the repository's 180 px animations only, kept a week.
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
@@ -585,8 +625,11 @@ jobs:
             for a in app/build/outputs/apk/fdroid/release/*.apk; do
               [ -f "$a" ] && echo "- F-Droid APK (unsigned): $(numfmt --to=iec "$(stat -c %s "$a")") ($(basename "$a"))"
             done
+            for a in wear/build/outputs/apk/debug/*.apk; do
+              [ -f "$a" ] && echo "- Wear OS debug APK: $(numfmt --to=iec "$(stat -c %s "$a")") ($(basename "$a"))"
+            done
             for a in app/build/outputs/apk/offline/debug/*.apk; do
-              [ -f "$a" ] && echo "- openGym Offline debug APK: $(numfmt --to=iec "$(stat -c %s "$a")") ($(basename "$a"))"
+              [ -f "$a" ] && echo "- Karma Offline debug APK: $(numfmt --to=iec "$(stat -c %s "$a")") ($(basename "$a"))"
             done
             cat app/build/test-results/testSideloadDebugUnitTest/*.xml wear/build/test-results/testDebugUnitTest/*.xml 2>/dev/null \
               | grep -o '<testsuite [^>]*' | sed -E 's/.*name="([^"]*)".*tests="([0-9]+)".*failures="([0-9]+)".*/- JVM: \1: \2 tests, \3 failed/' || true
