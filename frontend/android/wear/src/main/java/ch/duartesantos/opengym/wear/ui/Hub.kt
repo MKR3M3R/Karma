@@ -33,6 +33,9 @@ import androidx.wear.compose.foundation.lazy.items
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.Text
 import ch.duartesantos.opengym.wear.BodyCore
+import ch.duartesantos.opengym.wear.FoodCore
+import ch.duartesantos.opengym.wear.PerHundred
+import ch.duartesantos.opengym.wear.RecentFood
 import ch.duartesantos.opengym.wear.Hex
 import ch.duartesantos.opengym.wear.Hub
 import ch.duartesantos.opengym.wear.JournalCore
@@ -52,6 +55,7 @@ fun HubScreen(hub: Hub) {
         Hub.SETTINGS -> SettingsScreen()
         Hub.BODY -> BodyScreen()
         Hub.DIARY -> DiaryScreen()
+        Hub.FOOD -> FoodScreen()
     }
 }
 
@@ -70,6 +74,7 @@ private fun HubList(content: androidx.wear.compose.foundation.lazy.TransformingL
 private fun MenuScreen() {
     HubList {
         item { RowButton(stringResource(R.string.measurements), Modifier.fillMaxWidth(), icon = G.HEART) { WearStore.hub.value = Hub.BODY } }
+        item { RowButton(stringResource(R.string.calories), Modifier.fillMaxWidth(), icon = G.PLUS) { WearStore.hub.value = Hub.FOOD } }
         item { RowButton(stringResource(R.string.note), Modifier.fillMaxWidth(), icon = G.FLAG) { WearStore.hub.value = Hub.DIARY } }
         item { RowButton(stringResource(R.string.settings), Modifier.fillMaxWidth(), icon = G.CROWN) { WearStore.hub.value = Hub.SETTINGS } }
         item { RowButton(stringResource(R.string.back), Modifier.fillMaxWidth(), icon = G.BACK) { WearStore.hub.value = null } }
@@ -255,6 +260,79 @@ private fun DiaryScreen() {
                     val tagLabel = j.tags.firstOrNull { it.id == n.tag }?.label
                     Quiet(n.d.takeLast(5) + "  " + listOfNotNull(tagLabel, n.text).joinToString(" · "), 12.sp, lines = 2)
                 }
+            }
+        }
+        item { RowButton(stringResource(R.string.back), Modifier.fillMaxWidth(), icon = G.BACK) { WearStore.hub.value = Hub.MENU } }
+    }
+}
+
+/**
+ * Food: today's calories beside the target, the macros, water with a tap each way, and the foods logged lately, a tap to
+ * log one again (the slot is asked, the hour's guess first). A quick add of calories covers the rest. Words and numbers
+ * come from the phone's diary; what is logged here shows at once and reaches the phone when it can.
+ */
+@Composable
+private fun FoodScreen() {
+    val extras by WearStore.extras.collectAsState()
+    val s by WearStore.state.collectAsState()
+    val food = FoodCore.view(extras?.food, s.foodEdits)
+    var pick by remember { mutableStateOf<RecentFood?>(null) }   // a food waiting for its slot
+    var quick by remember { mutableStateOf(false) }
+    val accent = LocalAccent.current.accent
+    if (food != null && quick) {
+        BackHandler { quick = false }
+        KeypadView(decimals = 0, unit = food.labels.kcal, range = 1.0..5000.0, start = 100.0,
+            onSave = { kcal -> pick = RecentFood("+ " + kcal.toInt() + " " + food.labels.kcal, "g", 100.0, PerHundred(kcal = kcal)); quick = false },
+            onClose = { quick = false })
+        return
+    }
+    val waiting = pick
+    if (food != null && waiting != null) {
+        BackHandler { pick = null }
+        val first = FoodCore.slotAt(java.time.LocalTime.now().hour)
+        HubList {
+            item { Quiet(waiting.name, 13.sp, lines = 2) }
+            for (slot in listOf(first) + FoodCore.SLOTS.filter { it != first }) {
+                item {
+                    val label = food.slots.firstOrNull { it.slot == slot }?.label ?: slot
+                    RowButton(label, Modifier.fillMaxWidth(), tint = if (slot == first) accent else Og.Text, lines = 1) {
+                        WearStore.logMeal(slot, waiting); pick = null
+                    }
+                }
+            }
+            item { RowButton(stringResource(R.string.cancel), Modifier.fillMaxWidth(), lines = 1) { pick = null } }
+        }
+        return
+    }
+    HubList {
+        if (food == null) {
+            item { Quiet(stringResource(R.string.not_synced), 13.sp, lines = 2) }
+            item { Quiet(stringResource(R.string.open_phone_once), 12.sp, lines = 4) }
+        } else {
+            val goal = food.targets?.kcal
+            item { Quiet(food.labels.today, 12.sp, lines = 1) }
+            item {
+                Text(food.totals.kcal.toString() + (goal?.let { " / " + it.toInt() } ?: "") + " " + food.labels.kcal,
+                    style = Og.Number, fontSize = 22.sp, color = accent)
+            }
+            item {
+                Quiet(food.labels.p + " " + ch.duartesantos.opengym.wear.formatNumber(food.totals.p) + "  " +
+                    food.labels.c + " " + ch.duartesantos.opengym.wear.formatNumber(food.totals.c) + "  " +
+                    food.labels.f + " " + ch.duartesantos.opengym.wear.formatNumber(food.totals.f), 12.sp, lines = 1)
+            }
+            item {
+                val wGoal = food.targets?.water
+                Quiet(food.labels.water + " " + food.water + (wGoal?.let { " / " + it.toInt() } ?: "") + " " + food.labels.ml, 12.sp, lines = 1)
+            }
+            item {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    RowButton("-" + FoodCore.STEP_ML, Modifier.weight(1f), enabled = food.water > 0, lines = 1) { WearStore.addWater(-FoodCore.STEP_ML) }
+                    RowButton("+" + FoodCore.STEP_ML, Modifier.weight(1f), lines = 1) { WearStore.addWater(FoodCore.STEP_ML) }
+                }
+            }
+            item { RowButton("+ " + food.labels.kcal, Modifier.fillMaxWidth(), icon = G.PLUS, lines = 1) { quick = true } }
+            items(food.recent) { r ->
+                RowButton(r.name + "  " + ch.duartesantos.opengym.wear.formatNumber(r.amt) + r.base, Modifier.fillMaxWidth(), lines = 2) { pick = r }
             }
         }
         item { RowButton(stringResource(R.string.back), Modifier.fillMaxWidth(), icon = G.BACK) { WearStore.hub.value = Hub.MENU } }

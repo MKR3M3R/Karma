@@ -223,6 +223,22 @@ object WearStore {
         prefs.edit().putString("extras", json).apply()
     }
 
+    /** A meal item from the food page, in a slot, for today. */
+    fun logMeal(slot: String, item: RecentFood) {
+        val d = java.time.LocalDate.now().toString()
+        val (s1, event) = FoodCore.logMeal(_state.value, _extras.value?.food, d, slot, item, now().toDouble(), UUID.randomUUID().toString()) ?: return
+        PhoneLink.send(app, event)
+        commit(s1)
+    }
+
+    /** Water for today moved by `delta` ml from what the page shows (so it follows what was logged here too). */
+    fun addWater(delta: Int) {
+        val shown = FoodCore.view(_extras.value?.food, _state.value.foodEdits) ?: return
+        val (s1, event) = FoodCore.setWater(_state.value, _extras.value?.food, (shown.water + delta).coerceAtLeast(0), now().toDouble(), UUID.randomUUID().toString()) ?: return
+        PhoneLink.send(app, event)
+        commit(s1)
+    }
+
     /** Today's day note from the diary page: a quick pick, a line, both, or neither to clear it. */
     fun setDayNote(tag: String?, text: String?) {
         val d = java.time.LocalDate.now().toString()

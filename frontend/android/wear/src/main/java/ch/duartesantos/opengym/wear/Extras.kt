@@ -18,6 +18,7 @@ data class Extras(
     val settings: SettingsSection? = null,
     val body: BodySection? = null,
     val journal: JournalSection? = null,
+    val food: FoodSection? = null,
 ) {
     companion object {
         fun parse(json: String): Extras? = try { WireJson.decodeFromString(serializer(), json) } catch (_: Exception) { null }
@@ -148,7 +149,7 @@ object SettingsCore {
 }
 
 /** The screens behind the start screen's "More": a menu of the areas, and each area. */
-enum class Hub { MENU, SETTINGS, BODY, DIARY }
+enum class Hub { MENU, SETTINGS, BODY, DIARY, FOOD }
 
 /** The body section (lib/watch-extras.js bodySection): weigh-ins newest first, the goal, the latest of each measurement. */
 @Serializable
@@ -262,5 +263,99 @@ object JournalCore {
             if (e.d == section.today) today = if (empty) null else DayNote(e.tag, e.text)
         }
         return section.copy(note = today, notes = notes.take(8))
+    }
+}
+
+/** The food section (lib/watch-extras.js foodSection): today's totals beside the targets, water, the slots, recent foods, the phone's words. */
+@Serializable
+data class FoodSection(
+    val today: String = "",
+    val totals: Macros = Macros(),
+    val targets: FoodTargets? = null,
+    val water: Int = 0,
+    val slots: List<SlotKcal> = emptyList(),
+    val recent: List<RecentFood> = emptyList(),
+    val labels: FoodLabels = FoodLabels(),
+)
+
+@Serializable
+data class Macros(val kcal: Int = 0, val p: Double = 0.0, val c: Double = 0.0, val f: Double = 0.0)
+
+@Serializable
+data class FoodTargets(val kcal: Double? = null, val p: Double? = null, val c: Double? = null, val f: Double? = null, val water: Double? = null)
+
+@Serializable
+data class SlotKcal(val slot: String, val label: String = "", val kcal: Int = 0, val n: Int = 0)
+
+@Serializable
+data class PerHundred(val kcal: Double = 0.0, val p: Double = 0.0, val c: Double = 0.0, val f: Double = 0.0)
+
+@Serializable
+data class RecentFood(val name: String, val base: String = "g", val amt: Double = 100.0, val per: PerHundred = PerHundred())
+
+@Serializable
+data class FoodLabels(
+    val kcal: String = "kcal", val p: String = "P", val c: String = "C", val f: String = "F",
+    val water: String = "Water", val ml: String = "ml", val today: String = "Today", val nothing: String = "",
+)
+
+/** A meal or water logged here that the phone has not applied yet (SessionState.foodEdits). */
+@Serializable
+data class FoodEdit(val kind: String, val d: String, val slot: String = "", val item: RecentFood? = null, val ml: Int = 0, val eventId: String)
+
+object FoodCore {
+    const val MAX_EDITS = 30
+    const val STEP_ML = 250
+    val SLOTS = listOf("breakfast", "lunch", "dinner", "snack")
+
+    private fun r1(v: Double) = Math.round(v * 10) / 10.0
+
+    /** The slot to offer first, by the hour: what most people would be eating. */
+    fun slotAt(hour: Int): String = when { hour < 11 -> "breakfast"; hour < 15 -> "lunch"; hour < 18 -> "snack"; else -> "dinner" }
+
+    /** An item as the phone's meal item: its numbers are per 100 of the base, the amount scales them. */
+    fun macrosOf(i: RecentFood): Macros = Macros(Math.round(i.per.kcal * i.amt / 100).toInt(), r1(i.per.p * i.amt / 100), r1(i.per.c * i.amt / 100), r1(i.per.f * i.amt / 100))
+
+    /** A meal item in a slot, today or earlier: sent as the phone's `meal` event and shown at once. */
+    fun logMeal(s0: SessionState, section: FoodSection?, d: String, slot: String, item: RecentFood, at: Double, id: String): Pair<SessionState, Event>? {
+        section ?: return null
+        if (slot !in SLOTS || d.isEmpty() || d > section.today || item.name.isBlank() || !(item.amt > 0) || item.amt > 5000) return null
+        val p = item.per
+        if (listOf(p.kcal, p.p, p.c, p.f).any { !it.isFinite() || it < 0 } || p.kcal > 1000) return null
+        val event = buildJsonObject {
+            put("id", id); put("type", "meal"); put("d", d); put("slot", slot); put("at", at.toLong())
+            put("item", buildJsonObject {
+                put("name", item.name); put("base", item.base); put("amt", item.amt)
+                put("per", buildJsonObject { put("kcal", p.kcal); put("p", p.p); put("c", p.c); put("f", p.f) })
+            })
+        }
+        return s0.copy(foodEdits = (s0.foodEdits + FoodEdit("meal", d, slot, item, 0, id)).takeLast(MAX_EDITS)) to event
+    }
+
+    /** The day's water set to `ml` (never below 0, never above the phone's 10 L): sent as the total it now is. */
+    fun setWater(s0: SessionState, section: FoodSection?, ml: Int, at: Double, id: String): Pair<SessionState, Event>? {
+        section ?: return null
+        if (ml < 0 || ml > 10000) return null
+        val event = buildJsonObject { put("id", id); put("type", "water"); put("d", section.today); put("ml", ml); put("at", at.toLong()) }
+        return s0.copy(foodEdits = (s0.foodEdits + FoodEdit("water", section.today, "", null, ml, id)).takeLast(MAX_EDITS)) to event
+    }
+
+    /** The phone's section with what was logged here and is not applied yet laid over it, in order. */
+    fun view(section: FoodSection?, edits: List<FoodEdit>): FoodSection? {
+        section ?: return null
+        var totals = section.totals
+        var water = section.water
+        var slots = section.slots
+        var recent = section.recent
+        for (e in edits) {
+            if (e.d != section.today) continue
+            if (e.kind == "water") { water = e.ml; continue }
+            val it = e.item ?: continue
+            val m = macrosOf(it)
+            totals = Macros(totals.kcal + m.kcal, r1(totals.p + m.p), r1(totals.c + m.c), r1(totals.f + m.f))
+            slots = slots.map { s -> if (s.slot == e.slot) s.copy(kcal = s.kcal + m.kcal, n = s.n + 1) else s }
+            recent = (listOf(it) + recent.filter { r -> !(r.name.equals(it.name, true) && r.base == it.base) }).take(8)
+        }
+        return section.copy(totals = totals, water = water, slots = slots, recent = recent)
     }
 }

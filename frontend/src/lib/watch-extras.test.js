@@ -140,3 +140,73 @@ describe('setWatchDayNote', () => {
     expect(S.dayNotes).toBeUndefined()
   })
 })
+
+import { foodSection, logWatchMeal, setWatchWater } from './watch-extras.js'
+
+const meal = (d, slot, name, amt, per, _ts = 1) => ({ d, slot, items: [{ name, base: 'g', amt, per }], _ts })
+const SF = () => ({
+  nutritionProfile: { kcal: 2400, p: 150, water: 3000 },
+  nutritionMeals: {
+    a: meal('2026-12-09', 'breakfast', 'Oats', 80, { kcal: 380, p: 13, c: 66, f: 7 }, 5),
+    b: meal('2026-12-09', 'lunch', 'Rice', 200, { kcal: 130, p: 2.7, c: 28, f: 0.3 }, 6),
+    c: meal('2026-12-08', 'dinner', 'Oats', 60, { kcal: 380, p: 13, c: 66, f: 7 }, 3),
+    d: meal('2026-12-07', 'snack', 'Banana', 120, { kcal: 89, p: 1.1, c: 23, f: 0.3 }, 2),
+  },
+  nutritionWater: { '2026-12-09': { ml: 750, _ts: 1 } },
+})
+
+describe('the food section', () => {
+  it('has today\'s totals beside the targets, water, the slots, and the last distinct foods', () => {
+    const f = foodSection(SF(), '2026-12-09')
+    expect(f.totals.kcal).toBe(Math.round(380 * 0.8) + Math.round(130 * 2))
+    expect(f.targets).toEqual({ kcal: 2400, p: 150, c: null, f: null, water: 3000 })
+    expect(f.water).toBe(750)
+    expect(f.slots.map(s => s.slot)).toEqual(['breakfast', 'lunch', 'dinner', 'snack'])
+    expect(f.slots[0]).toMatchObject({ kcal: 304, n: 1 })
+    expect(f.recent.map(r => r.name)).toEqual(['Rice', 'Oats', 'Banana'])
+    expect(f.recent[1].amt).toBe(80)
+    expect(f.labels.kcal).toBeTruthy()
+  })
+  it('has no targets when none were set, and nothing for a day with nothing', () => {
+    const f = foodSection({}, '2026-12-09')
+    expect(f.targets).toBeNull()
+    expect(f.totals.kcal).toBe(0)
+    expect(f.recent).toEqual([])
+  })
+  it('stays small with a long diary', () => {
+    const many = {}
+    for (let i = 0; i < 600; i++) many['m' + i] = meal('2026-11-' + String((i % 28) + 1).padStart(2, '0'), 'snack', 'Food ' + i, 100, { kcal: 100, p: 1, c: 1, f: 1 }, i)
+    expect(JSON.stringify(foodSection({ nutritionMeals: many }, '2026-12-09')).length).toBeLessThan(3000)
+  })
+})
+
+describe('logWatchMeal and setWatchWater', () => {
+  const item = { name: 'Oats', base: 'g', amt: 80, per: { kcal: 380, p: 13, c: 66, f: 7 } }
+  it('writes one meal per event, once, as the phone writes its own', () => {
+    const S = {}
+    expect(logWatchMeal(S, { id: 'ev-1', d: '2026-12-09', slot: 'lunch', item }, 99)).toBe(true)
+    expect(S.nutritionMeals['wm-ev-1']).toMatchObject({ d: '2026-12-09', slot: 'lunch', _ts: 99 })
+    expect(logWatchMeal(S, { id: 'ev-1', d: '2026-12-09', slot: 'lunch', item }, 100)).toBe(false)
+    expect(logWatchMeal(S, { id: 'ev-2', d: '2026-12-09', slot: 'lunch', item }, 100)).toBe(true)
+    expect(Object.keys(S.nutritionMeals).length).toBe(2)
+  })
+  it('refuses a future day, an unknown slot, a bad item', () => {
+    const S = {}
+    for (const ev of [{ id: 'x', d: '2999-01-01', slot: 'lunch', item }, { id: 'x', d: '2026-12-09', slot: 'brunch', item },
+      { id: 'x', d: '2026-12-09', slot: 'lunch', item: { name: 'Oats' } }, { id: 'x', d: '2026-12-09', slot: 'lunch', item: { ...item, amt: -5 } },
+      { d: '2026-12-09', slot: 'lunch', item }, null]) {
+      expect(logWatchMeal(S, ev)).toBe(false)
+    }
+    expect(S.nutritionMeals).toBeUndefined()
+  })
+  it('sets the day\'s water to the total the watch said, the same total twice changes nothing', () => {
+    const S = SF()
+    expect(setWatchWater(S, { d: '2026-12-09', ml: 1000 })).toBe(true)
+    expect(S.nutritionWater['2026-12-09'].ml).toBe(1000)
+    expect(setWatchWater(S, { d: '2026-12-09', ml: 1000 })).toBe(false)
+    expect(setWatchWater(S, { d: '2026-12-09', ml: 0 })).toBe(true)
+    for (const ev of [{ d: '2026-12-09', ml: -1 }, { d: '2026-12-09', ml: 99999 }, { d: '2999-01-01', ml: 5 }, { d: 'x', ml: 5 }, { d: '2026-12-09', ml: 'a' }]) {
+      expect(setWatchWater(S, ev)).toBe(false)
+    }
+  })
+})

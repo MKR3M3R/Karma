@@ -10,6 +10,8 @@ import { readWatchPrefs, SHOW_DEFAULTS } from './watch-settings.js'
 import { isoOf, todayISO } from './format.js'
 import { DAY_NOTE_TAGS, DAY_NOTE_LABEL, readDayNote, dayNoteOf, canNoteDay, withDayNote } from './day-notes.js'
 import { NOTE_MAX } from './history.js'
+import { SLOTS, mealsOf, dayOf, profileOf, readItem, withMeal, waterOf, withWater, MAX_WATER_ML } from './nutrition.js'
+import { nt } from './nutrition-ui.js'
 import { t } from './i18n.js'
 import {
   enabledMeasurementFields, latestMeasurement, lengthUnitOf, measurementUnit, toMeasurementDisplay, fromMeasurementDisplay,
@@ -134,9 +136,69 @@ export function setWatchDayNote (S, ev, now = Date.now()) {
   return true
 }
 
+const MAX_RECENT = 8
+
+/**
+ * The food section (the Nutrition diary, lib/nutrition.js): today's totals beside the targets the person set,
+ * water, each meal slot's calories, and the last distinct foods logged, so the watch can log one again with a tap.
+ * The words come from the phone (lib/nutrition-ui.js), in its language.
+ */
+export function foodSection (S, today = todayISO()) {
+  const day = dayOf(S, today)
+  const prof = profileOf(S)
+  const slots = SLOTS.map(slot => {
+    const items = day.meals.filter(m => m.slot === slot).flatMap(m => m.items)
+    return { slot, label: nt('slot_' + slot), kcal: items.reduce((n, i) => n + Math.round(i.per.kcal * i.amt / 100), 0), n: items.length }
+  })
+  const seen = new Set()
+  const recent = []
+  for (const m of mealsOf(S).slice().sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : b._ts - a._ts))) {
+    for (const it of m.items.slice().reverse()) {
+      const k = it.name.toLowerCase() + '|' + it.base
+      if (seen.has(k)) continue
+      seen.add(k)
+      recent.push({ name: it.name.slice(0, 40), base: it.base, amt: it.amt, per: it.per })
+      if (recent.length >= MAX_RECENT) break
+    }
+    if (recent.length >= MAX_RECENT) break
+  }
+  return {
+    today, totals: { kcal: day.totals.kcal, p: day.totals.p, c: day.totals.c, f: day.totals.f }, targets: Object.keys(prof).some(k => ['kcal', 'p', 'c', 'f', 'water'].includes(k))
+      ? { kcal: prof.kcal ?? null, p: prof.p ?? null, c: prof.c ?? null, f: prof.f ?? null, water: prof.water ?? null } : null,
+    water: day.water, slots, recent,
+    labels: { kcal: nt('kcal'), p: nt('protein'), c: nt('carbs'), f: nt('fat'), water: nt('water'), ml: nt('ml'), today: nt('tabToday'), nothing: nt('nothingLogged') },
+  }
+}
+
+/**
+ * A meal from the watch: one item (a recent food again, or a quick add of calories and macros), in a slot, on
+ * today or an earlier day. The id is the event's, so the same event twice is one meal. The phone's own reading
+ * (readItem, readMeal) decides what is valid. Returns whether the profile changed.
+ */
+export function logWatchMeal (S, ev, now = Date.now()) {
+  if (!S || typeof ev?.id !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(String(ev.d || '')) || ev.d > todayISO()) return false
+  if (!SLOTS.includes(ev.slot)) return false
+  const item = readItem(ev.item)
+  if (!item) return false
+  const id = 'wm-' + ev.id.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40)
+  const map = S.nutritionMeals && typeof S.nutritionMeals === 'object' && !Array.isArray(S.nutritionMeals) ? S.nutritionMeals : {}
+  if (map[id]) return false
+  S.nutritionMeals = withMeal(map, id, { d: ev.d, slot: ev.slot, items: [item] }, now)
+  return true
+}
+
+/** The day's water from the watch, as the total it now is (so the same event twice is the same water). */
+export function setWatchWater (S, ev, now = Date.now()) {
+  const ml = Math.round(Number(ev?.ml))
+  if (!S || !/^\d{4}-\d{2}-\d{2}$/.test(String(ev?.d || '')) || ev.d > todayISO() || !Number.isFinite(ml) || ml < 0 || ml > MAX_WATER_ML) return false
+  if (waterOf(S, ev.d) === ml) return false
+  S.nutritionWater = withWater(S.nutritionWater, ev.d, ml, now)
+  return true
+}
+
 /** Every section the phone has for the watch. `now` is the phone's clock, for the watch's ages. */
 export function buildExtras (S, now = Date.now(), prefs = readWatchPrefs()) {
-  return { v: EXTRAS_V, now, settings: settingsSection(S, prefs), body: bodySection(S), journal: journalSection(S) }
+  return { v: EXTRAS_V, now, settings: settingsSection(S, prefs), body: bodySection(S), journal: journalSection(S), food: foodSection(S) }
 }
 
 /** The JSON that goes, under the cap: the sections that do not fit go whole, the last added first. */
