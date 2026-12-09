@@ -223,6 +223,22 @@ object WearStore {
         prefs.edit().putString("extras", json).apply()
     }
 
+    /** A weight logged from the body page: the phone's weigh-in, shown here at once. */
+    fun logWeight(w: Double) {
+        val at = now()
+        val (s1, event) = BodyCore.logWeight(_state.value, w, at.toDouble(), java.time.LocalDate.now().toString(), UUID.randomUUID().toString()) ?: return
+        PhoneLink.send(app, event)
+        commit(s1)
+    }
+
+    /** A measurement logged from the body page, in the unit the page showed. */
+    fun logMeasure(key: String, value: Double) {
+        val at = now()
+        val (s1, event) = BodyCore.logMeasure(_state.value, _extras.value?.body, key, value, at.toDouble(), java.time.LocalDate.now().toString(), UUID.randomUUID().toString()) ?: return
+        PhoneLink.send(app, event)
+        commit(s1)
+    }
+
     /** A change on the settings page: shown at once, kept over the phone's snapshots until it shows it, and sent. */
     fun changeSetting(key: String, value: String) {
         val accent = if (key == "accent") _extras.value?.settings?.accents?.firstOrNull { it.id == value } else null

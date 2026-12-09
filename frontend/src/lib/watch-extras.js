@@ -7,6 +7,12 @@
 import { ACCENTS, ACCENT_INK } from './format.js'
 import { LANGS } from './i18n-core.js'
 import { readWatchPrefs, SHOW_DEFAULTS } from './watch-settings.js'
+import { isoOf } from './format.js'
+import { t } from './i18n.js'
+import {
+  enabledMeasurementFields, latestMeasurement, lengthUnitOf, measurementUnit, toMeasurementDisplay, fromMeasurementDisplay,
+  inMeasurementRange, normalizeMeasurementEntry, emptyMeasurement, zeroIsReading,
+} from './measurements.js'
 
 export const EXTRAS_V = 1
 /** The Data Layer takes 100 KB an item; the cap leaves room for the headers. */
@@ -27,9 +33,71 @@ export function settingsSection (S, prefs = readWatchPrefs()) {
   }
 }
 
+const MAX_WEIGHTS = 30
+const MAX_FIELDS = 14
+
+/**
+ * The body section: the last weigh-ins, the weight goal, and the latest value of each measurement the
+ * phone tracks (the blood pressure pair stays on the phone), in the phone's own units and words.
+ */
+export function bodySection (S) {
+  const weights = (Array.isArray(S?.bodyweight) ? S.bodyweight : [])
+    .filter(b => b?.d && Number(b.w) > 0)
+    .sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0))
+    .slice(0, MAX_WEIGHTS)
+    .map(b => ({ d: b.d, w: Math.round(Number(b.w) * 10) / 10 }))
+  const len = lengthUnitOf(S)
+  const fields = enabledMeasurementFields(S).filter(f => !f.pair).map(f => {
+    const last = latestMeasurement(S, f.key)
+    return {
+      key: f.key, label: t(f.label), unit: measurementUnit(len, f),
+      value: last ? toMeasurementDisplay(last.value, len, f) : null, d: last ? last.entry.d : null,
+    }
+  }).slice(0, MAX_FIELDS)
+  return { unit: S?.unit === 'lb' ? 'lb' : 'kg', target: Number(S?.targetW) > 0 ? Number(S.targetW) : null, weights, fields }
+}
+
+/**
+ * A measurement the watch logged ({ key, value, at }, the value in the unit it showed): written into that
+ * day's check-in as the phone's own form writes it, the other fields of the day left alone. Only a field
+ * the phone tracks, and a value in range. Returns whether the profile changed, so the same event twice
+ * changes nothing.
+ */
+export function logWatchMeasure (S, ev) {
+  if (!S || typeof ev?.key !== 'string') return false
+  const field = enabledMeasurementFields(S).find(f => f.key === ev.key && !f.pair)
+  const raw = Number(ev.value)
+  const at = Number(ev.at)
+  if (!field || !Number.isFinite(raw) || !(at > 0)) return false
+  const len = lengthUnitOf(S)
+  const shown = measurementUnit(len, field)
+  const value = Math.round(raw * 10) / 10
+  if (value < 0 || (value === 0 && !zeroIsReading(shown)) || value > 100000) return false
+  if (shown === '%' && value > 100) return false
+  const stored = field.key === 'bodyFat' || field.custom && shown === '%' ? value : fromMeasurementDisplay(value, len, field)
+  if (stored == null) return false
+  if (!field.custom && !inMeasurementRange(field.key, stored)) return false
+  const d = isoOf(new Date(at))
+  if (!Array.isArray(S.measurements)) S.measurements = []
+  const i = S.measurements.findIndex(e => e.d === d)
+  const base = i >= 0 ? normalizeMeasurementEntry(S.measurements[i], S.customMeasurements) : emptyMeasurement(d, S.customMeasurements)
+  if (field.custom) {
+    const item = base.other.find(o => o.id === field.key.slice(6))
+    if (!item || item.value === stored) return false
+    item.value = stored
+  } else {
+    if (base[field.key] === stored) return false
+    base[field.key] = stored
+  }
+  base.t = at
+  if (i >= 0) S.measurements[i] = base
+  else { S.measurements.push(base); S.measurements.sort((a, b) => a.d.localeCompare(b.d) || a.t - b.t) }
+  return true
+}
+
 /** Every section the phone has for the watch. `now` is the phone's clock, for the watch's ages. */
 export function buildExtras (S, now = Date.now(), prefs = readWatchPrefs()) {
-  return { v: EXTRAS_V, now, settings: settingsSection(S, prefs) }
+  return { v: EXTRAS_V, now, settings: settingsSection(S, prefs), body: bodySection(S) }
 }
 
 /** The JSON that goes, under the cap: the sections that do not fit go whole, the last added first. */

@@ -16,6 +16,7 @@ data class Extras(
     val v: Int = 1,
     val now: Long? = null,
     val settings: SettingsSection? = null,
+    val body: BodySection? = null,
 ) {
     companion object {
         fun parse(json: String): Extras? = try { WireJson.decodeFromString(serializer(), json) } catch (_: Exception) { null }
@@ -146,4 +147,65 @@ object SettingsCore {
 }
 
 /** The screens behind the start screen's "More": a menu of the areas, and each area. */
-enum class Hub { MENU, SETTINGS }
+enum class Hub { MENU, SETTINGS, BODY }
+
+/** The body section (lib/watch-extras.js bodySection): weigh-ins newest first, the goal, the latest of each measurement. */
+@Serializable
+data class BodySection(
+    val unit: String = "kg",
+    val target: Double? = null,
+    val weights: List<WeightPoint> = emptyList(),
+    val fields: List<BodyField> = emptyList(),
+)
+
+@Serializable
+data class WeightPoint(val d: String, val w: Double)
+
+@Serializable
+data class BodyField(val key: String, val label: String, val unit: String = "cm", val value: Double? = null, val d: String? = null)
+
+/** A weight or measurement logged here that the phone has not applied yet (SessionState.bodyEdits). */
+@Serializable
+data class BodyEdit(val kind: String, val key: String, val value: Double, val d: String, val eventId: String)
+
+/** The body page's logic: what to send, and the phone's section with what was logged here laid over it. */
+object BodyCore {
+    const val MAX_EDITS = 30
+
+    /** A weight logged now: sent as the weigh-in the phone already knows, and kept until the phone applies it. */
+    fun logWeight(s0: SessionState, w: Double, at: Double, d: String, id: String): Pair<SessionState, Event>? {
+        val event = WeighIn.event(w, at, id) ?: return null
+        val edit = BodyEdit("weight", "weight", Math.round(w * 10) / 10.0, d, id)
+        return s0.copy(bodyEdits = (s0.bodyEdits + edit).takeLast(MAX_EDITS)) to event
+    }
+
+    /** A measurement logged now (the value in the unit the page showed); only a field the phone tracks. */
+    fun logMeasure(s0: SessionState, section: BodySection?, key: String, value: Double, at: Double, d: String, id: String): Pair<SessionState, Event>? {
+        val field = section?.fields?.firstOrNull { it.key == key } ?: return null
+        if (!value.isFinite() || value < 0 || value > 100000 || (field.unit == "%" && value > 100)) return null
+        val v = Math.round(value * 10) / 10.0
+        val event = buildJsonObject {
+            put("id", id); put("type", "measure"); put("key", key); put("value", v); put("at", at.toLong())
+        }
+        return s0.copy(bodyEdits = (s0.bodyEdits + BodyEdit("measure", key, v, d, id)).takeLast(MAX_EDITS)) to event
+    }
+
+    /** What the page shows: the phone's section, then what was logged here and is not applied yet, in the order it was made. */
+    fun view(section: BodySection?, edits: List<BodyEdit>): BodySection? {
+        if (section == null) return null
+        var weights = section.weights
+        var fields = section.fields
+        for (e in edits) {
+            if (e.kind == "weight") {
+                weights = (weights.filter { it.d != e.d } + WeightPoint(e.d, e.value)).sortedByDescending { it.d }.take(30)
+            } else {
+                fields = fields.map { if (it.key == e.key && (it.d == null || it.d <= e.d)) it.copy(value = e.value, d = e.d) else it }
+            }
+        }
+        return section.copy(weights = weights, fields = fields)
+    }
+
+    /** The change from the weigh-in before the latest (null with one). */
+    fun delta(weights: List<WeightPoint>): Double? = if (weights.size < 2) null else Math.round((weights[0].w - weights[1].w) * 10) / 10.0
+}
+

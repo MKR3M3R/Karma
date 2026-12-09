@@ -27,6 +27,8 @@ import androidx.compose.ui.unit.sp
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.items
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
+import androidx.wear.compose.material3.Text
+import ch.duartesantos.opengym.wear.BodyCore
 import ch.duartesantos.opengym.wear.Hex
 import ch.duartesantos.opengym.wear.Hub
 import ch.duartesantos.opengym.wear.R
@@ -43,6 +45,7 @@ fun HubScreen(hub: Hub) {
     when (hub) {
         Hub.MENU -> MenuScreen()
         Hub.SETTINGS -> SettingsScreen()
+        Hub.BODY -> BodyScreen()
     }
 }
 
@@ -60,6 +63,7 @@ private fun HubList(content: androidx.wear.compose.foundation.lazy.TransformingL
 @Composable
 private fun MenuScreen() {
     HubList {
+        item { RowButton(stringResource(R.string.measurements), Modifier.fillMaxWidth(), icon = G.HEART) { WearStore.hub.value = Hub.BODY } }
         item { RowButton(stringResource(R.string.settings), Modifier.fillMaxWidth(), icon = G.CROWN) { WearStore.hub.value = Hub.SETTINGS } }
         item { RowButton(stringResource(R.string.back), Modifier.fillMaxWidth(), icon = G.BACK) { WearStore.hub.value = null } }
     }
@@ -134,6 +138,63 @@ private fun SettingsScreen() {
             item {
                 val name = section.langs.firstOrNull { it.getOrNull(0) == v("lang") }?.getOrNull(1) ?: v("lang")
                 RowButton(name, Modifier.fillMaxWidth(), lines = 1) { picker = "lang" }
+            }
+        }
+        item { RowButton(stringResource(R.string.back), Modifier.fillMaxWidth(), icon = G.BACK) { WearStore.hub.value = Hub.MENU } }
+    }
+}
+
+/**
+ * Body: the weight with its change and goal, a button to log one, the last weigh-ins, and the measurements the phone
+ * tracks, each a tap to log today's value. What is logged here shows at once and goes to the phone when it can.
+ */
+@Composable
+private fun BodyScreen() {
+    val extras by WearStore.extras.collectAsState()
+    val s by WearStore.state.collectAsState()
+    val body = BodyCore.view(extras?.body, s.bodyEdits)
+    var typing by remember { mutableStateOf<String?>(null) }   // "weight" or a field's key
+    val accent = LocalAccent.current.accent
+    typing?.let { which ->
+        BackHandler { typing = null }
+        if (which == "weight") {
+            val kg = (body?.unit ?: "kg") == "kg"
+            KeypadView(decimals = 1, unit = body?.unit ?: "kg", range = (if (kg) 20.0 else 40.0)..(if (kg) 400.0 else 900.0),
+                start = body?.weights?.firstOrNull()?.w ?: 0.0, onSave = { WearStore.logWeight(it); typing = null }, onClose = { typing = null })
+        } else {
+            val f = body?.fields?.firstOrNull { it.key == which }
+            KeypadView(decimals = 1, unit = f?.unit, range = 0.0..(if (f?.unit == "%") 100.0 else 400.0), start = f?.value ?: 0.0,
+                onSave = { WearStore.logMeasure(which, it); typing = null }, onClose = { typing = null })
+        }
+        return
+    }
+    HubList {
+        if (body == null) {
+            item { Quiet(stringResource(R.string.not_synced), 13.sp, lines = 2) }
+            item { Quiet(stringResource(R.string.open_phone_once), 12.sp, lines = 4) }
+        } else {
+            val latest = body.weights.firstOrNull()
+            item {
+                Quiet(stringResource(R.string.body_weight), 12.sp, lines = 1)
+            }
+            item {
+                Text(if (latest != null) "${ch.duartesantos.opengym.wear.formatNumber(latest.w)} ${body.unit}" else "-",
+                    style = Og.Number, fontSize = 28.sp, color = accent)
+            }
+            item {
+                val delta = BodyCore.delta(body.weights)
+                val line = listOfNotNull(
+                    delta?.let { (if (it > 0) "+" else "") + ch.duartesantos.opengym.wear.formatNumber(it) },
+                    body.target?.let { "-> " + ch.duartesantos.opengym.wear.formatNumber(it) },
+                ).joinToString("   ")
+                if (line.isNotEmpty()) Quiet(line, 13.sp, lines = 1)
+            }
+            item { PrimaryButton(stringResource(R.string.body_weight), Modifier.fillMaxWidth(), icon = G.PLUS) { typing = "weight" } }
+            items(body.weights.take(5)) { p -> Quiet("${p.d.takeLast(5)}  ${ch.duartesantos.opengym.wear.formatNumber(p.w)} ${body.unit}", 12.sp, lines = 1) }
+            if (body.fields.isNotEmpty()) item { Quiet(stringResource(R.string.measurements), 12.sp, lines = 1) }
+            items(body.fields) { f ->
+                RowButton(f.label + "  " + (f.value?.let { ch.duartesantos.opengym.wear.formatNumber(it) + " " + f.unit } ?: "-"),
+                    Modifier.fillMaxWidth(), lines = 2) { typing = f.key }
             }
         }
         item { RowButton(stringResource(R.string.back), Modifier.fillMaxWidth(), icon = G.BACK) { WearStore.hub.value = Hub.MENU } }

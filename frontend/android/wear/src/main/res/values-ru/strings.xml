@@ -50,6 +50,7 @@
     <string name="less">Меньше</string>
     <string name="log_on_phone">Это записывается на телефоне.</string>
     <string name="max">макс.</string>
+    <string name="measurements">Замеры</string>
     <string name="media_louder">Громче</string>
     <string name="media_next">Следующий трек</string>
     <string name="media_now_playing">Сейчас играет</string>

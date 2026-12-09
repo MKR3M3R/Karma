@@ -41,7 +41,7 @@ import { getState as animPacks } from './anim-packs.js'
 import { getLang, baseLang, onLangChange, t } from './i18n.js'
 import { loadOf, MUSCLES, MUSCLE_NAME } from './muscles.js'
 import { modeOf, setLabel, lastEntryFor, effectiveRoutineIds, isBw, isPerSide, EFFORT, effortOf } from './history.js'
-import { buildExtras, fitExtras, settingChange } from './watch-extras.js'
+import { buildExtras, fitExtras, settingChange, logWatchMeasure } from './watch-extras.js'
 import { isWarmupRow, isSideSet, syncSideAggregate, isDropSet, isFailureSet, setType } from './workout-model.js'
 import { bestSetFor } from './exercise-history.js'
 import { weightIncrement } from './progression.js'
@@ -733,6 +733,7 @@ function claim (ev) {
  *   setHr   { wid, exId, entryIdx, setIdx, hr?, restHr? }   heart rate on a set (lib/heart-rate.js)
  *   addSet / removeSet { wid, sid, ... }  the Wear OS set menu (addWatchSet, removeWatchSet)
  *   setKind { wid, sid, warmup?, drop?, failure? }   the set menu's kind (setWatchKind)
+ *   measure { key, value, at }       a body measurement (watch-extras.js logWatchMeasure)
  *   setting { key, value }           the watch's settings page (watch-extras.js settingChange)
  *
  * A tick for a workout already saved (finished on the phone while the watch was away) is written
@@ -854,6 +855,10 @@ function applyEach (events, getState, now = Date.now()) {
           if (!appHandlers?.profile) break
           appHandlers.profile(ch.profile)
         }
+      } else if (ev.type === 'measure') {
+        // A body measurement logged on the watch (Wear OS): into that day's check-in, as the phone's own form does.
+        if (!appHandlers?.edit) break
+        appHandlers.edit(s => logWatchMeasure(s, ev))
       } else if (ev.type === 'weighIn') {
         // The weigh-in the watch asks for before a workout it starts: a body weight entry on its
         // day, as the phone's own check-in makes one (today's replaces today's).
