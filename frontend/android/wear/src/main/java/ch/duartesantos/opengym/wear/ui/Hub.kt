@@ -47,7 +47,7 @@ fun HubScreen(hub: Hub) {
 }
 
 @Composable
-private fun HubList(content: androidx.wear.compose.foundation.lazy.TransformingLazyListScope.() -> Unit) {
+private fun HubList(content: androidx.wear.compose.foundation.lazy.TransformingLazyColumnScope.() -> Unit) {
     val list = rememberTransformingLazyColumnState()
     TransformingLazyColumn(
         state = list, modifier = Modifier.fillMaxSize(),
