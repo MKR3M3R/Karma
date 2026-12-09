@@ -97,9 +97,27 @@ versions by @cubetes): one design on every wrist. The rules live in `WatchLogic.
   larger, and builds with MP4 animations send the still only: only 180 px leaves the package. It moves only
   on screen, holds one frame in Always On, and goes with the stills when the workout ends.
 
-Still not on Wear OS: calories saved to Health Connect (#724, #1173; the watch shows them),
-marking a set as warm-up, failure or drop and adding or removing sets from the watch (#1185),
-and a Settings page on the watch (the phone's settings apply). #1173 and #1185 are planned for 1.4.6.
+Beyond the workout, a **More** button on the start screen opens these pages (the phone's data, in
+the phone's language; what you log on the watch reaches the phone and the other way round):
+
+- **Settings**: language, accent, haptics, crown and which pieces to show. They are the phone's
+  settings: changing the language or the accent on the watch changes the whole app.
+- **Body**: weigh in and log a measurement, with the recent history as text.
+- **Diary**: a quick day note (sick, travelling, rest day, injured) and one line of text.
+- **Food**: today's calories against the target, macros, water in 250 ml steps, quick add and recent
+  foods into a meal slot.
+- **Mobility**: pick a routine and run it step by step (left and right sides included); it logs a
+  mobility session on the phone.
+- **Progress**: goals with this week against the target and the last eight weeks, and what 7, 30 and
+  90 days hold. Read only: goals are set on the phone.
+
+In the workout, long press the exercise name for the set menu: add a set, remove the current one,
+mark it drop or to failure.
+
+Still not on Wear OS: calories saved to Health Connect (#724, #1173; the watch shows them).
+Not tested on a physical watch yet: the diary line (it uses the system text input) and the haptics
+of the new pages. The mobility run lives in memory, so leaving the page drops a run that is not
+finished. Timestamps follow the phone's day, so a watch in another time zone logs into the phone's day.
 
 ### Screenshots
 
@@ -161,9 +179,9 @@ If it does not connect:
 
 - "Your watch is here, Karma isn't on it yet" although it is installed: the two apps are from
   different sources (different keys). Install the matching one.
-- "Not synced yet" on the watch: open openGym on the phone once. The routines come with the first snapshot.
+- "Not synced yet" on the watch: open Karma on the phone once. The routines come with the first snapshot.
 - Sets arrive only when the phone app is opened: the phone keeps the app from running in the
-  background (Samsung: Settings → Apps → openGym → Battery → Unrestricted, and take it off "Deep
+  background (Samsung: Settings → Apps → Karma → Battery → Unrestricted, and take it off "Deep
   sleeping apps"). Nothing is lost either way: the sets wait on the watch and in the Data Layer.
 - No heart rate, or no rest buzz with the screen off: allow the sensor permission the watch asks
   for at the first workout. Without it the workout service may not run in the background.
@@ -179,6 +197,7 @@ path: it only lets Android in as a platform with a watch link.
 | --- | --- | --- | --- |
 | `/opengym/snapshot` | data item | phone → watch | `snapshot` (buildSnapshot's JSON, plus `streak`), `at` |
 | `/opengym/event/<id>` | data item | watch → phone | `event` (one event's JSON), `seq` (order) |
+| `/opengym/extras` | data item | phone → watch | `extras` (lib/watch-extras.js, at most 60,000 characters): settings, body, journal, food, mobility, progress |
 | `/opengym/open` | message | phone → watch | a workout started on the phone: show it |
 
 Events are data items, so the Data Layer keeps them while the phone is asleep or away, the way
@@ -190,6 +209,14 @@ hours and after an update), which is what "Last heard from the watch" in the pho
 queue file (even with the app closed), then deletes the item; the page drains the queue, applies
 each event once by its id and acknowledges it (`WatchEventQueue.java`). Capabilities:
 `opengym_phone` (phone app) and `opengym_wear` (watch app) let each side find the other.
+
+The snapshot stays under 48 KB, so the pages above travel in `extras`, a second data item that is
+only sent from the Android build with Play services. If it is too big, whole sections are dropped
+(never the settings). Watch to phone, besides the workout events, there are `setKind`, `setting`,
+`measure`, `dayNote`, `meal`, `water` and `mobility`. Each is applied once by its id (or sets an
+absolute value, like the water total), and the watch keeps its own edits on top of every snapshot and
+extras it receives until the phone acknowledges the event, so an older snapshot never undoes a change
+made on the watch.
 
 Without Google Play services or without the watch app, `status()` says "no watch" and the page
 sends nothing: the phone behaves as before.
