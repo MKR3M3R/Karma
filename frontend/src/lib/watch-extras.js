@@ -15,6 +15,10 @@ import { nt } from './nutrition-ui.js'
 import { mobilityRoutinesOf, mobilitySessionsOf, mobilityTotals, doseOf, routineMinutes, withMobilitySession, readMobilitySession } from './mobility.js'
 import { mobilityExercise, mobilityText } from './mobility-library.js'
 import { getLang } from './i18n-core.js'
+import { goalsOf, goalProgress, rangeSummary, rangeFrom } from './goals.js'
+import { gt } from './goals-ui.js'
+import { exerciseNameText } from './format.js'
+import { EXIDX } from './exercises.js'
 import { t } from './i18n.js'
 import {
   enabledMeasurementFields, latestMeasurement, lengthUnitOf, measurementUnit, toMeasurementDisplay, fromMeasurementDisplay,
@@ -239,9 +243,34 @@ export function logWatchMobility (S, ev, now = Date.now()) {
   return true
 }
 
+const MAX_GOALS = 8
+
+/**
+ * The progress section: the person's goals worked out by the phone (goalProgress: this week against the target, the last
+ * eight weeks, or a lift's estimate against its target), and what the last 7, 30 and 90 days hold (rangeSummary). Goals
+ * are set on the phone; the watch only shows them. The words are the phone's, in its language.
+ */
+export function progressSection (S, today = todayISO()) {
+  const goals = goalsOf(S).slice(0, MAX_GOALS).map(g => {
+    const p = goalProgress(S, g, today)
+    const title = g.type === 'lift' ? (EXIDX[g.exId] ? exerciseNameText(EXIDX[g.exId]) : g.exId) : gt('type_' + g.type)
+    return p.kind === 'lift'
+      ? { id: g.id, title: String(title).slice(0, 40), kind: 'lift', pct: Math.round(p.pct), reached: !!p.reached, current: p.current, target: p.target, unit: p.unit }
+      : { id: g.id, title: String(title).slice(0, 40), kind: 'week', pct: Math.round(p.pct), reached: !!p.reached, done: p.done, target: p.target, weeks: p.weeks.map(w => w.count) }
+  })
+  const ranges = ['7d', '30d', '90d'].map(r => {
+    const x = rangeSummary(S, rangeFrom(r, today), today)
+    return { r, workouts: x.workouts, mobility: x.mobilitySessions, minutes: x.mobilityMinutes, food: x.foodDays, weight: x.weight ? x.weight.change : null }
+  })
+  return {
+    goals, ranges,
+    labels: { workouts: gt('workouts'), mobility: gt('mobilitySessions'), minutes: gt('mobilityMinutes'), food: gt('foodDays'), weight: gt('weight'), reached: gt('reached') },
+  }
+}
+
 /** Every section the phone has for the watch. `now` is the phone's clock, for the watch's ages. */
 export function buildExtras (S, now = Date.now(), prefs = readWatchPrefs()) {
-  return { v: EXTRAS_V, now, settings: settingsSection(S, prefs), body: bodySection(S), journal: journalSection(S), food: foodSection(S), mobility: mobilitySection(S) }
+  return { v: EXTRAS_V, now, settings: settingsSection(S, prefs), body: bodySection(S), journal: journalSection(S), food: foodSection(S), mobility: mobilitySection(S), progress: progressSection(S) }
 }
 
 /** The JSON that goes, under the cap: the sections that do not fit go whole, the last added first. */

@@ -20,6 +20,7 @@ data class Extras(
     val journal: JournalSection? = null,
     val food: FoodSection? = null,
     val mobility: MobilitySection? = null,
+    val progress: ProgressSection? = null,
 ) {
     companion object {
         fun parse(json: String): Extras? = try { WireJson.decodeFromString(serializer(), json) } catch (_: Exception) { null }
@@ -150,7 +151,7 @@ object SettingsCore {
 }
 
 /** The screens behind the start screen's "More": a menu of the areas, and each area. */
-enum class Hub { MENU, SETTINGS, BODY, DIARY, FOOD, MOBILITY }
+enum class Hub { MENU, SETTINGS, BODY, DIARY, FOOD, MOBILITY, PROGRESS }
 
 /** The body section (lib/watch-extras.js bodySection): weigh-ins newest first, the goal, the latest of each measurement. */
 @Serializable
@@ -442,5 +443,48 @@ object MobilityCore {
             week = week.copy(days = Math.max(week.days, Math.min(7, days))),
             recent = (edits.reversed().map { MobRecent(it.d, it.min, it.name) } + section.recent).take(5),
         )
+    }
+}
+
+/** The progress section (lib/watch-extras.js progressSection): goals as the phone works them out, and the last 7, 30 and 90 days. Read only. */
+@Serializable
+data class ProgressSection(
+    val goals: List<GoalView> = emptyList(),
+    val ranges: List<RangeView> = emptyList(),
+    val labels: ProgressLabels = ProgressLabels(),
+)
+
+@Serializable
+data class GoalView(
+    val id: String, val title: String = "", val kind: String = "week", val pct: Int = 0, val reached: Boolean = false,
+    val done: Int? = null, val target: Double = 0.0, val weeks: List<Int> = emptyList(), val current: Double? = null, val unit: String? = null,
+)
+
+@Serializable
+data class RangeView(val r: String, val workouts: Int = 0, val mobility: Int = 0, val minutes: Int = 0, val food: Int = 0, val weight: Double? = null)
+
+@Serializable
+data class ProgressLabels(
+    val workouts: String = "Workouts", val mobility: String = "Mobility", val minutes: String = "min", val food: String = "Food",
+    val weight: String = "Weight", val reached: String = "Reached",
+)
+
+object ProgressCore {
+    /** "2 / 3" for a weekly goal, "92.5 / 100 kg" for a lift (a dash before the first estimate). */
+    fun line(g: GoalView): String = if (g.kind == "lift")
+        (g.current?.let { formatNumber(it) } ?: "-") + " / " + formatNumber(g.target) + (g.unit?.let { " $it" } ?: "")
+    else (g.done ?: 0).toString() + " / " + formatNumber(g.target)
+
+    /** The last eight weeks as a row of marks: the week's count against the target (full, part, none). */
+    fun bars(g: GoalView): String = g.weeks.joinToString("") { c ->
+        if (g.target <= 0) "." else if (c >= g.target) "#" else if (c > 0) "+" else "."
+    }
+
+    /** The range's rows worth showing: only the counts that are not zero, in the phone's words. */
+    fun rows(r: RangeView, l: ProgressLabels): List<Pair<String, String>> = buildList {
+        if (r.workouts > 0) add(l.workouts to r.workouts.toString())
+        if (r.mobility > 0) add(l.mobility to r.mobility.toString() + " / " + r.minutes + " " + l.minutes)
+        if (r.food > 0) add(l.food to r.food.toString())
+        r.weight?.let { add(l.weight to (if (it > 0) "+" else "") + formatNumber(it)) }
     }
 }

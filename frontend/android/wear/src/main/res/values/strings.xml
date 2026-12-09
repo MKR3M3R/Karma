@@ -90,6 +90,7 @@
     <string name="phone_away">Phone out of reach. Your sets wait here.</string>
     <string name="phone_out_of_reach">Phone out of reach</string>
     <string name="previous_set">Previous set</string>
+    <string name="progress">Progress</string>
     <string name="prs">PRs</string>
     <string name="quick_checkin">Quick check-in</string>
     <string name="quick_start">Quick start</string>

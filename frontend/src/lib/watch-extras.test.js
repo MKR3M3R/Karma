@@ -258,3 +258,27 @@ describe('logWatchMobility', () => {
     expect(Object.keys(S.mobilitySessions).length).toBe(2)
   })
 })
+
+import { progressSection } from './watch-extras.js'
+
+describe('the progress section', () => {
+  const SP = () => ({
+    unit: 'kg',
+    goals: { g1: { type: 'workouts', target: 3, from: '2026-11-01', _ts: 1 }, g2: { type: 'bogus', target: 1, from: '2026-11-01', _ts: 1 } },
+    workouts: [{ d: '2026-12-08', id: 'w1', name: 'A', entries: [] }, { d: '2026-12-02', id: 'w2', name: 'B', entries: [] }],
+    bodyweight: [{ d: '2026-12-01', w: 81 }, { d: '2026-12-08', w: 80.2 }],
+  })
+  it('works out each goal with the phone\'s own rules and sums the last 7, 30 and 90 days', () => {
+    const p = progressSection(SP(), '2026-12-09')
+    expect(p.goals.length).toBe(1)
+    expect(p.goals[0]).toMatchObject({ id: 'g1', kind: 'week', target: 3, reached: false })
+    expect(p.goals[0].weeks.length).toBe(8)
+    expect(p.goals[0].title).toBeTruthy()
+    expect(p.ranges.map(r => r.r)).toEqual(['7d', '30d', '90d'])
+    expect(p.ranges[0]).toMatchObject({ workouts: 1, weight: null })
+    expect(p.ranges[1]).toMatchObject({ workouts: 2, weight: -0.8 })
+    expect(p.labels.workouts).toBeTruthy()
+  })
+  it('copes with nothing', () => expect(progressSection({}, '2026-12-09')).toMatchObject({ goals: [], ranges: expect.any(Array) }))
+  it('stays small', () => expect(JSON.stringify(progressSection(SP(), '2026-12-09')).length).toBeLessThan(2500))
+})

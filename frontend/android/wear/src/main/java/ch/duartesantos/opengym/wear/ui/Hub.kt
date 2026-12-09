@@ -35,6 +35,7 @@ import androidx.wear.compose.material3.Text
 import ch.duartesantos.opengym.wear.BodyCore
 import ch.duartesantos.opengym.wear.FoodCore
 import ch.duartesantos.opengym.wear.MobilityCore
+import ch.duartesantos.opengym.wear.ProgressCore
 import ch.duartesantos.opengym.wear.PerHundred
 import ch.duartesantos.opengym.wear.RecentFood
 import ch.duartesantos.opengym.wear.Hex
@@ -58,6 +59,7 @@ fun HubScreen(hub: Hub) {
         Hub.DIARY -> DiaryScreen()
         Hub.FOOD -> FoodScreen()
         Hub.MOBILITY -> MobilityScreen()
+        Hub.PROGRESS -> ProgressScreen()
     }
 }
 
@@ -76,6 +78,7 @@ private fun HubList(content: androidx.wear.compose.foundation.lazy.TransformingL
 private fun MenuScreen() {
     HubList {
         item { RowButton(stringResource(R.string.measurements), Modifier.fillMaxWidth(), icon = G.HEART) { WearStore.hub.value = Hub.BODY } }
+        item { RowButton(stringResource(R.string.progress), Modifier.fillMaxWidth(), icon = G.UP) { WearStore.hub.value = Hub.PROGRESS } }
         item { RowButton(stringResource(R.string.mobility), Modifier.fillMaxWidth(), icon = G.PLAY) { WearStore.hub.value = Hub.MOBILITY } }
         item { RowButton(stringResource(R.string.calories), Modifier.fillMaxWidth(), icon = G.PLUS) { WearStore.hub.value = Hub.FOOD } }
         item { RowButton(stringResource(R.string.note), Modifier.fillMaxWidth(), icon = G.FLAG) { WearStore.hub.value = Hub.DIARY } }
@@ -407,6 +410,37 @@ private fun MobilityScreen() {
                 RowButton(rt.name + "  " + rt.min + " min", Modifier.fillMaxWidth(), icon = G.PLAY, lines = 2) { WearStore.startMobility(rt) }
             }
             if (mob.routines.isEmpty()) item { Quiet(stringResource(R.string.no_workout), 12.sp, lines = 2) }
+        }
+        item { RowButton(stringResource(R.string.back), Modifier.fillMaxWidth(), icon = G.BACK) { WearStore.hub.value = Hub.MENU } }
+    }
+}
+
+/** Progress: each goal with this week against its target and the last eight weeks, then what 7, 30 and 90 days hold. Read only: goals are set on the phone. */
+@Composable
+private fun ProgressScreen() {
+    val extras by WearStore.extras.collectAsState()
+    val p = extras?.progress
+    val accent = LocalAccent.current.accent
+    HubList {
+        if (p == null) {
+            item { Quiet(stringResource(R.string.not_synced), 13.sp, lines = 2) }
+            item { Quiet(stringResource(R.string.open_phone_once), 12.sp, lines = 4) }
+        } else {
+            items(p.goals) { g ->
+                androidx.compose.foundation.layout.Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Quiet(g.title, 12.sp, lines = 2)
+                    Text(ProgressCore.line(g) + if (g.reached) "  " + p.labels.reached else "", style = Og.Number, fontSize = 20.sp,
+                        color = if (g.reached) accent else Og.Text)
+                    if (g.kind == "week") Quiet(ProgressCore.bars(g), 12.sp, lines = 1)
+                }
+            }
+            items(p.ranges) { r ->
+                val rows = ProgressCore.rows(r, p.labels)
+                androidx.compose.foundation.layout.Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Quiet(r.r, 12.sp, lines = 1)
+                    for ((k, v) in rows) Quiet("$k  $v", 12.sp, lines = 1)
+                }
+            }
         }
         item { RowButton(stringResource(R.string.back), Modifier.fillMaxWidth(), icon = G.BACK) { WearStore.hub.value = Hub.MENU } }
     }

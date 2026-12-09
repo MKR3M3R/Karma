@@ -89,6 +89,7 @@
     <string name="phone_away">โทรศัพท์อยู่นอกระยะ เซ็ตของคุณรออยู่ที่นี่</string>
     <string name="phone_out_of_reach">โทรศัพท์อยู่นอกระยะ</string>
     <string name="previous_set">เซ็ตก่อนหน้า</string>
+    <string name="progress">ความก้าวหน้า</string>
     <string name="prs">สถิติใหม่</string>
     <string name="quick_checkin">เช็คอินด่วน</string>
     <string name="quick_start">เริ่มด่วน</string>
