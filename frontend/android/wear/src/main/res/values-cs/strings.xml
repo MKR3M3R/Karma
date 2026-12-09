@@ -3,6 +3,7 @@
 <resources>
     <string name="accent_color">Barva zvýraznění</string>
     <string name="add_birth_year">Přidej rok narození v aplikaci v telefonu</string>
+    <string name="add_note">Přidat poznámku</string>
     <string name="add_set">Přidat sérii</string>
     <string name="added_weight">Přidaná váha</string>
     <string name="all_done_q">Hotovo?</string>
@@ -18,6 +19,7 @@
     <string name="bodyweight">Vlastní váha</string>
     <string name="calories">Kalorie</string>
     <string name="cancel">Zrušit</string>
+    <string name="clear">Vymazat</string>
     <string name="complication_desc">Dosavadní série, nebo tvoje řada týdnů.</string>
     <string name="continue_workout">Pokračovat v tréninku</string>
     <string name="crown_hint">Otoč korunkou a změníš to.</string>
@@ -76,6 +78,7 @@
     <string name="none">Žádná</string>
     <string name="not_now">Teď ne</string>
     <string name="not_synced">Zatím nesynchronizováno</string>
+    <string name="note">Poznámka</string>
     <string name="notif_running">Trénink běží. Klepni a jsi zpátky.</string>
     <string name="off">Vypnuto</string>
     <string name="on">Zapnuto</string>

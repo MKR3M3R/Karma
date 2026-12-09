@@ -3,6 +3,7 @@
 <resources>
     <string name="accent_color">অ্যাকসেন্ট রং</string>
     <string name="add_birth_year">ফোন অ্যাপে জন্মসাল যোগ করুন</string>
+    <string name="add_note">নোট যোগ করুন</string>
     <string name="add_set">সেট যোগ করুন</string>
     <string name="added_weight">অতিরিক্ত ওজন</string>
     <string name="all_done_q">শেষ হয়েছে?</string>
@@ -18,6 +19,7 @@
     <string name="bodyweight">শরীরের ওজন</string>
     <string name="calories">ক্যালোরি</string>
     <string name="cancel">বাতিল</string>
+    <string name="clear">মুছুন</string>
     <string name="complication_desc">এখন পর্যন্ত আপনার সেট, বা আপনার স্ট্রিক।</string>
     <string name="continue_workout">ওয়ার্কআউট চালিয়ে যান</string>
     <string name="crown_hint">বদলাতে ক্রাউন ঘোরান।</string>
@@ -76,6 +78,7 @@
     <string name="none">কিছু না</string>
     <string name="not_now">এখন না</string>
     <string name="not_synced">এখনো সিঙ্ক হয়নি</string>
+    <string name="note">নোট</string>
     <string name="notif_running">ওয়ার্কআউট চলছে। ফিরে যেতে ট্যাপ করুন।</string>
     <string name="off">বন্ধ</string>
     <string name="on">চালু</string>

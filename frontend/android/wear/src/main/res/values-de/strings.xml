@@ -3,6 +3,7 @@
 <resources>
     <string name="accent_color">Akzentfarbe</string>
     <string name="add_birth_year">Geburtsjahr am Handy eintragen</string>
+    <string name="add_note">Notiz hinzufügen</string>
     <string name="add_set">Satz hinzufügen</string>
     <string name="added_weight">Zusatzgewicht</string>
     <string name="all_done_q">Alles erledigt?</string>
@@ -18,6 +19,7 @@
     <string name="bodyweight">Körpergewicht</string>
     <string name="calories">Kalorien</string>
     <string name="cancel">Abbrechen</string>
+    <string name="clear">Leeren</string>
     <string name="complication_desc">Deine Sätze bisher oder deine Serie.</string>
     <string name="continue_workout">Weitertrainieren</string>
     <string name="crown_hint">Dreh an der Krone, um es zu ändern.</string>
@@ -76,6 +78,7 @@
     <string name="none">Keine</string>
     <string name="not_now">Jetzt nicht</string>
     <string name="not_synced">Noch nicht synchronisiert</string>
+    <string name="note">Notiz</string>
     <string name="notif_running">Training läuft. Tippen und weiter geht’s.</string>
     <string name="off">Aus</string>
     <string name="on">An</string>

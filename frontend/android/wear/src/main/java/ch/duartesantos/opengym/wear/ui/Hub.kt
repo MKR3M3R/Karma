@@ -1,6 +1,10 @@
 package ch.duartesantos.opengym.wear.ui
 
+import android.app.RemoteInput
+import android.content.Intent
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -31,6 +35,7 @@ import androidx.wear.compose.material3.Text
 import ch.duartesantos.opengym.wear.BodyCore
 import ch.duartesantos.opengym.wear.Hex
 import ch.duartesantos.opengym.wear.Hub
+import ch.duartesantos.opengym.wear.JournalCore
 import ch.duartesantos.opengym.wear.R
 import ch.duartesantos.opengym.wear.SettingsCore
 import ch.duartesantos.opengym.wear.WearStore
@@ -46,6 +51,7 @@ fun HubScreen(hub: Hub) {
         Hub.MENU -> MenuScreen()
         Hub.SETTINGS -> SettingsScreen()
         Hub.BODY -> BodyScreen()
+        Hub.DIARY -> DiaryScreen()
     }
 }
 
@@ -64,6 +70,7 @@ private fun HubList(content: androidx.wear.compose.foundation.lazy.TransformingL
 private fun MenuScreen() {
     HubList {
         item { RowButton(stringResource(R.string.measurements), Modifier.fillMaxWidth(), icon = G.HEART) { WearStore.hub.value = Hub.BODY } }
+        item { RowButton(stringResource(R.string.note), Modifier.fillMaxWidth(), icon = G.FLAG) { WearStore.hub.value = Hub.DIARY } }
         item { RowButton(stringResource(R.string.settings), Modifier.fillMaxWidth(), icon = G.CROWN) { WearStore.hub.value = Hub.SETTINGS } }
         item { RowButton(stringResource(R.string.back), Modifier.fillMaxWidth(), icon = G.BACK) { WearStore.hub.value = null } }
     }
@@ -195,6 +202,59 @@ private fun BodyScreen() {
             items(body.fields) { f ->
                 RowButton(f.label + "  " + (f.value?.let { ch.duartesantos.opengym.wear.formatNumber(it) + " " + f.unit } ?: "-"),
                     Modifier.fillMaxWidth(), lines = 2) { typing = f.key }
+            }
+        }
+        item { RowButton(stringResource(R.string.back), Modifier.fillMaxWidth(), icon = G.BACK) { WearStore.hub.value = Hub.MENU } }
+    }
+}
+
+/**
+ * Diary: today's day note (the phone's quick picks and a line of your own) and the last notes. A pick is a tap, tapping
+ * the one that is set clears it; a line is typed or spoken with the watch's own input screen.
+ */
+@Composable
+private fun DiaryScreen() {
+    val extras by WearStore.extras.collectAsState()
+    val s by WearStore.state.collectAsState()
+    val j = JournalCore.view(extras?.journal, s.journalEdits)
+    val accent = LocalAccent.current.accent
+    val label = stringResource(R.string.add_note)
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        val text = try { r.data?.let { RemoteInput.getResultsFromIntent(it)?.getCharSequence("note")?.toString() } } catch (_: Exception) { null }
+        if (!text.isNullOrBlank()) WearStore.setDayNote(JournalCore.view(WearStore.extras.value?.journal, WearStore.state.value.journalEdits)?.note?.tag, text)
+    }
+    HubList {
+        if (j == null) {
+            item { Quiet(stringResource(R.string.not_synced), 13.sp, lines = 2) }
+            item { Quiet(stringResource(R.string.open_phone_once), 12.sp, lines = 4) }
+        } else {
+            val note = j.note
+            item { Quiet(stringResource(R.string.today), 12.sp, lines = 1) }
+            for (tag in j.tags) {
+                item {
+                    val on = note?.tag == tag.id
+                    RowButton(tag.label, Modifier.fillMaxWidth(), tint = if (on) accent else Og.Text, icon = if (on) G.CHECK else null, lines = 1) {
+                        WearStore.setDayNote(if (on) null else tag.id, note?.text)
+                    }
+                }
+            }
+            item {
+                RowButton(note?.text ?: label, Modifier.fillMaxWidth(), icon = G.PLUS, lines = 2) {
+                    try {
+                        val input = RemoteInput.Builder("note").setLabel(label).build()
+                        val intent = Intent("android.support.wearable.input.action.REMOTE_INPUT")
+                            .putExtra("android.support.wearable.input.extra.REMOTE_INPUTS", arrayOf(input))
+                        launcher.launch(intent)
+                    } catch (_: Exception) { /* no input screen on this watch: the quick picks still work */ }
+                }
+            }
+            if (note != null) item { RowButton(stringResource(R.string.clear), Modifier.fillMaxWidth(), tint = Og.Red, lines = 1) { WearStore.setDayNote(null, null) } }
+            val older = j.notes.filter { it.d != j.today }
+            for (n in older) {
+                item {
+                    val tagLabel = j.tags.firstOrNull { it.id == n.tag }?.label
+                    Quiet(n.d.takeLast(5) + "  " + listOfNotNull(tagLabel, n.text).joinToString(" · "), 12.sp, lines = 2)
+                }
             }
         }
         item { RowButton(stringResource(R.string.back), Modifier.fillMaxWidth(), icon = G.BACK) { WearStore.hub.value = Hub.MENU } }

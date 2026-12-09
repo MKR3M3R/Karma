@@ -3,6 +3,7 @@
 <resources>
     <string name="accent_color">Couleur d\'accent</string>
     <string name="add_birth_year">À régler sur le téléphone</string>
+    <string name="add_note">Ajouter une note</string>
     <string name="add_set">Ajouter une série</string>
     <string name="added_weight">Poids ajouté</string>
     <string name="all_done_q">Terminé ?</string>
@@ -18,6 +19,7 @@
     <string name="bodyweight">Poids du corps</string>
     <string name="calories">Calories</string>
     <string name="cancel">Annuler</string>
+    <string name="clear">Effacer</string>
     <string name="complication_desc">Tes séries faites, ou ta régularité.</string>
     <string name="continue_workout">Continuer la séance</string>
     <string name="crown_hint">Tourne la couronne pour le changer.</string>
@@ -76,6 +78,7 @@
     <string name="none">Aucun</string>
     <string name="not_now">Pas maintenant</string>
     <string name="not_synced">Pas encore synchronisé</string>
+    <string name="note">Note</string>
     <string name="notif_running">Séance en cours. Touche pour y revenir.</string>
     <string name="off">Non</string>
     <string name="on">Oui</string>

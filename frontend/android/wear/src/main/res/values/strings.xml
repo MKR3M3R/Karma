@@ -3,6 +3,7 @@
 <resources>
     <string name="accent_color">Accent color</string>
     <string name="add_birth_year">Add your birth year on the phone</string>
+    <string name="add_note">Add note</string>
     <string name="add_set">Add set</string>
     <string name="added_weight">Added weight</string>
     <string name="all_done_q">All done?</string>
@@ -19,6 +20,7 @@
     <string name="bodyweight">Bodyweight</string>
     <string name="calories">Calories</string>
     <string name="cancel">Cancel</string>
+    <string name="clear">Clear</string>
     <string name="complication_desc">Your sets so far, or your streak.</string>
     <string name="continue_workout">Continue workout</string>
     <string name="crown_hint">Turn the crown to change it.</string>
@@ -77,6 +79,7 @@
     <string name="none">None</string>
     <string name="not_now">Not now</string>
     <string name="not_synced">Not synced yet</string>
+    <string name="note">Note</string>
     <string name="notif_running">Workout running. Tap to jump back in.</string>
     <string name="off">Off</string>
     <string name="on">On</string>

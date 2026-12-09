@@ -3,6 +3,7 @@
 <resources>
     <string name="accent_color">Cor de destaque</string>
     <string name="add_birth_year">Ano de nascimento no celular</string>
+    <string name="add_note">Adicionar nota</string>
     <string name="add_set">Adicionar série</string>
     <string name="added_weight">Peso adicional</string>
     <string name="all_done_q">Terminou?</string>
@@ -18,6 +19,7 @@
     <string name="bodyweight">Peso corporal</string>
     <string name="calories">Calorias</string>
     <string name="cancel">Cancelar</string>
+    <string name="clear">Limpar</string>
     <string name="complication_desc">Suas séries até agora, ou sua sequência.</string>
     <string name="continue_workout">Continuar treino</string>
     <string name="crown_hint">Gire a coroa para mudar.</string>
@@ -76,6 +78,7 @@
     <string name="none">Nenhum</string>
     <string name="not_now">Agora não</string>
     <string name="not_synced">Ainda não sincronizado</string>
+    <string name="note">Nota</string>
     <string name="notif_running">Treino em andamento. Toque para voltar.</string>
     <string name="off">Não</string>
     <string name="on">Sim</string>

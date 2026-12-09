@@ -7,7 +7,9 @@
 import { ACCENTS, ACCENT_INK } from './format.js'
 import { LANGS } from './i18n-core.js'
 import { readWatchPrefs, SHOW_DEFAULTS } from './watch-settings.js'
-import { isoOf } from './format.js'
+import { isoOf, todayISO } from './format.js'
+import { DAY_NOTE_TAGS, DAY_NOTE_LABEL, readDayNote, dayNoteOf, canNoteDay, withDayNote } from './day-notes.js'
+import { NOTE_MAX } from './history.js'
 import { t } from './i18n.js'
 import {
   enabledMeasurementFields, latestMeasurement, lengthUnitOf, measurementUnit, toMeasurementDisplay, fromMeasurementDisplay,
@@ -95,9 +97,46 @@ export function logWatchMeasure (S, ev) {
   return true
 }
 
+const MAX_NOTES = 8
+
+/**
+ * The diary section: the quick picks for a day (in the phone's words), today's note, and the last notes on days
+ * (the day notes the phone keeps, lib/day-notes.js: "Sick", "Travelling", a line of your own).
+ */
+export function journalSection (S, today = todayISO()) {
+  const map = S?.dayNotes && typeof S.dayNotes === 'object' && !Array.isArray(S.dayNotes) ? S.dayNotes : {}
+  const notes = Object.keys(map).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().reverse()
+    .map(d => ({ d, n: readDayNote(map[d]) })).filter(x => x.n).slice(0, MAX_NOTES)
+    .map(({ d, n }) => ({ d, ...(n.tag ? { tag: n.tag } : {}), ...(n.text ? { text: n.text.slice(0, 120) } : {}) }))
+  const now = dayNoteOf(S, today)
+  return {
+    today,
+    tags: DAY_NOTE_TAGS.map(id => ({ id, label: t(DAY_NOTE_LABEL[id]) })),
+    note: now ? { ...(now.tag ? { tag: now.tag } : {}), ...(now.text ? { text: now.text.slice(0, 120) } : {}) } : null,
+    notes,
+  }
+}
+
+/**
+ * A day note from the watch ({ d, tag?, text? }; neither clears it): written as the phone's own sheet writes
+ * it (withDayNote, stamped so the sync keeps the later one). Only today and the days before, a known quick pick,
+ * text within the phone's limit. Returns whether the profile changed, so the same event twice changes nothing.
+ */
+export function setWatchDayNote (S, ev, now = Date.now()) {
+  if (!S || !canNoteDay(ev?.d, todayISO())) return false
+  const tag = ev.tag == null ? null : (DAY_NOTE_TAGS.includes(ev.tag) ? ev.tag : undefined)
+  if (tag === undefined) return false
+  const text = typeof ev.text === 'string' ? ev.text.trim().slice(0, NOTE_MAX) : ''
+  const had = dayNoteOf(S, ev.d)
+  const want = tag || text ? { tag, text } : null
+  if ((had?.tag || null) === (want?.tag || null) && (had?.text || '') === (want?.text || '')) return false
+  S.dayNotes = withDayNote(S.dayNotes, ev.d, want, now)
+  return true
+}
+
 /** Every section the phone has for the watch. `now` is the phone's clock, for the watch's ages. */
 export function buildExtras (S, now = Date.now(), prefs = readWatchPrefs()) {
-  return { v: EXTRAS_V, now, settings: settingsSection(S, prefs), body: bodySection(S) }
+  return { v: EXTRAS_V, now, settings: settingsSection(S, prefs), body: bodySection(S), journal: journalSection(S) }
 }
 
 /** The JSON that goes, under the cap: the sections that do not fit go whole, the last added first. */

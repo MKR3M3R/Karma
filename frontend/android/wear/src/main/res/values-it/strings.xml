@@ -3,6 +3,7 @@
 <resources>
     <string name="accent_color">Colore accento</string>
     <string name="add_birth_year">Aggiungi l’anno di nascita nell’app sul telefono</string>
+    <string name="add_note">Aggiungi nota</string>
     <string name="add_set">Aggiungi serie</string>
     <string name="added_weight">Peso aggiunto</string>
     <string name="all_done_q">Hai finito?</string>
@@ -18,6 +19,7 @@
     <string name="bodyweight">Corpo libero</string>
     <string name="calories">Calorie</string>
     <string name="cancel">Annulla</string>
+    <string name="clear">Cancella</string>
     <string name="complication_desc">Le serie fatte finora, o la tua costanza.</string>
     <string name="continue_workout">Continua allenamento</string>
     <string name="crown_hint">Ruota la corona per cambiarlo.</string>
@@ -76,6 +78,7 @@
     <string name="none">Nessuno</string>
     <string name="not_now">Non ora</string>
     <string name="not_synced">Non ancora sincronizzato</string>
+    <string name="note">Nota</string>
     <string name="notif_running">Allenamento in corso. Tocca per tornarci.</string>
     <string name="off">No</string>
     <string name="on">Sì</string>

@@ -3,6 +3,7 @@
 <resources>
     <string name="accent_color">Accentfarve</string>
     <string name="add_birth_year">Tilføj dit fødselsår i telefonappen</string>
+    <string name="add_note">Tilføj note</string>
     <string name="add_set">Tilføj sæt</string>
     <string name="added_weight">Ekstra vægt</string>
     <string name="all_done_q">Færdig?</string>
@@ -18,6 +19,7 @@
     <string name="bodyweight">Kropsvægt</string>
     <string name="calories">Kalorier</string>
     <string name="cancel">Annuller</string>
+    <string name="clear">Ryd</string>
     <string name="complication_desc">Dine sæt indtil nu, eller din streak.</string>
     <string name="continue_workout">Fortsæt passet</string>
     <string name="crown_hint">Drej på kronen for at ændre det.</string>
@@ -76,6 +78,7 @@
     <string name="none">Ingen</string>
     <string name="not_now">Ikke nu</string>
     <string name="not_synced">Ikke synkroniseret endnu</string>
+    <string name="note">Note</string>
     <string name="notif_running">Træning i gang. Tryk for at hoppe ind igen.</string>
     <string name="off">Fra</string>
     <string name="on">Til</string>

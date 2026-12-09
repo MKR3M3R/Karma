@@ -3,6 +3,7 @@
 <resources>
     <string name="accent_color">Kiemelő szín</string>
     <string name="add_birth_year">Add meg a születési éved a telefonos appban</string>
+    <string name="add_note">Jegyzet hozzáadása</string>
     <string name="add_set">Sorozat hozzáadása</string>
     <string name="added_weight">Plusz súly</string>
     <string name="all_done_q">Végeztél?</string>
@@ -18,6 +19,7 @@
     <string name="bodyweight">Testsúly</string>
     <string name="calories">Kalória</string>
     <string name="cancel">Mégse</string>
+    <string name="clear">Törlés</string>
     <string name="complication_desc">Az eddigi sorozataid vagy a heti sorozatod.</string>
     <string name="continue_workout">Edzés folytatása</string>
     <string name="crown_hint">Forgasd a koronát a módosításhoz.</string>
@@ -76,6 +78,7 @@
     <string name="none">Nincs</string>
     <string name="not_now">Most nem</string>
     <string name="not_synced">Még nincs szinkronizálva</string>
+    <string name="note">Megjegyzés</string>
     <string name="notif_running">Edzés folyamatban. Koppints a visszatéréshez.</string>
     <string name="off">Ki</string>
     <string name="on">Be</string>

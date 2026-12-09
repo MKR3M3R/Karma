@@ -3,6 +3,7 @@
 <resources>
     <string name="accent_color">एक्सेंट रंग</string>
     <string name="add_birth_year">फ़ोन ऐप में अपना जन्म वर्ष जोड़ें</string>
+    <string name="add_note">नोट जोड़ें</string>
     <string name="add_set">सेट जोड़ें</string>
     <string name="added_weight">अतिरिक्त वज़न</string>
     <string name="all_done_q">हो गया?</string>
@@ -18,6 +19,7 @@
     <string name="bodyweight">बॉडीवेट</string>
     <string name="calories">कैलोरी</string>
     <string name="cancel">रद्द करें</string>
+    <string name="clear">साफ़ करें</string>
     <string name="complication_desc">अब तक के सेट, या आपकी स्ट्रीक।</string>
     <string name="continue_workout">वर्कआउट जारी रखें</string>
     <string name="crown_hint">बदलने के लिए क्राउन घुमाएँ।</string>
@@ -76,6 +78,7 @@
     <string name="none">कोई नहीं</string>
     <string name="not_now">अभी नहीं</string>
     <string name="not_synced">अभी सिंक नहीं हुआ</string>
+    <string name="note">नोट</string>
     <string name="notif_running">वर्कआउट चल रहा है। वापस जाने के लिए टैप करें।</string>
     <string name="off">बंद</string>
     <string name="on">चालू</string>

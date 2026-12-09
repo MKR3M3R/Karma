@@ -17,6 +17,7 @@ data class Extras(
     val now: Long? = null,
     val settings: SettingsSection? = null,
     val body: BodySection? = null,
+    val journal: JournalSection? = null,
 ) {
     companion object {
         fun parse(json: String): Extras? = try { WireJson.decodeFromString(serializer(), json) } catch (_: Exception) { null }
@@ -147,7 +148,7 @@ object SettingsCore {
 }
 
 /** The screens behind the start screen's "More": a menu of the areas, and each area. */
-enum class Hub { MENU, SETTINGS, BODY }
+enum class Hub { MENU, SETTINGS, BODY, DIARY }
 
 /** The body section (lib/watch-extras.js bodySection): weigh-ins newest first, the goal, the latest of each measurement. */
 @Serializable
@@ -209,3 +210,57 @@ object BodyCore {
     fun delta(weights: List<WeightPoint>): Double? = if (weights.size < 2) null else Math.round((weights[0].w - weights[1].w) * 10) / 10.0
 }
 
+
+/** The diary section (lib/watch-extras.js journalSection): the phone's quick picks, today's day note, the last ones. */
+@Serializable
+data class JournalSection(
+    val today: String = "",
+    val tags: List<NoteTag> = emptyList(),
+    val note: DayNote? = null,
+    val notes: List<DatedNote> = emptyList(),
+)
+
+@Serializable
+data class NoteTag(val id: String, val label: String)
+
+@Serializable
+data class DayNote(val tag: String? = null, val text: String? = null)
+
+@Serializable
+data class DatedNote(val d: String, val tag: String? = null, val text: String? = null)
+
+/** A day note set here that the phone has not applied yet (SessionState.journalEdits): none of tag and text clears the day. */
+@Serializable
+data class JournalEdit(val d: String, val tag: String? = null, val text: String? = null, val eventId: String)
+
+object JournalCore {
+    const val MAX_EDITS = 20
+    const val TEXT_MAX = 200
+
+    /** A note for `d` (today or before): a quick pick, a line, both, or neither to clear it. Sent as the phone's day note. */
+    fun setNote(s0: SessionState, section: JournalSection?, d: String, tag: String?, text: String?, at: Double, id: String): Pair<SessionState, Event>? {
+        section ?: return null
+        if (tag != null && section.tags.none { it.id == tag }) return null
+        if (d.isEmpty() || d > section.today) return null
+        val line = text?.trim()?.take(TEXT_MAX)?.takeIf { it.isNotEmpty() }
+        val event = buildJsonObject {
+            put("id", id); put("type", "dayNote"); put("d", d); put("at", at.toLong())
+            if (tag != null) put("tag", tag)
+            if (line != null) put("text", line)
+        }
+        return s0.copy(journalEdits = (s0.journalEdits + JournalEdit(d, tag, line, id)).takeLast(MAX_EDITS)) to event
+    }
+
+    /** The phone's section with what was set here and is not applied yet laid over it, in order. */
+    fun view(section: JournalSection?, edits: List<JournalEdit>): JournalSection? {
+        section ?: return null
+        var notes = section.notes
+        var today = section.note
+        for (e in edits) {
+            val empty = e.tag == null && e.text == null
+            notes = notes.filter { it.d != e.d }.let { if (empty) it else (it + DatedNote(e.d, e.tag, e.text)).sortedByDescending { n -> n.d } }
+            if (e.d == section.today) today = if (empty) null else DayNote(e.tag, e.text)
+        }
+        return section.copy(note = today, notes = notes.take(8))
+    }
+}

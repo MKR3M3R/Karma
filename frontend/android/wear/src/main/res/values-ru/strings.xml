@@ -3,6 +3,7 @@
 <resources>
     <string name="accent_color">Акцентный цвет</string>
     <string name="add_birth_year">Укажи год рождения в приложении на телефоне</string>
+    <string name="add_note">Добавить заметку</string>
     <string name="add_set">Добавить подход</string>
     <string name="added_weight">Доп. вес</string>
     <string name="all_done_q">Тренировка окончена?</string>
@@ -18,6 +19,7 @@
     <string name="bodyweight">Собственный вес</string>
     <string name="calories">Калории</string>
     <string name="cancel">Отмена</string>
+    <string name="clear">Очистить</string>
     <string name="complication_desc">Подходы на сейчас или ваша серия недель.</string>
     <string name="continue_workout">Продолжить тренировку</string>
     <string name="crown_hint">Поверните колёсико, чтобы изменить.</string>
@@ -76,6 +78,7 @@
     <string name="none">Нет</string>
     <string name="not_now">Не сейчас</string>
     <string name="not_synced">Ещё не синхронизировано</string>
+    <string name="note">Заметка</string>
     <string name="notif_running">Тренировка идёт. Нажмите, чтобы вернуться.</string>
     <string name="off">Выкл</string>
     <string name="on">Вкл</string>

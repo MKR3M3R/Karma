@@ -3,6 +3,7 @@
 <resources>
     <string name="accent_color">Warna aksen</string>
     <string name="add_birth_year">Tambahkan tahun lahirmu di aplikasi ponsel</string>
+    <string name="add_note">Tambahkan catatan</string>
     <string name="add_set">Tambahkan set</string>
     <string name="added_weight">Beban tambahan</string>
     <string name="all_done_q">Sudah selesai?</string>
@@ -18,6 +19,7 @@
     <string name="bodyweight">Berat badan</string>
     <string name="calories">Kalori</string>
     <string name="cancel">Batal</string>
+    <string name="clear">Bersihkan</string>
     <string name="complication_desc">Set kamu sejauh ini, atau rentetanmu.</string>
     <string name="continue_workout">Lanjutkan latihan</string>
     <string name="crown_hint">Putar mahkota untuk mengubahnya.</string>
@@ -76,6 +78,7 @@
     <string name="none">Tidak ada</string>
     <string name="not_now">Tidak sekarang</string>
     <string name="not_synced">Belum disinkronkan</string>
+    <string name="note">Catatan</string>
     <string name="notif_running">Latihan berjalan. Ketuk untuk kembali.</string>
     <string name="off">Nonaktif</string>
     <string name="on">Aktif</string>

@@ -223,6 +223,14 @@ object WearStore {
         prefs.edit().putString("extras", json).apply()
     }
 
+    /** Today's day note from the diary page: a quick pick, a line, both, or neither to clear it. */
+    fun setDayNote(tag: String?, text: String?) {
+        val d = java.time.LocalDate.now().toString()
+        val (s1, event) = JournalCore.setNote(_state.value, _extras.value?.journal, d, tag, text, now().toDouble(), UUID.randomUUID().toString()) ?: return
+        PhoneLink.send(app, event)
+        commit(s1)
+    }
+
     /** A weight logged from the body page: the phone's weigh-in, shown here at once. */
     fun logWeight(w: Double) {
         val at = now()

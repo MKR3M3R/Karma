@@ -64,6 +64,8 @@ data class SessionState(
     val settingEdits: Map<String, SettingEdit> = emptyMap(),
     /** Weights and measurements logged here until the phone has applied them (BodyCore.view), by their event's id. */
     val bodyEdits: List<BodyEdit> = emptyList(),
+    /** Day notes set here until the phone has applied them (JournalCore.view), by their event's id. */
+    val journalEdits: List<JournalEdit> = emptyList(),
 )
 
 /** One set-menu change waiting for the phone. `op` is "add", "remove" or "kind". */
@@ -158,7 +160,7 @@ object SessionCore {
         // The phone applied the start: it had this workout, whatever its snapshot shows now.
         if (s.startedHere != null && s.startId != null && s.startId in acked) s = s.copy(startedHere = null, startId = null)
         // Ticks the phone applied: its copy of those sets is the one that counts from now on.
-        if (acked.isNotEmpty()) s = s.copy(pending = s.pending.filterValues { it.id == null || it.id !in acked }, edits = s.edits.filterKeys { it !in acked }, bodyEdits = s.bodyEdits.filter { it.eventId !in acked })
+        if (acked.isNotEmpty()) s = s.copy(pending = s.pending.filterValues { it.id == null || it.id !in acked }, edits = s.edits.filterKeys { it !in acked }, bodyEdits = s.bodyEdits.filter { it.eventId !in acked }, journalEdits = s.journalEdits.filter { it.eventId !in acked })
         val wid = s.workout?.id
         val droppedThere = wid != null && snap.discarded?.contains(wid) == true
         if (droppedThere && wid == s.startedHere) s = s.copy(startedHere = null)

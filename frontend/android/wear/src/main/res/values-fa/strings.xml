@@ -3,6 +3,7 @@
 <resources>
     <string name="accent_color">رنگ اصلی</string>
     <string name="add_birth_year">سال تولدت را در برنامهٔ گوشی اضافه کن</string>
+    <string name="add_note">یادداشت را اضافه کنید</string>
     <string name="add_set">افزودن ست</string>
     <string name="added_weight">وزن اضافه</string>
     <string name="all_done_q">تمام شد؟</string>
@@ -18,6 +19,7 @@
     <string name="bodyweight">وزن بدن</string>
     <string name="calories">کالری</string>
     <string name="cancel">لغو</string>
+    <string name="clear">پاک کردن</string>
     <string name="complication_desc">ست‌های تا الان، یا رکورد پیوسته‌ات.</string>
     <string name="continue_workout">ادامه تمرین</string>
     <string name="crown_hint">برای تغییر، تاج را بچرخان.</string>
@@ -76,6 +78,7 @@
     <string name="none">هیچ‌کدام</string>
     <string name="not_now">اکنون نه</string>
     <string name="not_synced">هنوز همگام نشده</string>
+    <string name="note">یادداشت</string>
     <string name="notif_running">تمرین در جریان است. برای برگشتن بزن.</string>
     <string name="off">خاموش</string>
     <string name="on">روشن</string>

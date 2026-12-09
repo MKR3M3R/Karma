@@ -3,6 +3,7 @@
 <resources>
     <string name="accent_color">Màu chủ đạo</string>
     <string name="add_birth_year">Thêm năm sinh trong ứng dụng trên điện thoại</string>
+    <string name="add_note">Thêm ghi chú</string>
     <string name="add_set">Thêm hiệp</string>
     <string name="added_weight">Tạ thêm</string>
     <string name="all_done_q">Xong chưa?</string>
@@ -18,6 +19,7 @@
     <string name="bodyweight">Thể trọng</string>
     <string name="calories">Calo</string>
     <string name="cancel">Hủy</string>
+    <string name="clear">Xóa</string>
     <string name="complication_desc">Số hiệp đến giờ, hoặc chuỗi tuần của bạn.</string>
     <string name="continue_workout">Tiếp tục buổi tập</string>
     <string name="crown_hint">Xoay núm để thay đổi.</string>
@@ -76,6 +78,7 @@
     <string name="none">Không</string>
     <string name="not_now">Để sau</string>
     <string name="not_synced">Chưa đồng bộ</string>
+    <string name="note">Ghi chú</string>
     <string name="notif_running">Đang tập. Chạm để quay lại.</string>
     <string name="off">Tắt</string>
     <string name="on">Bật</string>

@@ -3,6 +3,7 @@
 <resources>
     <string name="accent_color">强调色</string>
     <string name="add_birth_year">在手机应用中添加出生年份</string>
+    <string name="add_note">添加备注</string>
     <string name="add_set">加一组</string>
     <string name="added_weight">附加重量</string>
     <string name="all_done_q">练完了吗？</string>
@@ -18,6 +19,7 @@
     <string name="bodyweight">徒手动作</string>
     <string name="calories">卡路里</string>
     <string name="cancel">取消</string>
+    <string name="clear">清除</string>
     <string name="complication_desc">目前完成的组数，或你的连续周数。</string>
     <string name="continue_workout">继续训练</string>
     <string name="crown_hint">转动表冠来更改。</string>
@@ -76,6 +78,7 @@
     <string name="none">无</string>
     <string name="not_now">暂不</string>
     <string name="not_synced">尚未同步</string>
+    <string name="note">备注</string>
     <string name="notif_running">训练进行中。点按返回。</string>
     <string name="off">关</string>
     <string name="on">开</string>

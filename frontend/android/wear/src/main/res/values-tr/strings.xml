@@ -3,6 +3,7 @@
 <resources>
     <string name="accent_color">Vurgu rengi</string>
     <string name="add_birth_year">Doğum yılını telefon uygulamasında ekle</string>
+    <string name="add_note">Not ekle</string>
     <string name="add_set">Set ekle</string>
     <string name="added_weight">Ek ağırlık</string>
     <string name="all_done_q">Bitirdin mi?</string>
@@ -18,6 +19,7 @@
     <string name="bodyweight">Vücut ağırlığı</string>
     <string name="calories">Kalori</string>
     <string name="cancel">İptal</string>
+    <string name="clear">Temizle</string>
     <string name="complication_desc">Şimdiye kadarki setlerin ya da serin.</string>
     <string name="continue_workout">Antrenmana devam et</string>
     <string name="crown_hint">Değiştirmek için kronu çevir.</string>
@@ -76,6 +78,7 @@
     <string name="none">Yok</string>
     <string name="not_now">Şimdi değil</string>
     <string name="not_synced">Henüz eşitlenmedi</string>
+    <string name="note">Not</string>
     <string name="notif_running">Antrenman sürüyor. Geri dönmek için dokun.</string>
     <string name="off">Kapalı</string>
     <string name="on">Açık</string>

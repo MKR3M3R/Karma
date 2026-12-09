@@ -102,3 +102,41 @@ describe('logWatchMeasure', () => {
     expect(S.measurements.length).toBe(1)
   })
 })
+
+import { journalSection, setWatchDayNote } from './watch-extras.js'
+
+describe('the diary section', () => {
+  const S = { dayNotes: { '2026-12-08': { tag: 'sick', text: 'Flu', _ts: 1 }, '2026-12-01': { text: 'Away', _ts: 1 }, '2026-11-20': { _ts: 5 } } }
+  it('lists the quick picks, today\'s note, and the last notes, newest first, without cleared ones', () => {
+    const j = journalSection(S, '2026-12-09')
+    expect(j.tags.map(x => x.id)).toEqual(['sick', 'travel', 'rest', 'injured'])
+    expect(j.note).toBeNull()
+    expect(j.notes).toEqual([{ d: '2026-12-08', tag: 'sick', text: 'Flu' }, { d: '2026-12-01', text: 'Away' }])
+    expect(journalSection(S, '2026-12-08').note).toEqual({ tag: 'sick', text: 'Flu' })
+  })
+  it('copes with no notes at all', () => expect(journalSection({}, '2026-12-09')).toMatchObject({ note: null, notes: [] }))
+})
+
+describe('setWatchDayNote', () => {
+  const today = () => new Date().toISOString().slice(0, 10)
+  it('sets a quick pick, a line, changes it, and clears it, once each', () => {
+    const S = {}
+    const d = new Date(); const iso = [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-')
+    expect(setWatchDayNote(S, { d: iso, tag: 'rest' }, 10)).toBe(true)
+    expect(S.dayNotes[iso]).toEqual({ tag: 'rest', _ts: 10 })
+    expect(setWatchDayNote(S, { d: iso, tag: 'rest' }, 11)).toBe(false)
+    expect(setWatchDayNote(S, { d: iso, tag: 'rest', text: ' Deload ' }, 12)).toBe(true)
+    expect(S.dayNotes[iso]).toEqual({ tag: 'rest', text: 'Deload', _ts: 12 })
+    expect(setWatchDayNote(S, { d: iso }, 13)).toBe(true)
+    expect(S.dayNotes[iso]).toEqual({ _ts: 13 })
+    expect(setWatchDayNote(S, { d: iso }, 14)).toBe(false)
+    expect(today()).toBeTruthy()
+  })
+  it('refuses a future day, an unknown pick, a bad date', () => {
+    const S = {}
+    for (const ev of [{ d: '2999-01-01', tag: 'sick' }, { d: '2026-12-01', tag: 'party' }, { d: 'x', tag: 'sick' }, null, {}]) {
+      expect(setWatchDayNote(S, ev)).toBe(false)
+    }
+    expect(S.dayNotes).toBeUndefined()
+  })
+})
