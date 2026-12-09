@@ -210,3 +210,51 @@ describe('logWatchMeal and setWatchWater', () => {
     }
   })
 })
+
+import { mobilitySection, logWatchMobility } from './watch-extras.js'
+
+const SM = () => ({
+  mobilityRoutines: {
+    r1: { name: 'Morning', items: [{ id: 'mob-neck-rotations' }, { name: 'My stretch', sec: 45, sets: 2 }], _ts: 1 },
+    r2: { name: 'Empty', items: [], _ts: 1 },
+    r3: { _ts: 4 },
+  },
+  mobilitySessions: { s1: { d: '2026-12-08', min: 12, items: [{ name: 'x', done: true }], routineName: 'Morning', _ts: 2 }, s0: { d: '2026-11-01', min: 5, items: [], _ts: 1 } },
+})
+
+describe('the mobility section', () => {
+  it('lists usable routines with each dose worked out, the week, and the last sessions', () => {
+    const m = mobilitySection(SM(), '2026-12-09', 'en')
+    expect(m.routines.map(r => r.name)).toEqual(['Morning'])
+    expect(m.routines[0].min).toBeGreaterThan(0)
+    expect(m.routines[0].items[0]).toMatchObject({ id: 'mob-neck-rotations', name: 'Neck rotations', reps: 8, sets: 1, sides: true })
+    expect(m.routines[0].items[1]).toMatchObject({ name: 'My stretch', sec: 45, sets: 2, sides: false })
+    expect(m.week).toEqual({ sessions: 1, days: 1, minutes: 12 })
+    expect(m.recent[0]).toEqual({ d: '2026-12-08', min: 12, name: 'Morning' })
+  })
+  it('names exercises in the phone\'s language when it has it', () => {
+    const pt = mobilitySection(SM(), '2026-12-09', 'pt')
+    expect(pt.routines[0].items[0].name).not.toBe('')
+  })
+  it('copes with nothing', () => expect(mobilitySection({}, '2026-12-09')).toMatchObject({ routines: [], recent: [] }))
+})
+
+describe('logWatchMobility', () => {
+  const ev = (over = {}) => ({ id: 'ev-9', d: '2026-12-09', min: 11, routineId: 'r1', routineName: 'Morning', items: [{ id: 'mob-neck-rotations', reps: 8, done: true }, { name: 'My stretch', sec: 45, sets: 2, done: false }], ...over })
+  it('saves one session per event, with what was done and what was skipped', () => {
+    const S = SM()
+    expect(logWatchMobility(S, ev(), 77)).toBe(true)
+    const s = S.mobilitySessions['wmob-ev-9']
+    expect(s).toMatchObject({ d: '2026-12-09', min: 11, routineName: 'Morning', _ts: 77 })
+    expect(s.items.map(i => i.done)).toEqual([true, false])
+    expect(logWatchMobility(S, ev(), 78)).toBe(false)
+    expect(Object.keys(S.mobilitySessions).length).toBe(3)
+  })
+  it('refuses a future day, no time, nothing done, no id', () => {
+    const S = SM()
+    for (const e of [ev({ d: '2999-01-01' }), ev({ min: 0 }), ev({ items: [{ name: 'a', done: false }] }), ev({ id: undefined }), null]) {
+      expect(logWatchMobility(S, e)).toBe(false)
+    }
+    expect(Object.keys(S.mobilitySessions).length).toBe(2)
+  })
+})

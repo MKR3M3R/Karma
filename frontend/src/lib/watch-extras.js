@@ -12,6 +12,9 @@ import { DAY_NOTE_TAGS, DAY_NOTE_LABEL, readDayNote, dayNoteOf, canNoteDay, with
 import { NOTE_MAX } from './history.js'
 import { SLOTS, mealsOf, dayOf, profileOf, readItem, withMeal, waterOf, withWater, MAX_WATER_ML } from './nutrition.js'
 import { nt } from './nutrition-ui.js'
+import { mobilityRoutinesOf, mobilitySessionsOf, mobilityTotals, doseOf, routineMinutes, withMobilitySession, readMobilitySession } from './mobility.js'
+import { mobilityExercise, mobilityText } from './mobility-library.js'
+import { getLang } from './i18n-core.js'
 import { t } from './i18n.js'
 import {
   enabledMeasurementFields, latestMeasurement, lengthUnitOf, measurementUnit, toMeasurementDisplay, fromMeasurementDisplay,
@@ -196,9 +199,49 @@ export function setWatchWater (S, ev, now = Date.now()) {
   return true
 }
 
+const MAX_ROUTINES = 8
+const MAX_ROUTINE_ITEMS = 15
+
+const addDaysISO = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10) }
+
+/**
+ * The mobility section: the person's routines with each exercise's dose worked out as the phone works it out
+ * (doseOf, routineMinutes) and its name in the phone's language, the week so far, and the last sessions. The
+ * watch runs a routine step by step and logs it back as one session (logWatchMobility).
+ */
+export function mobilitySection (S, today = todayISO(), lang = getLang()) {
+  const routines = mobilityRoutinesOf(S).slice(0, MAX_ROUTINES).map(r => ({
+    id: r.id, name: r.name.slice(0, 40), min: routineMinutes(r.items),
+    items: r.items.slice(0, MAX_ROUTINE_ITEMS).map(i => {
+      const dose = doseOf(i)
+      const ex = i.id ? mobilityExercise(i.id) : null
+      return { ...(i.id ? { id: i.id } : {}), name: (ex ? mobilityText(ex, lang).name : i.name).slice(0, 40), ...(dose.sec ? { sec: dose.sec } : { reps: dose.reps }), sets: dose.sets, sides: dose.sides }
+    }),
+  }))
+  const week = mobilityTotals(S, addDaysISO(today, -6), today)
+  const recent = mobilitySessionsOf(S).slice(0, 5).map(x => ({ d: x.d, min: x.min, ...(x.routineName ? { name: x.routineName.slice(0, 40) } : {}) }))
+  return { routines, week: { sessions: week.sessions, days: week.days, minutes: week.minutes }, recent }
+}
+
+/**
+ * A mobility session the watch ran ({ d, min, routineId?, routineName?, items: [{ id | name, sec | reps, sets, done }] }),
+ * saved as the phone's own session (withMobilitySession), once per event, today or earlier. The phone's reading
+ * (readMobilitySession) decides what is valid: at least a minute, items it knows. Returns whether the profile changed.
+ */
+export function logWatchMobility (S, ev, now = Date.now()) {
+  if (!S || typeof ev?.id !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(String(ev.d || '')) || ev.d > todayISO()) return false
+  const session = readMobilitySession({ d: ev.d, min: ev.min, items: ev.items, routineId: ev.routineId, routineName: ev.routineName, effort: ev.effort })
+  if (!session || !session.items.some(i => i.done)) return false
+  const id = 'wmob-' + ev.id.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40)
+  const map = S.mobilitySessions && typeof S.mobilitySessions === 'object' && !Array.isArray(S.mobilitySessions) ? S.mobilitySessions : {}
+  if (map[id]) return false
+  S.mobilitySessions = withMobilitySession(map, id, session, now)
+  return true
+}
+
 /** Every section the phone has for the watch. `now` is the phone's clock, for the watch's ages. */
 export function buildExtras (S, now = Date.now(), prefs = readWatchPrefs()) {
-  return { v: EXTRAS_V, now, settings: settingsSection(S, prefs), body: bodySection(S), journal: journalSection(S), food: foodSection(S) }
+  return { v: EXTRAS_V, now, settings: settingsSection(S, prefs), body: bodySection(S), journal: journalSection(S), food: foodSection(S), mobility: mobilitySection(S) }
 }
 
 /** The JSON that goes, under the cap: the sections that do not fit go whole, the last added first. */

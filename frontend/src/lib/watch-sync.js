@@ -41,7 +41,7 @@ import { getState as animPacks } from './anim-packs.js'
 import { getLang, baseLang, onLangChange, t } from './i18n.js'
 import { loadOf, MUSCLES, MUSCLE_NAME } from './muscles.js'
 import { modeOf, setLabel, lastEntryFor, effectiveRoutineIds, isBw, isPerSide, EFFORT, effortOf } from './history.js'
-import { buildExtras, fitExtras, settingChange, logWatchMeasure, setWatchDayNote, logWatchMeal, setWatchWater } from './watch-extras.js'
+import { buildExtras, fitExtras, settingChange, logWatchMeasure, setWatchDayNote, logWatchMeal, setWatchWater, logWatchMobility } from './watch-extras.js'
 import { isWarmupRow, isSideSet, syncSideAggregate, isDropSet, isFailureSet, setType } from './workout-model.js'
 import { bestSetFor } from './exercise-history.js'
 import { weightIncrement } from './progression.js'
@@ -734,6 +734,7 @@ function claim (ev) {
  *   addSet / removeSet { wid, sid, ... }  the Wear OS set menu (addWatchSet, removeWatchSet)
  *   setKind { wid, sid, warmup?, drop?, failure? }   the set menu's kind (setWatchKind)
  *   meal { d, slot, item }          a meal item (watch-extras.js logWatchMeal); water { d, ml }: the day's water total
+ *   mobility { d, min, routineId?, routineName?, items }   a mobility session (watch-extras.js logWatchMobility)
  *   dayNote { d, tag?, text?, at }   a day note, none to clear it (watch-extras.js setWatchDayNote)
  *   measure { key, value, at }       a body measurement (watch-extras.js logWatchMeasure)
  *   setting { key, value }           the watch's settings page (watch-extras.js settingChange)
@@ -869,6 +870,10 @@ function applyEach (events, getState, now = Date.now()) {
         // Nutrition from the watch: a meal item in a slot, or the day's water total (lib/watch-extras.js).
         if (!appHandlers?.edit) break
         appHandlers.edit(s => (ev.type === 'meal' ? logWatchMeal(s, ev, num(ev.at) || Date.now()) : setWatchWater(s, ev, num(ev.at) || Date.now())))
+      } else if (ev.type === 'mobility') {
+        // A mobility routine run on the watch, saved as the phone's own session.
+        if (!appHandlers?.edit) break
+        appHandlers.edit(s => logWatchMobility(s, ev, num(ev.at) || Date.now()))
       } else if (ev.type === 'weighIn') {
         // The weigh-in the watch asks for before a workout it starts: a body weight entry on its
         // day, as the phone's own check-in makes one (today's replaces today's).

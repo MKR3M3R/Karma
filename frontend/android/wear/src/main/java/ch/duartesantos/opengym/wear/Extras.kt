@@ -19,6 +19,7 @@ data class Extras(
     val body: BodySection? = null,
     val journal: JournalSection? = null,
     val food: FoodSection? = null,
+    val mobility: MobilitySection? = null,
 ) {
     companion object {
         fun parse(json: String): Extras? = try { WireJson.decodeFromString(serializer(), json) } catch (_: Exception) { null }
@@ -149,7 +150,7 @@ object SettingsCore {
 }
 
 /** The screens behind the start screen's "More": a menu of the areas, and each area. */
-enum class Hub { MENU, SETTINGS, BODY, DIARY, FOOD }
+enum class Hub { MENU, SETTINGS, BODY, DIARY, FOOD, MOBILITY }
 
 /** The body section (lib/watch-extras.js bodySection): weigh-ins newest first, the goal, the latest of each measurement. */
 @Serializable
@@ -357,5 +358,89 @@ object FoodCore {
             recent = (listOf(it) + recent.filter { r -> !(r.name.equals(it.name, true) && r.base == it.base) }).take(8)
         }
         return section.copy(totals = totals, water = water, slots = slots, recent = recent)
+    }
+}
+
+/** The mobility section (lib/watch-extras.js mobilitySection): the routines with each dose worked out, the week, the last sessions. */
+@Serializable
+data class MobilitySection(
+    val routines: List<MobRoutine> = emptyList(),
+    val week: MobWeek = MobWeek(),
+    val recent: List<MobRecent> = emptyList(),
+)
+
+@Serializable
+data class MobRoutine(val id: String, val name: String, val min: Int = 1, val items: List<MobItem> = emptyList())
+
+@Serializable
+data class MobItem(val id: String? = null, val name: String, val sec: Int? = null, val reps: Int? = null, val sets: Int = 1, val sides: Boolean = false)
+
+@Serializable
+data class MobWeek(val sessions: Int = 0, val days: Int = 0, val minutes: Int = 0)
+
+@Serializable
+data class MobRecent(val d: String, val min: Int = 0, val name: String? = null)
+
+/** A mobility session saved here that the phone has not applied yet (SessionState.mobilityEdits). */
+@Serializable
+data class MobilityEdit(val d: String, val min: Int, val name: String, val eventId: String)
+
+/** One thing to do in a running routine: an item's set, one side of it for a per-side item. */
+data class MobStep(val itemIdx: Int, val name: String, val sec: Int?, val reps: Int?, val side: String?, val setNo: Int, val sets: Int)
+
+/** A routine being run: its steps, the one on screen, which are done, and when it began. */
+data class MobRun(val routine: MobRoutine, val steps: List<MobStep>, val idx: Int = 0, val done: Set<Int> = emptySet(), val startAt: Long, val stepStartedAt: Long? = null) {
+    val finished get() = idx >= steps.size
+}
+
+object MobilityCore {
+    const val MAX_EDITS = 20
+
+    /** Every set of every item in order, each side of a per-side item apart, as the phone counts its time. */
+    fun steps(r: MobRoutine): List<MobStep> = r.items.flatMapIndexed { i, it ->
+        (1..it.sets.coerceAtLeast(1)).flatMap { setNo ->
+            (if (it.sides) listOf("L", "R") else listOf<String?>(null)).map { side -> MobStep(i, it.name, it.sec, it.reps, side, setNo, it.sets) }
+        }
+    }
+
+    fun start(r: MobRoutine, at: Long): MobRun? = steps(r).takeIf { it.isNotEmpty() }?.let { MobRun(r, it, startAt = at) }
+
+    /** The step is done (or skipped); the next one comes up. */
+    fun advance(run: MobRun, done: Boolean): MobRun =
+        run.copy(idx = run.idx + 1, done = if (done) run.done + run.idx else run.done, stepStartedAt = null)
+
+    /** An item counts as done when every one of its steps was. */
+    fun itemDone(run: MobRun, itemIdx: Int): Boolean =
+        run.steps.withIndex().filter { it.value.itemIdx == itemIdx }.all { it.index in run.done }
+
+    /** The run as the phone's session: whole minutes (at least 1) from start to `end`, each item with its dose and whether it was done. */
+    fun session(s0: SessionState, run: MobRun, end: Long, d: String, id: String): Pair<SessionState, Event>? {
+        if (run.done.isEmpty()) return null
+        val min = Math.max(1, Math.round((end - run.startAt) / 60000.0).toInt())
+        val event = buildJsonObject {
+            put("id", id); put("type", "mobility"); put("d", d); put("min", min); put("at", end)
+            put("routineId", run.routine.id); put("routineName", run.routine.name)
+            put("items", kotlinx.serialization.json.JsonArray(run.routine.items.mapIndexed { i, it ->
+                buildJsonObject {
+                    if (it.id != null) put("id", it.id) else put("name", it.name)
+                    if (it.sec != null) put("sec", it.sec) else if (it.reps != null) put("reps", it.reps)
+                    if (it.sets > 1) put("sets", it.sets)
+                    put("done", itemDone(run, i))
+                }
+            }))
+        }
+        return s0.copy(mobilityEdits = (s0.mobilityEdits + MobilityEdit(d, min, run.routine.name, id)).takeLast(MAX_EDITS)) to event
+    }
+
+    /** The phone's section with the sessions saved here and not applied yet counted in. */
+    fun view(section: MobilitySection?, edits: List<MobilityEdit>, today: String): MobilitySection? {
+        section ?: return null
+        if (edits.isEmpty()) return section
+        val week = edits.fold(section.week) { w, e -> w.copy(sessions = w.sessions + 1, minutes = w.minutes + e.min) }
+        val days = (edits.map { it.d } + section.recent.map { it.d }).toSet().size.coerceAtLeast(section.week.days)
+        return section.copy(
+            week = week.copy(days = Math.max(week.days, Math.min(7, days))),
+            recent = (edits.reversed().map { MobRecent(it.d, it.min, it.name) } + section.recent).take(5),
+        )
     }
 }

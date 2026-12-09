@@ -34,6 +34,7 @@ import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.Text
 import ch.duartesantos.opengym.wear.BodyCore
 import ch.duartesantos.opengym.wear.FoodCore
+import ch.duartesantos.opengym.wear.MobilityCore
 import ch.duartesantos.opengym.wear.PerHundred
 import ch.duartesantos.opengym.wear.RecentFood
 import ch.duartesantos.opengym.wear.Hex
@@ -56,6 +57,7 @@ fun HubScreen(hub: Hub) {
         Hub.BODY -> BodyScreen()
         Hub.DIARY -> DiaryScreen()
         Hub.FOOD -> FoodScreen()
+        Hub.MOBILITY -> MobilityScreen()
     }
 }
 
@@ -74,6 +76,7 @@ private fun HubList(content: androidx.wear.compose.foundation.lazy.TransformingL
 private fun MenuScreen() {
     HubList {
         item { RowButton(stringResource(R.string.measurements), Modifier.fillMaxWidth(), icon = G.HEART) { WearStore.hub.value = Hub.BODY } }
+        item { RowButton(stringResource(R.string.mobility), Modifier.fillMaxWidth(), icon = G.PLAY) { WearStore.hub.value = Hub.MOBILITY } }
         item { RowButton(stringResource(R.string.calories), Modifier.fillMaxWidth(), icon = G.PLUS) { WearStore.hub.value = Hub.FOOD } }
         item { RowButton(stringResource(R.string.note), Modifier.fillMaxWidth(), icon = G.FLAG) { WearStore.hub.value = Hub.DIARY } }
         item { RowButton(stringResource(R.string.settings), Modifier.fillMaxWidth(), icon = G.CROWN) { WearStore.hub.value = Hub.SETTINGS } }
@@ -334,6 +337,76 @@ private fun FoodScreen() {
             items(food.recent) { r ->
                 RowButton(r.name + "  " + ch.duartesantos.opengym.wear.formatNumber(r.amt) + r.base, Modifier.fillMaxWidth(), lines = 2) { pick = r }
             }
+        }
+        item { RowButton(stringResource(R.string.back), Modifier.fillMaxWidth(), icon = G.BACK) { WearStore.hub.value = Hub.MENU } }
+    }
+}
+
+/**
+ * Mobility: the person's routines, a tap to run one step by step (a timed step counts down and buzzes, a rep step waits for
+ * Done, each side of a per-side exercise is its own step), then Save logs it as the phone's mobility session.
+ */
+@Composable
+private fun MobilityScreen() {
+    val extras by WearStore.extras.collectAsState()
+    val s by WearStore.state.collectAsState()
+    val run by WearStore.mobRun.collectAsState()
+    val mob = MobilityCore.view(extras?.mobility, s.mobilityEdits, java.time.LocalDate.now().toString())
+    val accent = LocalAccent.current.accent
+    val r = run
+    if (r != null) {
+        BackHandler { WearStore.leaveMobility() }
+        if (r.finished) {
+            HubList {
+                item { Quiet(r.routine.name, 13.sp, lines = 2) }
+                item { Quiet(r.done.size.toString() + " / " + r.steps.size, 16.sp, lines = 1) }
+                item { PrimaryButton(stringResource(R.string.finish_and_save), Modifier.fillMaxWidth(), icon = G.CHECK, enabled = r.done.isNotEmpty()) { WearStore.saveMobility() } }
+                item { RowButton(stringResource(R.string.discard_workout), Modifier.fillMaxWidth(), tint = Og.Red, lines = 2) { WearStore.leaveMobility() } }
+            }
+            return
+        }
+        val step = r.steps[r.idx]
+        var left by remember(r.idx, r.stepStartedAt) { mutableStateOf(step.sec ?: 0) }
+        androidx.compose.runtime.LaunchedEffect(r.idx, r.stepStartedAt) {
+            val began = r.stepStartedAt ?: return@LaunchedEffect
+            val total = step.sec ?: return@LaunchedEffect
+            while (true) {
+                left = Math.max(0, total - ((System.currentTimeMillis() - began) / 1000).toInt())
+                if (left == 0) break
+                kotlinx.coroutines.delay(250)
+            }
+        }
+        HubList {
+            item { Quiet((r.idx + 1).toString() + " / " + r.steps.size, 12.sp, lines = 1) }
+            item {
+                Text(step.name, fontSize = 16.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 3)
+            }
+            item {
+                val side = when (step.side) { "L" -> stringResource(R.string.left); "R" -> stringResource(R.string.right); else -> null }
+                val dose = if (step.sec != null) (if (r.stepStartedAt != null) left else step.sec).toString() + " s" else "x " + (step.reps ?: 0)
+                Text(listOfNotNull(dose, side).joinToString("  "), style = Og.Number, fontSize = 26.sp, color = accent)
+            }
+            if (step.sets > 1) item { Quiet(step.setNo.toString() + " / " + step.sets, 12.sp, lines = 1) }
+            if (step.sec != null && r.stepStartedAt == null) {
+                item { PrimaryButton(stringResource(R.string.start_hold), Modifier.fillMaxWidth(), icon = G.PLAY) { WearStore.beginMobStep() } }
+            } else {
+                item { PrimaryButton(stringResource(R.string.done), Modifier.fillMaxWidth(), icon = G.CHECK) { WearStore.finishMobStep(true) } }
+            }
+            item { RowButton(stringResource(R.string.skip), Modifier.fillMaxWidth(), lines = 1) { WearStore.finishMobStep(false) } }
+        }
+        return
+    }
+    HubList {
+        if (mob == null) {
+            item { Quiet(stringResource(R.string.not_synced), 13.sp, lines = 2) }
+            item { Quiet(stringResource(R.string.open_phone_once), 12.sp, lines = 4) }
+        } else {
+            item { Quiet(stringResource(R.string.mobility) + "  " + mob.week.sessions + " / 7d  " + mob.week.minutes + " min", 12.sp, lines = 2) }
+            items(mob.routines) { rt ->
+                RowButton(rt.name + "  " + rt.min + " min", Modifier.fillMaxWidth(), icon = G.PLAY, lines = 2) { WearStore.startMobility(rt) }
+            }
+            if (mob.routines.isEmpty()) item { Quiet(stringResource(R.string.no_workout), 12.sp, lines = 2) }
         }
         item { RowButton(stringResource(R.string.back), Modifier.fillMaxWidth(), icon = G.BACK) { WearStore.hub.value = Hub.MENU } }
     }

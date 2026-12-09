@@ -223,6 +223,52 @@ object WearStore {
         prefs.edit().putString("extras", json).apply()
     }
 
+    /** The routine being run on the mobility page, or null. In memory: a run is a few minutes, and the watch keeps what it logs. */
+    val mobRun = MutableStateFlow<MobRun?>(null)
+    private var mobJob: kotlinx.coroutines.Job? = null
+
+    fun startMobility(r: MobRoutine) {
+        mobRun.value = MobilityCore.start(r, now())
+        Haptics.start(app)
+    }
+
+    /** The step on screen: its timer starts (a timed one buzzes when the time is up), a rep one is just on. */
+    fun beginMobStep() {
+        val run = mobRun.value ?: return
+        val step = run.steps.getOrNull(run.idx) ?: return
+        mobRun.value = run.copy(stepStartedAt = now())
+        mobJob?.cancel()
+        val sec = step.sec ?: return
+        val idx = run.idx
+        mobJob = scope.launch {
+            delay(sec * 1000L)
+            if (mobRun.value?.idx == idx) Haptics.restOver(app)
+        }
+    }
+
+    /** The step done or skipped: the next comes up; after the last, the run waits to be saved. */
+    fun finishMobStep(done: Boolean) {
+        val run = mobRun.value ?: return
+        if (run.finished) return
+        mobJob?.cancel()
+        mobRun.value = MobilityCore.advance(run, done)
+        Haptics.skip(app)
+    }
+
+    /** Save the run as the phone's mobility session. Nothing done: nothing to save. */
+    fun saveMobility() {
+        val run = mobRun.value ?: return
+        mobJob?.cancel()
+        val result = MobilityCore.session(_state.value, run, now(), java.time.LocalDate.now().toString(), UUID.randomUUID().toString())
+        mobRun.value = null
+        result ?: return
+        PhoneLink.send(app, result.second)
+        commit(result.first)
+        Haptics.finished(app)
+    }
+
+    fun leaveMobility() { mobJob?.cancel(); mobRun.value = null }
+
     /** A meal item from the food page, in a slot, for today. */
     fun logMeal(slot: String, item: RecentFood) {
         val d = java.time.LocalDate.now().toString()
