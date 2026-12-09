@@ -41,6 +41,7 @@ import { getState as animPacks } from './anim-packs.js'
 import { getLang, baseLang, onLangChange, t } from './i18n.js'
 import { loadOf, MUSCLES, MUSCLE_NAME } from './muscles.js'
 import { modeOf, setLabel, lastEntryFor, effectiveRoutineIds, isBw, isPerSide, EFFORT, effortOf } from './history.js'
+import { buildExtras, fitExtras, settingChange } from './watch-extras.js'
 import { isWarmupRow, isSideSet, syncSideAggregate, isDropSet, isFailureSet, setType } from './workout-model.js'
 import { bestSetFor } from './exercise-history.js'
 import { weightIncrement } from './progression.js'
@@ -48,7 +49,7 @@ import { sessionHistory } from './backfill.js'
 import { buildCombinedEntries, deriveSessionName } from './session-merge.js'
 import { todayISO, exerciseNameText } from './format.js'
 import { sanitizeHr } from './heart-rate.js'
-import { readWatchPrefs, settingsForWatch, writeWatchStatus, readWatchStatus, onWatchPrefs, writeGarminLink, noteWatchHeard } from './watch-settings.js'
+import { readWatchPrefs, writeWatchPrefs, settingsForWatch, writeWatchStatus, readWatchStatus, onWatchPrefs, writeGarminLink, noteWatchHeard } from './watch-settings.js'
 import { forgottenForWatch, readForgottenPrefs, readForgottenState, onForgottenChange, gymReminderOn } from './forgotten-workout.js'
 import { garminSnapshot, GARMIN_ACKED_MAX } from './garmin-snapshot.js'
 import { plannedType } from './health-connect.js'
@@ -732,6 +733,7 @@ function claim (ev) {
  *   setHr   { wid, exId, entryIdx, setIdx, hr?, restHr? }   heart rate on a set (lib/heart-rate.js)
  *   addSet / removeSet { wid, sid, ... }  the Wear OS set menu (addWatchSet, removeWatchSet)
  *   setKind { wid, sid, warmup?, drop?, failure? }   the set menu's kind (setWatchKind)
+ *   setting { key, value }           the watch's settings page (watch-extras.js settingChange)
  *
  * A tick for a workout already saved (finished on the phone while the watch was away) is written
  * into that saved workout, stamped so the next sync keeps it. A tick while the workout screen is
@@ -844,6 +846,14 @@ function applyEach (events, getState, now = Date.now()) {
         // The watch's set menu: warm-up, drop set, to failure.
         if (!appHandlers?.edit) break
         if (!A.editingWorkoutId) appHandlers.edit(s => setWatchKind(s, ev))
+      } else if (ev.type === 'setting') {
+        // The watch's settings page (Wear OS): this phone's watch choices, or the app's accent or language.
+        const ch = settingChange(ev)
+        if (ch?.prefs) writeWatchPrefs(ch.prefs)
+        if (ch?.profile) {
+          if (!appHandlers?.profile) break
+          appHandlers.profile(ch.profile)
+        }
       } else if (ev.type === 'weighIn') {
         // The weigh-in the watch asks for before a workout it starts: a body weight entry on its
         // day, as the phone's own check-in makes one (today's replaces today's).
@@ -1174,7 +1184,7 @@ export function streakFor (S, today = todayISO()) {
 export async function startWatchSync ({ useStore, useUI }) {
   const p = await watchPlugin()
   if (!p) return () => {}
-  return runLink(p, { useStore, useUI }, { garmin: true })
+  return runLink(p, { useStore, useUI }, { garmin: true, extras: (await nativePlatform()) === 'android' })
 }
 
 // Links besides the phone's own WatchBridge, with the same calls (lib/watch-relay.js). Their
@@ -1194,11 +1204,11 @@ export async function startLinkSync (plugin, { useStore, useUI }, opts = {}) {
   return () => { extraLinks.delete(p); stop() }
 }
 
-async function runLink (p, { useStore, useUI }, { health = true, clips: withClips = true, garmin: withGarmin = false } = {}) {
+async function runLink (p, { useStore, useUI }, { health = true, clips: withClips = true, garmin: withGarmin = false, extras: withExtras = false } = {}) {
   getStateRef = () => useStore.getState()
   uiRef = useUI
   // `sentAt`: when the last snapshot went, for the next change to go at once (sendSoon).
-  let lastSent = null, lastClips = null, tm = null, sentAt = 0
+  let lastSent = null, lastExtras = null, lastClips = null, tm = null, sentAt = 0
   // The ready sessions only change with the plan, the log or the day: built again only then.
   let readyKey = null, ready = null
   const readyFor = S => {
@@ -1224,6 +1234,7 @@ async function runLink (p, { useStore, useUI }, { health = true, clips: withClip
     // Sent again even when nothing differs: an event that came a second time means the watch never
     // got the snapshot that named it (the link dropped it), and the same one again is what it needs.
     lastSent = null
+    lastExtras = null
     schedule()
   }
   const checkLink = async () => {
@@ -1232,7 +1243,7 @@ async function runLink (p, { useStore, useUI }, { health = true, clips: withClip
     if (withGarmin) writeGarminLink(garmin)
     // A watch that is new here (the app just installed on it, or reinstalled): it has nothing yet,
     // so the snapshot goes again even when it is the same as the last one sent.
-    if (linked && !was) lastSent = null
+    if (linked && !was) { lastSent = null; lastExtras = null }
     return linked
   }
   await checkLink()
@@ -1296,6 +1307,19 @@ async function runLink (p, { useStore, useUI }, { health = true, clips: withClip
         // The next list of ids goes with the next snapshot (the newest ones are in every one).
         unnamed = naming ? unnamed.filter(id => !naming.includes(id)) : []
         if (unnamed.length) schedule()
+      }
+      // The Wear OS watch's second channel (lib/watch-extras.js): what it shows besides the workout. Sent
+      // when it changed, on its own: a watch app or phone build that lacks it answers with an error, and
+      // nothing else is held up.
+      if (withExtras) {
+        try {
+          const xj = fitExtras(buildExtras(S))
+          const xs = xj.replace(/"now":\d+,?/, '')
+          if (xs !== lastExtras) {
+            const r = await p.WatchBridge.sendExtras({ json: xj })
+            if (r && r.sent) lastExtras = xs
+          }
+        } catch { /* not in this build, or not now: tried again with the next change */ }
       }
       // The workout's animations, once per workout and exercise (the native side remembers).
       const clips = prefs.enabled && withClips ? clipsFor(S) : []

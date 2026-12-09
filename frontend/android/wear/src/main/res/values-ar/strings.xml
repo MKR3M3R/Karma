@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Karma on Wear OS, ar. Written by frontend/android/wear/wear-strings.mjs: change that, not this. -->
 <resources>
+    <string name="accent_color">اللون المميز</string>
     <string name="add_birth_year">أضف سنة ميلادك في تطبيق الهاتف</string>
     <string name="add_set">إضافة مجموعة</string>
     <string name="added_weight">وزن إضافي</string>
@@ -9,6 +10,7 @@
     <string name="all_synced">تمت مزامنة كل شيء</string>
     <string name="allow">السماح</string>
     <string name="avg">المتوسط</string>
+    <string name="back">رجوع</string>
     <string name="band_over">%1$d فأكثر</string>
     <string name="band_to">من %1$d إلى %2$d</string>
     <string name="band_under">أقل من %1$d</string>
@@ -40,6 +42,7 @@
     <string name="hr_why">اسمح بقراءة النبض لتراه في كل مجموعة.</string>
     <string name="idle_ends_at">لم يُسجَّل شيء منذ مدة. إذا انتهيت، سينتهي وحده عند %1$s، محفوظًا عند آخر مجموعة.</string>
     <string name="keep_going">استمر</string>
+    <string name="language">اللغة</string>
     <string name="last_time">المرة السابقة: %1$s</string>
     <string name="left">يسار</string>
     <string name="left_ends_at">إنهاء التمرين الآن؟ وإلا سينتهي وحده عند %1$s.</string>
@@ -62,6 +65,7 @@
     <string name="muscles">العضلات</string>
     <string name="n_more">+%1$d أخرى</string>
     <string name="n_sets">%1$s مجموعات</string>
+    <string name="next_exercise">التمرين التالي</string>
     <string name="next_set_btn">المجموعة التالية</string>
     <string name="no_age_set">لم يُحدَّد العمر</string>
     <string name="no_effort_yet">لم يُقيَّم أي جهد بعد</string>
@@ -72,6 +76,8 @@
     <string name="not_now">ليس الآن</string>
     <string name="not_synced">لم تتم المزامنة بعد</string>
     <string name="notif_running">التمرين جارٍ. اضغط للعودة.</string>
+    <string name="off">إيقاف</string>
+    <string name="on">تشغيل</string>
     <string name="open_phone_once">افتح Karma على هاتفك مرة واحدة وستظهر تمارينك الروتينية هنا.</string>
     <string name="overview">نظرة عامة</string>
     <string name="personal_records">الأرقام القياسية</string>
@@ -94,6 +100,7 @@
     <string name="set_type">نوع المجموعة</string>
     <string name="sets">المجموعات</string>
     <string name="sets_of">%1$d من %2$d مجموعات</string>
+    <string name="settings">الإعدادات</string>
     <string name="skip">تخطّي</string>
     <string name="skip_set">تخطي المجموعة</string>
     <string name="skip_set_q">تخطي هذه المجموعة؟</string>
@@ -112,6 +119,7 @@
     <string name="today">اليوم</string>
     <string name="up_next">التالي</string>
     <string name="up_next_set">%1$s، المجموعة %2$d</string>
+    <string name="vibrate">الاهتزاز</string>
     <string name="volume">حجم التدريب</string>
     <string name="waiting_sync">بانتظار المزامنة</string>
     <string name="warmup">إحماء</string>

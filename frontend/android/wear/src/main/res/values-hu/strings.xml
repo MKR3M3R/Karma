@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Karma on Wear OS, hu. Written by frontend/android/wear/wear-strings.mjs: change that, not this. -->
 <resources>
+    <string name="accent_color">Kiemelő szín</string>
     <string name="add_birth_year">Add meg a születési éved a telefonos appban</string>
     <string name="add_set">Sorozat hozzáadása</string>
     <string name="added_weight">Plusz súly</string>
@@ -9,6 +10,7 @@
     <string name="all_synced">Minden szinkronizálva</string>
     <string name="allow">Engedélyezés</string>
     <string name="avg">átl.</string>
+    <string name="back">Vissza</string>
     <string name="band_over">%1$d vagy több</string>
     <string name="band_to">%1$d és %2$d között</string>
     <string name="band_under">%1$d alatt</string>
@@ -40,6 +42,7 @@
     <string name="hr_why">Engedélyezd a pulzust, hogy minden sorozatnál lásd.</string>
     <string name="idle_ends_at">Egy ideje nincs bejegyzés. Ha végeztél, %1$s-kor magától véget ér, az utolsó sorozatodnál mentve.</string>
     <string name="keep_going">Folytatom</string>
+    <string name="language">Nyelv</string>
     <string name="last_time">Legutóbb: %1$s</string>
     <string name="left">Bal</string>
     <string name="left_ends_at">Befejezed most az edzést? Különben %1$s-kor magától véget ér.</string>
@@ -62,6 +65,7 @@
     <string name="muscles">Izmok</string>
     <string name="n_more">+%1$d további</string>
     <string name="n_sets">%1$s sorozat</string>
+    <string name="next_exercise">Következő gyakorlat</string>
     <string name="next_set_btn">Következő sorozat</string>
     <string name="no_age_set">Nincs megadott életkor</string>
     <string name="no_effort_yet">Még nincs értékelt erőfeszítés</string>
@@ -72,6 +76,8 @@
     <string name="not_now">Most nem</string>
     <string name="not_synced">Még nincs szinkronizálva</string>
     <string name="notif_running">Edzés folyamatban. Koppints a visszatéréshez.</string>
+    <string name="off">Ki</string>
+    <string name="on">Be</string>
     <string name="open_phone_once">Nyisd meg egyszer az Karmát a telefonon, és itt lesznek a rutinjaid.</string>
     <string name="overview">Áttekintés</string>
     <string name="personal_records">Rekordok</string>
@@ -94,6 +100,7 @@
     <string name="set_type">Sorozattípus</string>
     <string name="sets">Sorozatok</string>
     <string name="sets_of">%1$d / %2$d sorozat</string>
+    <string name="settings">Beállítások</string>
     <string name="skip">Kihagyás</string>
     <string name="skip_set">Sorozat kihagyása</string>
     <string name="skip_set_q">Kihagyod ezt a sorozatot?</string>
@@ -112,6 +119,7 @@
     <string name="today">Ma</string>
     <string name="up_next">Következő</string>
     <string name="up_next_set">%1$s, %2$d. sorozat</string>
+    <string name="vibrate">Rezgés</string>
     <string name="volume">Volumen</string>
     <string name="waiting_sync">Szinkronizálásra vár</string>
     <string name="warmup">Bemelegítés</string>

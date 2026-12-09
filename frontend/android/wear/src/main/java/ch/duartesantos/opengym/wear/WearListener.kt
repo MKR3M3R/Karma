@@ -19,6 +19,7 @@ class WearListener : WearableListenerService() {
     override fun onDataChanged(events: DataEventBuffer) {
         WearStore.init(this)
         var json: String? = null
+        var extras: String? = null
         var source: String? = null
         var at: Long? = null
         val stored = mutableListOf<String>()
@@ -34,6 +35,10 @@ class WearListener : WearableListenerService() {
             }
             // The phone deleted one of the watch's events: it has it in its queue now.
             if (e.type == DataEvent.TYPE_DELETED && path.startsWith(Paths.EVENT_PREFIX)) { stored += path.removePrefix(Paths.EVENT_PREFIX); continue }
+            if (e.type == DataEvent.TYPE_CHANGED && path == Paths.EXTRAS) {
+                DataMapItem.fromDataItem(e.dataItem).dataMap.getString(Paths.KEY_EXTRAS)?.let { extras = it }
+                continue
+            }
             if (e.type != DataEvent.TYPE_CHANGED || path != Paths.SNAPSHOT) continue
             val map = DataMapItem.fromDataItem(e.dataItem).dataMap
             map.getString(Paths.KEY_SNAPSHOT)?.let { json = it; source = e.dataItem.uri.host; at = map.getLong(Paths.KEY_AT).takeIf { t -> t > 0 } }
@@ -41,6 +46,7 @@ class WearListener : WearableListenerService() {
         events.release()
         PhoneLink.delivered(this, stored)
         json?.let { j -> onMain { WearStore.applySnapshotJson(j, source, at) } }
+        extras?.let { x -> onMain { WearStore.applyExtrasJson(x) } }
         // This service's thread may wait for the bytes; a still that does not come is a plain mark.
         for ((wid, exId, asset) in stills) {
             try {

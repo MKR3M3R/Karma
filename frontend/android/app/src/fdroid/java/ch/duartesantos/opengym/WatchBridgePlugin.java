@@ -54,6 +54,9 @@ public class WatchBridgePlugin extends Plugin {
     public void sendSnapshot(PluginCall call) { call.resolve(new JSObject().put("sent", false)); }
 
     @PluginMethod
+    public void sendExtras(PluginCall call) { call.resolve(new JSObject().put("sent", false)); }
+
+    @PluginMethod
     public void drain(PluginCall call) { call.resolve(new JSObject().put("events", new JSArray())); }
 
     @PluginMethod

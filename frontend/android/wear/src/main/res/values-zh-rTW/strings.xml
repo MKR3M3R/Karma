@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Karma on Wear OS, zh-TW. Written by frontend/android/wear/wear-strings.mjs: change that, not this. -->
 <resources>
+    <string name="accent_color">強調色</string>
     <string name="add_birth_year">在手機 App 中新增出生年份</string>
     <string name="add_set">新增一組</string>
     <string name="added_weight">附加重量</string>
@@ -9,6 +10,7 @@
     <string name="all_synced">已全數同步</string>
     <string name="allow">允許</string>
     <string name="avg">平均</string>
+    <string name="back">返回</string>
     <string name="band_over">%1$d 及以上</string>
     <string name="band_to">%1$d 到 %2$d</string>
     <string name="band_under">低於 %1$d</string>
@@ -40,6 +42,7 @@
     <string name="hr_why">允許讀取心率，每組都能看到脈搏。</string>
     <string name="idle_ends_at">有一陣沒記錄了。如果練完了，它會在 %1$s 自動結束，按最後一組儲存。</string>
     <string name="keep_going">繼續</string>
+    <string name="language">語言</string>
     <string name="last_time">上次: %1$s</string>
     <string name="left">左側</string>
     <string name="left_ends_at">現在結束訓練嗎？否則它會在 %1$s 自動結束。</string>
@@ -62,6 +65,7 @@
     <string name="muscles">肌肉</string>
     <string name="n_more">還有 %1$d 個</string>
     <string name="n_sets">%1$s 組</string>
+    <string name="next_exercise">下一個動作</string>
     <string name="next_set_btn">下一組</string>
     <string name="no_age_set">未設定年齡</string>
     <string name="no_effort_yet">尚未評定強度</string>
@@ -72,6 +76,8 @@
     <string name="not_now">暫不啟用</string>
     <string name="not_synced">尚未同步</string>
     <string name="notif_running">訓練進行中。點一下返回。</string>
+    <string name="off">關</string>
+    <string name="on">開</string>
     <string name="open_phone_once">在手機上打開一次 Karma，你的訓練計畫就會出現在這裡。</string>
     <string name="overview">總覽</string>
     <string name="personal_records">個人紀錄</string>
@@ -94,6 +100,7 @@
     <string name="set_type">組別類型</string>
     <string name="sets">組數</string>
     <string name="sets_of">%1$d / %2$d 組</string>
+    <string name="settings">設定</string>
     <string name="skip">略過</string>
     <string name="skip_set">略過這一組</string>
     <string name="skip_set_q">跳過這一組？</string>
@@ -112,6 +119,7 @@
     <string name="today">今天</string>
     <string name="up_next">接下來</string>
     <string name="up_next_set">%1$s，第 %2$d 組</string>
+    <string name="vibrate">震動提醒</string>
     <string name="volume">總訓練量</string>
     <string name="waiting_sync">等待同步中</string>
     <string name="warmup">熱身組</string>

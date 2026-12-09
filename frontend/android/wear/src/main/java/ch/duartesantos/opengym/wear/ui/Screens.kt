@@ -110,6 +110,7 @@ import ch.duartesantos.opengym.wear.BuildConfig
 import ch.duartesantos.opengym.wear.Effort
 import ch.duartesantos.opengym.wear.Entry
 import ch.duartesantos.opengym.wear.Fix
+import ch.duartesantos.opengym.wear.Hub
 import ch.duartesantos.opengym.wear.Keypad
 import ch.duartesantos.opengym.wear.Overview
 import ch.duartesantos.opengym.wear.Page
@@ -134,7 +135,7 @@ import ch.duartesantos.opengym.wear.nudge
 
 /* ---------- the app: one screen at a time, fading into each other ---------- */
 
-private enum class Screen { COUNT, WEIGH, SUMMARY, START, IDLE, SESSION }
+private enum class Screen { COUNT, WEIGH, SUMMARY, START, HUB, IDLE, SESSION }
 
 /** On a round screen the clock and heart rate curve down the sides: a title at the top keeps this far in. */
 private val TitleInset = 20.dp
@@ -148,6 +149,7 @@ fun WearApp(onWorkoutShown: () -> Unit = {}) {
     val countIn by WearStore.countIn.collectAsState()
     val weighIn by WearStore.weighInFor.collectAsState()
     val askDone by WearStore.askDone.collectAsState()
+    val hub by WearStore.hub.collectAsState()
     val goAt by WearStore.goAt.collectAsState()
     val ambient = LocalAmbient.current
     val reduce = LocalReduceMotion.current
@@ -161,6 +163,7 @@ fun WearApp(onWorkoutShown: () -> Unit = {}) {
         countIn != null -> Screen.COUNT
         weighIn != null -> Screen.WEIGH
         summary != null -> Screen.SUMMARY
+        w == null && hub != null -> Screen.HUB
         w == null -> Screen.START
         askDone -> Screen.IDLE
         else -> Screen.SESSION
@@ -174,6 +177,7 @@ fun WearApp(onWorkoutShown: () -> Unit = {}) {
                 Screen.WEIGH -> WeighInScreen()
                 Screen.SUMMARY -> summary?.let { SummaryScreen(it) }
                 Screen.START -> StartScreen(s)
+                Screen.HUB -> hub?.let { HubScreen(it) }
                 Screen.IDLE -> IdlePrompt()
                 Screen.SESSION -> SessionScreen()
             }
@@ -280,6 +284,8 @@ fun StartScreen(s: ch.duartesantos.opengym.wear.SessionState) {
         }
         // A workout finished here with the phone away: its sets are still on their way.
         item { SyncLine(sync, showSynced = false) }
+        // More: settings (and the other areas as they come), from what the phone last sent.
+        item { RowButton(stringResource(R.string.more), Modifier.fillMaxWidth(), icon = G.CROWN, lines = 1) { WearStore.hub.value = Hub.MENU } }
         item { VersionLine() }
     }
 }

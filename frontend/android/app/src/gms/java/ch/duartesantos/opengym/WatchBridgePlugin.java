@@ -77,6 +77,8 @@ import org.json.JSONObject;
 public class WatchBridgePlugin extends Plugin {
     static final String SNAPSHOT = "/opengym/snapshot";
     static final String EVENT_PREFIX = "/opengym/event/";
+    /** The second data item (lib/watch-extras.js): what the watch shows besides the workout, kept out of the snapshot. */
+    static final String EXTRAS = "/opengym/extras";
     static final String OPEN = "/opengym/open";
     static final String STILL_PREFIX = "/opengym/still/";
     static final String CAPABILITY_WEAR = "opengym_wear";
@@ -183,6 +185,24 @@ public class WatchBridgePlugin extends Plugin {
             if (msg != null) snapshotMessages.submit(() -> messageWatches(msg));
         } catch (Exception e) {
             call.resolve(new JSObject().put("sent", garminSent));
+        }
+    }
+
+    /** The extras (settings, measures, journal, nutrition, mobility, progress) for the Wear OS watch, as its own data item. */
+    @PluginMethod
+    public void sendExtras(PluginCall call) {
+        String json = call.getString("json");
+        if (json == null) { call.reject("json is required"); return; }
+        try {
+            PutDataMapRequest req = PutDataMapRequest.create(EXTRAS);
+            req.getDataMap().putString("extras", json);
+            req.getDataMap().putLong("at", stamp(getContext()));
+            PutDataRequest put = req.asPutDataRequest().setUrgent();
+            Wearable.getDataClient(getContext()).putDataItem(put)
+                .addOnSuccessListener(item -> call.resolve(new JSObject().put("sent", true)))
+                .addOnFailureListener(e -> call.resolve(new JSObject().put("sent", false).put("error", String.valueOf(e.getMessage()))));
+        } catch (Exception e) {
+            call.resolve(new JSObject().put("sent", false));
         }
     }
 

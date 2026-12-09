@@ -123,6 +123,13 @@ object PhoneLink {
                 }
                 items.release()
                 newest?.let { (at, json, host) -> withContext(Dispatchers.Main) { WearStore.applySnapshotJson(json, host, at.takeIf { it > 0 }) } }
+                // And the extras, the same way.
+                val xUri = Uri.Builder().scheme("wear").path(Paths.EXTRAS).build()
+                val xItems = Wearable.getDataClient(app).getDataItems(xUri, DataClient.FILTER_LITERAL).await()
+                var xJson: String? = null
+                for (item in xItems) xJson = DataMapItem.fromDataItem(item).dataMap.getString(Paths.KEY_EXTRAS) ?: xJson
+                xItems.release()
+                xJson?.let { j -> withContext(Dispatchers.Main) { WearStore.applyExtrasJson(j) } }
             } catch (_: Exception) {}
             refreshNear(app)
         }

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Karma on Wear OS, it. Written by frontend/android/wear/wear-strings.mjs: change that, not this. -->
 <resources>
+    <string name="accent_color">Colore accento</string>
     <string name="add_birth_year">Aggiungi l’anno di nascita nell’app sul telefono</string>
     <string name="add_set">Aggiungi serie</string>
     <string name="added_weight">Peso aggiunto</string>
@@ -9,6 +10,7 @@
     <string name="all_synced">Tutto sincronizzato</string>
     <string name="allow">Consenti</string>
     <string name="avg">media</string>
+    <string name="back">Indietro</string>
     <string name="band_over">da %1$d in su</string>
     <string name="band_to">da %1$d a %2$d</string>
     <string name="band_under">sotto %1$d</string>
@@ -40,6 +42,7 @@
     <string name="hr_why">Consenti il battito per vederlo a ogni serie.</string>
     <string name="idle_ends_at">Niente registrato da un po’. Se hai finito, finisce da solo alle %1$s, salvato alla tua ultima serie.</string>
     <string name="keep_going">Continua</string>
+    <string name="language">Lingua</string>
     <string name="last_time">L\'ultima volta: %1$s</string>
     <string name="left">Sinistra</string>
     <string name="left_ends_at">Terminare l’allenamento ora? Altrimenti finisce da solo alle %1$s.</string>
@@ -62,6 +65,7 @@
     <string name="muscles">Muscoli</string>
     <string name="n_more">+%1$d altri</string>
     <string name="n_sets">%1$s serie</string>
+    <string name="next_exercise">Esercizio successivo</string>
     <string name="next_set_btn">Serie successiva</string>
     <string name="no_age_set">Età non impostata</string>
     <string name="no_effort_yet">Nessuno sforzo valutato</string>
@@ -72,6 +76,8 @@
     <string name="not_now">Non ora</string>
     <string name="not_synced">Non ancora sincronizzato</string>
     <string name="notif_running">Allenamento in corso. Tocca per tornarci.</string>
+    <string name="off">No</string>
+    <string name="on">Sì</string>
     <string name="open_phone_once">Apri Karma una volta sul telefono e le tue routine compaiono qui.</string>
     <string name="overview">Panoramica</string>
     <string name="personal_records">Record</string>
@@ -94,6 +100,7 @@
     <string name="set_type">Tipo di serie</string>
     <string name="sets">Serie</string>
     <string name="sets_of">%1$d serie su %2$d</string>
+    <string name="settings">Impostazioni</string>
     <string name="skip">Salta</string>
     <string name="skip_set">Salta serie</string>
     <string name="skip_set_q">Saltare questa serie?</string>
@@ -112,6 +119,7 @@
     <string name="today">Oggi</string>
     <string name="up_next">Prossima</string>
     <string name="up_next_set">%1$s, serie %2$d</string>
+    <string name="vibrate">Vibrazione</string>
     <string name="volume">Volume</string>
     <string name="waiting_sync">In attesa di sincronizzazione</string>
     <string name="warmup">Riscaldamento</string>

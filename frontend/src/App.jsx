@@ -532,6 +532,8 @@ export default function App() {
     const unbind = bindWatchAppActions({
       start: (ids, { bw = null, ...opts } = {}) => beginWorkout(ids, bw, opts),
       // The watch's weigh-in: logged as the phone's check-in logs one (today's replaces today's).
+      // The watch's settings page: the app's accent or language (lib/watch-extras.js settingChange checked them).
+      profile: patch => useStore.getState().update(s => { Object.assign(s, patch) }),
       weighIn: ({ w, at }) => useStore.getState().update(s => { logWeighIn(s, w, at) }),
       // The watch removed its copies of deleted workouts from Apple Health: the phone's removal
       // runs again, finds them gone and stops retrying them.

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Karma on Wear OS, de. Written by frontend/android/wear/wear-strings.mjs: change that, not this. -->
 <resources>
+    <string name="accent_color">Akzentfarbe</string>
     <string name="add_birth_year">Geburtsjahr am Handy eintragen</string>
     <string name="add_set">Satz hinzufügen</string>
     <string name="added_weight">Zusatzgewicht</string>
@@ -9,6 +10,7 @@
     <string name="all_synced">Alles synchronisiert</string>
     <string name="allow">Erlauben</string>
     <string name="avg">Ø</string>
+    <string name="back">Zurück</string>
     <string name="band_over">ab %1$d</string>
     <string name="band_to">%1$d bis %2$d</string>
     <string name="band_under">unter %1$d</string>
@@ -40,6 +42,7 @@
     <string name="hr_why">Erlaube den Puls, dann siehst du ihn bei jedem Satz.</string>
     <string name="idle_ends_at">Eine Weile nichts eingetragen. Wenn du fertig bist, endet es um %1$s von selbst, gespeichert bei deinem letzten Satz.</string>
     <string name="keep_going">Weitermachen</string>
+    <string name="language">Sprache</string>
     <string name="last_time">Letztes Mal: %1$s</string>
     <string name="left">Links</string>
     <string name="left_ends_at">Training jetzt beenden? Sonst endet es um %1$s von selbst.</string>
@@ -62,6 +65,7 @@
     <string name="muscles">Muskeln</string>
     <string name="n_more">+%1$d weitere</string>
     <string name="n_sets">%1$s Sätze</string>
+    <string name="next_exercise">Nächste Übung</string>
     <string name="next_set_btn">Nächster Satz</string>
     <string name="no_age_set">Alter fehlt</string>
     <string name="no_effort_yet">Noch keine Anstrengung bewertet</string>
@@ -72,6 +76,8 @@
     <string name="not_now">Jetzt nicht</string>
     <string name="not_synced">Noch nicht synchronisiert</string>
     <string name="notif_running">Training läuft. Tippen und weiter geht’s.</string>
+    <string name="off">Aus</string>
+    <string name="on">An</string>
     <string name="open_phone_once">Öffne Karma einmal auf dem Handy, dann tauchen deine Routinen hier auf.</string>
     <string name="overview">Überblick</string>
     <string name="personal_records">Rekorde</string>
@@ -94,6 +100,7 @@
     <string name="set_type">Satztyp</string>
     <string name="sets">Sätze</string>
     <string name="sets_of">%1$d von %2$d Sätzen</string>
+    <string name="settings">Einstellungen</string>
     <string name="skip">Überspringen</string>
     <string name="skip_set">Satz überspringen</string>
     <string name="skip_set_q">Diesen Satz überspringen?</string>
@@ -112,6 +119,7 @@
     <string name="today">Heute</string>
     <string name="up_next">Als Nächstes</string>
     <string name="up_next_set">%1$s, Satz %2$d</string>
+    <string name="vibrate">Vibration</string>
     <string name="volume">Volumen</string>
     <string name="waiting_sync">Wartet auf Synchronisierung</string>
     <string name="warmup">Aufwärmen</string>

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Karma on Wear OS, fa. Written by frontend/android/wear/wear-strings.mjs: change that, not this. -->
 <resources>
+    <string name="accent_color">رنگ اصلی</string>
     <string name="add_birth_year">سال تولدت را در برنامهٔ گوشی اضافه کن</string>
     <string name="add_set">افزودن ست</string>
     <string name="added_weight">وزن اضافه</string>
@@ -9,6 +10,7 @@
     <string name="all_synced">همه همگام‌سازی شدند</string>
     <string name="allow">اجازه دادن</string>
     <string name="avg">میانگین</string>
+    <string name="back">برگشت</string>
     <string name="band_over">%1$d و بیشتر</string>
     <string name="band_to">%1$d تا %2$d</string>
     <string name="band_under">کمتر از %1$d</string>
@@ -40,6 +42,7 @@
     <string name="hr_why">اجازهٔ ضربان قلب بده تا در هر ست نبضت را ببینی.</string>
     <string name="idle_ends_at">مدتی است چیزی ثبت نشده. اگر تمام شد، در %1$s خودش تمام می‌شود و با آخرین ست ذخیره می‌شود.</string>
     <string name="keep_going">ادامه بده</string>
+    <string name="language">زبان</string>
     <string name="last_time">آخرین بار: %1$s</string>
     <string name="left">چپ</string>
     <string name="left_ends_at">تمرین را الان تمام کنیم؟ وگرنه در %1$s خودش تمام می‌شود.</string>
@@ -62,6 +65,7 @@
     <string name="muscles">عضلات</string>
     <string name="n_more">+%1$d مورد دیگر</string>
     <string name="n_sets">%1$s ست</string>
+    <string name="next_exercise">تمرین بعدی</string>
     <string name="next_set_btn">ست بعدی</string>
     <string name="no_age_set">سنی تنظیم نشده</string>
     <string name="no_effort_yet">هنوز شدتی ثبت نشده</string>
@@ -72,6 +76,8 @@
     <string name="not_now">اکنون نه</string>
     <string name="not_synced">هنوز همگام نشده</string>
     <string name="notif_running">تمرین در جریان است. برای برگشتن بزن.</string>
+    <string name="off">خاموش</string>
+    <string name="on">روشن</string>
     <string name="open_phone_once">یک بار Karma را روی گوشی باز کن تا روال‌هایت اینجا بیایند.</string>
     <string name="overview">نمای کلی</string>
     <string name="personal_records">رکوردهای شخصی</string>
@@ -94,6 +100,7 @@
     <string name="set_type">نوع ست</string>
     <string name="sets">ست‌ها</string>
     <string name="sets_of">%1$d از %2$d ست</string>
+    <string name="settings">تنظیمات</string>
     <string name="skip">رد کردن</string>
     <string name="skip_set">رد کردن ست</string>
     <string name="skip_set_q">این ست رد شود؟</string>
@@ -112,6 +119,7 @@
     <string name="today">امروز</string>
     <string name="up_next">بعدی</string>
     <string name="up_next_set">%1$s، ست %2$d</string>
+    <string name="vibrate">لرزش</string>
     <string name="volume">حجم تمرین</string>
     <string name="waiting_sync">در انتظار همگام‌سازی</string>
     <string name="warmup">گرم‌کردن</string>

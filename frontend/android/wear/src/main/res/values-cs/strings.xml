@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Karma on Wear OS, cs. Written by frontend/android/wear/wear-strings.mjs: change that, not this. -->
 <resources>
+    <string name="accent_color">Barva zvýraznění</string>
     <string name="add_birth_year">Přidej rok narození v aplikaci v telefonu</string>
     <string name="add_set">Přidat sérii</string>
     <string name="added_weight">Přidaná váha</string>
@@ -9,6 +10,7 @@
     <string name="all_synced">Vše synchronizováno</string>
     <string name="allow">Povolit</string>
     <string name="avg">prům.</string>
+    <string name="back">Zpět</string>
     <string name="band_over">%1$d a více</string>
     <string name="band_to">od %1$d do %2$d</string>
     <string name="band_under">pod %1$d</string>
@@ -40,6 +42,7 @@
     <string name="hr_why">Povol tep a uvidíš ho u každé série.</string>
     <string name="idle_ends_at">Chvíli nic zapsáno. Jestli máš hotovo, skončí sám v %1$s, uložený na poslední sérii.</string>
     <string name="keep_going">Pokračovat</string>
+    <string name="language">Jazyk</string>
     <string name="last_time">Naposledy: %1$s</string>
     <string name="left">Levá</string>
     <string name="left_ends_at">Ukončit trénink teď? Jinak skončí sám v %1$s.</string>
@@ -62,6 +65,7 @@
     <string name="muscles">Svaly</string>
     <string name="n_more">+%1$d další</string>
     <string name="n_sets">Sérií: %1$s</string>
+    <string name="next_exercise">Další cvik</string>
     <string name="next_set_btn">Další série</string>
     <string name="no_age_set">Věk není nastaven</string>
     <string name="no_effort_yet">Zatím žádné hodnocení náročnosti</string>
@@ -72,6 +76,8 @@
     <string name="not_now">Teď ne</string>
     <string name="not_synced">Zatím nesynchronizováno</string>
     <string name="notif_running">Trénink běží. Klepni a jsi zpátky.</string>
+    <string name="off">Vypnuto</string>
+    <string name="on">Zapnuto</string>
     <string name="open_phone_once">Otevři jednou Karma v telefonu a tvoje rutiny se tu objeví.</string>
     <string name="overview">Přehled</string>
     <string name="personal_records">Rekordy</string>
@@ -94,6 +100,7 @@
     <string name="set_type">Typ série</string>
     <string name="sets">Série</string>
     <string name="sets_of">%1$d z %2$d sérií</string>
+    <string name="settings">Nastavení</string>
     <string name="skip">Přeskočit</string>
     <string name="skip_set">Přeskočit sérii</string>
     <string name="skip_set_q">Přeskočit tuhle sérii?</string>
@@ -112,6 +119,7 @@
     <string name="today">Dnes</string>
     <string name="up_next">Na řadě</string>
     <string name="up_next_set">%1$s, série %2$d</string>
+    <string name="vibrate">Vibrace</string>
     <string name="volume">Objem</string>
     <string name="waiting_sync">Čeká na synchronizaci</string>
     <string name="warmup">Rozcvička</string>

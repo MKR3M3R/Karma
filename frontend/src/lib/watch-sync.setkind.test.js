@@ -74,3 +74,20 @@ describe('idempotence of the watch\'s set changes', () => {
     expect(S.active.entries[0].sets.map(r => r.sid)).toEqual(['a', 'b'])
   })
 })
+
+describe('a setting event from the watch', () => {
+  it('changes the phone\'s watch choices, and the app\'s accent through the app, once', async () => {
+    const { applyEvents, bindWatchAppActions } = await import('./watch-sync.js')
+    const { readWatchPrefs } = await import('./watch-settings.js')
+    const seen = []
+    bindWatchAppActions({ profile: p => seen.push(p) })
+    const done = applyEvents([
+      { id: 'e1', type: 'setting', key: 'haptics', value: false },
+      { id: 'e2', type: 'setting', key: 'accent', value: 'teal' },
+      { id: 'e3', type: 'setting', key: 'accent', value: 'nope' },
+    ], () => S1(), Date.now())
+    expect(done).toEqual(expect.arrayContaining(['e1', 'e2']))
+    expect(readWatchPrefs().restHaptics).toBe(false)
+    expect(seen).toEqual([{ accent: 'teal' }])
+  })
+})

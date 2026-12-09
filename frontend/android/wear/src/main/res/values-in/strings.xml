@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Karma on Wear OS, id. Written by frontend/android/wear/wear-strings.mjs: change that, not this. -->
 <resources>
+    <string name="accent_color">Warna aksen</string>
     <string name="add_birth_year">Tambahkan tahun lahirmu di aplikasi ponsel</string>
     <string name="add_set">Tambahkan set</string>
     <string name="added_weight">Beban tambahan</string>
@@ -9,6 +10,7 @@
     <string name="all_synced">Semua disinkronkan</string>
     <string name="allow">Izinkan</string>
     <string name="avg">rata-rata</string>
+    <string name="back">Kembali</string>
     <string name="band_over">%1$d ke atas</string>
     <string name="band_to">%1$d sampai %2$d</string>
     <string name="band_under">di bawah %1$d</string>
@@ -40,6 +42,7 @@
     <string name="hr_why">Izinkan detak jantung untuk melihat denyutmu di tiap set.</string>
     <string name="idle_ends_at">Sudah lama tidak ada catatan. Kalau sudah selesai, latihan berakhir sendiri pukul %1$s, disimpan di set terakhirmu.</string>
     <string name="keep_going">Lanjut</string>
+    <string name="language">Bahasa</string>
     <string name="last_time">Terakhir kali: %1$s</string>
     <string name="left">Kiri</string>
     <string name="left_ends_at">Selesaikan latihan sekarang? Kalau tidak, selesai sendiri pukul %1$s.</string>
@@ -62,6 +65,7 @@
     <string name="muscles">Otot</string>
     <string name="n_more">+%1$d lagi</string>
     <string name="n_sets">%1$s set</string>
+    <string name="next_exercise">Latihan selanjutnya</string>
     <string name="next_set_btn">Set berikutnya</string>
     <string name="no_age_set">Usia belum diatur</string>
     <string name="no_effort_yet">Belum ada usaha yang dinilai</string>
@@ -72,6 +76,8 @@
     <string name="not_now">Tidak sekarang</string>
     <string name="not_synced">Belum disinkronkan</string>
     <string name="notif_running">Latihan berjalan. Ketuk untuk kembali.</string>
+    <string name="off">Nonaktif</string>
+    <string name="on">Aktif</string>
     <string name="open_phone_once">Buka Karma sekali di ponselmu, rutinitasmu akan muncul di sini.</string>
     <string name="overview">Ringkasan</string>
     <string name="personal_records">PR</string>
@@ -94,6 +100,7 @@
     <string name="set_type">Jenis set</string>
     <string name="sets">Set</string>
     <string name="sets_of">%1$d dari %2$d set</string>
+    <string name="settings">Pengaturan</string>
     <string name="skip">Lewati</string>
     <string name="skip_set">Lewati set</string>
     <string name="skip_set_q">Lewati set ini?</string>
@@ -112,6 +119,7 @@
     <string name="today">Hari ini</string>
     <string name="up_next">Berikutnya</string>
     <string name="up_next_set">%1$s, set %2$d</string>
+    <string name="vibrate">Bergetar</string>
     <string name="volume">Volume</string>
     <string name="waiting_sync">Menunggu untuk disinkronkan</string>
     <string name="warmup">Pemanasan</string>

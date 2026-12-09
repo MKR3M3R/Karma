@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Karma on Wear OS, pl. Written by frontend/android/wear/wear-strings.mjs: change that, not this. -->
 <resources>
+    <string name="accent_color">Kolor akcentu</string>
     <string name="add_birth_year">Dodaj rok urodzenia w aplikacji na telefonie</string>
     <string name="add_set">Dodaj serię</string>
     <string name="added_weight">Dodatkowy ciężar</string>
@@ -9,6 +10,7 @@
     <string name="all_synced">Wszystko zsynchronizowane</string>
     <string name="allow">Zezwól</string>
     <string name="avg">śr.</string>
+    <string name="back">Wstecz</string>
     <string name="band_over">%1$d i więcej</string>
     <string name="band_to">od %1$d do %2$d</string>
     <string name="band_under">poniżej %1$d</string>
@@ -40,6 +42,7 @@
     <string name="hr_why">Zezwól na tętno, by widzieć je przy każdej serii.</string>
     <string name="idle_ends_at">Od dłuższej chwili nic nie zapisano. Jeśli to koniec, skończy się sam o %1$s, zapisany na ostatniej serii.</string>
     <string name="keep_going">Dalej</string>
+    <string name="language">Język</string>
     <string name="last_time">Ostatnio: %1$s</string>
     <string name="left">Lewa</string>
     <string name="left_ends_at">Zakończyć trening teraz? Inaczej skończy się sam o %1$s.</string>
@@ -62,6 +65,7 @@
     <string name="muscles">Mięśnie</string>
     <string name="n_more">+%1$d więcej</string>
     <string name="n_sets">Serie: %1$s</string>
+    <string name="next_exercise">Następne ćwiczenie</string>
     <string name="next_set_btn">Następna seria</string>
     <string name="no_age_set">Brak wieku</string>
     <string name="no_effort_yet">Brak ocenionego wysiłku</string>
@@ -72,6 +76,8 @@
     <string name="not_now">Nie teraz</string>
     <string name="not_synced">Jeszcze nie zsynchronizowano</string>
     <string name="notif_running">Trening trwa. Stuknij, by wrócić.</string>
+    <string name="off">Wył.</string>
+    <string name="on">Wł.</string>
     <string name="open_phone_once">Otwórz raz Karma na telefonie, a twoje plany pojawią się tutaj.</string>
     <string name="overview">Przegląd</string>
     <string name="personal_records">Rekordy</string>
@@ -94,6 +100,7 @@
     <string name="set_type">Typ serii</string>
     <string name="sets">Serie</string>
     <string name="sets_of">%1$d z %2$d serii</string>
+    <string name="settings">Ustawienia</string>
     <string name="skip">Pomiń</string>
     <string name="skip_set">Pomiń serię</string>
     <string name="skip_set_q">Pominąć tę serię?</string>
@@ -112,6 +119,7 @@
     <string name="today">Dziś</string>
     <string name="up_next">Następny</string>
     <string name="up_next_set">%1$s, seria %2$d</string>
+    <string name="vibrate">Wibracje</string>
     <string name="volume">Objętość</string>
     <string name="waiting_sync">Czeka na synchronizację</string>
     <string name="warmup">Rozgrzewka</string>

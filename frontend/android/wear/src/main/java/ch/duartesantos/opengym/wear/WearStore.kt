@@ -68,6 +68,12 @@ object WearStore {
     val goAt = MutableStateFlow<Long?>(null)
     private val _summary = MutableStateFlow<WorkoutSummary?>(null)
     val summary: StateFlow<WorkoutSummary?> = _summary
+
+    /** What the phone sent besides the workout (Extras, the data item /opengym/extras), kept across launches. */
+    private val _extras = MutableStateFlow<Extras?>(null)
+    val extras: StateFlow<Extras?> = _extras
+    /** The area open behind "More" on the start screen, or null for the start screen itself. */
+    val hub = MutableStateFlow<Hub?>(null)
     private val _heartRate = MutableStateFlow<Int?>(null)
     val heartRate: StateFlow<Int?> = _heartRate
     // heartRate skips equal values; this counts every reading so the Pulse page redraws on each
@@ -136,6 +142,7 @@ object WearStore {
         prefs.getString("state", null)?.let { json ->
             try { _state.value = WireJson.decodeFromString(SessionState.serializer(), json) } catch (_: Exception) {}
         }
+        prefs.getString("extras", null)?.let { _extras.value = Extras.parse(it) }
         kcal.lose(_state.value.workout?.id)
         // Events still waiting from the last run (sent then, never applied on the phone): out again.
         PhoneLink.flush(app)
@@ -207,6 +214,25 @@ object WearStore {
      * phone's node and its stamp (an older one than the newest applied is skipped, SnapshotOrder);
      * `viaMessage`: it came as a message, so it is on time and tells how far the clocks are apart.
      */
+    /** The phone's extras: the newest wins, and they are kept for the next launch (the watch works from them offline). */
+    fun applyExtrasJson(json: String) {
+        val x = Extras.parse(json) ?: return
+        val had = _extras.value
+        if (had?.now != null && x.now != null && x.now < had.now) return
+        _extras.value = x
+        prefs.edit().putString("extras", json).apply()
+    }
+
+    /** A change on the settings page: shown at once, kept over the phone's snapshots until it shows it, and sent. */
+    fun changeSetting(key: String, value: String) {
+        val accent = if (key == "accent") _extras.value?.settings?.accents?.firstOrNull { it.id == value } else null
+        val (s1, event) = SettingsCore.change(_state.value, key, value, accent, now().toDouble(), UUID.randomUUID().toString()) ?: return
+        PhoneLink.send(app, event)
+        // The colours and the language follow right away: the settings carry the change.
+        val (st, left) = SettingsCore.overlay(s1.settings, s1.settingEdits)
+        commit(s1.copy(settings = st, settingEdits = left))
+    }
+
     fun applySnapshotJson(json: String, source: String? = null, at: Long? = null, viaMessage: Boolean = false) {
         val snap = Snapshot.parse(json) ?: return
         val step = SnapshotIn.take(snapAt, clock, source, at, viaMessage, now(), snap.now)

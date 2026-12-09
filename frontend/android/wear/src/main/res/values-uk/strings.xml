@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Karma on Wear OS, uk. Written by frontend/android/wear/wear-strings.mjs: change that, not this. -->
 <resources>
+    <string name="accent_color">Акцентний колір</string>
     <string name="add_birth_year">Вкажи рік народження в застосунку на телефоні</string>
     <string name="add_set">Додати підхід</string>
     <string name="added_weight">Додаткова вага</string>
@@ -9,6 +10,7 @@
     <string name="all_synced">Усе синхронізовано</string>
     <string name="allow">Дозволити</string>
     <string name="avg">сер.</string>
+    <string name="back">Назад</string>
     <string name="band_over">%1$d і вище</string>
     <string name="band_to">від %1$d до %2$d</string>
     <string name="band_under">нижче %1$d</string>
@@ -40,6 +42,7 @@
     <string name="hr_why">Дозволь пульс, щоб бачити його в кожному підході.</string>
     <string name="idle_ends_at">Давно нічого не записано. Якщо закінчив, воно завершиться саме о %1$s, збережене на останньому підході.</string>
     <string name="keep_going">Продовжити</string>
+    <string name="language">Мова</string>
     <string name="last_time">Минулого разу: %1$s</string>
     <string name="left">Ліва</string>
     <string name="left_ends_at">Завершити тренування зараз? Інакше воно завершиться саме о %1$s.</string>
@@ -62,6 +65,7 @@
     <string name="muscles">М’язи</string>
     <string name="n_more">ще %1$d</string>
     <string name="n_sets">Підходів: %1$s</string>
+    <string name="next_exercise">Наступна вправа</string>
     <string name="next_set_btn">Наступний підхід</string>
     <string name="no_age_set">Вік не вказано</string>
     <string name="no_effort_yet">Зусилля ще не оцінено</string>
@@ -72,6 +76,8 @@
     <string name="not_now">Не зараз</string>
     <string name="not_synced">Ще не синхронізовано</string>
     <string name="notif_running">Тренування триває. Торкнись, щоб повернутися.</string>
+    <string name="off">Вимк</string>
+    <string name="on">Увімк</string>
     <string name="open_phone_once">Відкрий Karma на телефоні один раз, і твої програми з’являться тут.</string>
     <string name="overview">Огляд</string>
     <string name="personal_records">Рекорди</string>
@@ -94,6 +100,7 @@
     <string name="set_type">Тип підходу</string>
     <string name="sets">Підходи</string>
     <string name="sets_of">%1$d з %2$d підходів</string>
+    <string name="settings">Налаштування</string>
     <string name="skip">Пропустити</string>
     <string name="skip_set">Пропустити підхід</string>
     <string name="skip_set_q">Пропустити цей підхід?</string>
@@ -112,6 +119,7 @@
     <string name="today">Сьогодні</string>
     <string name="up_next">Далі</string>
     <string name="up_next_set">%1$s, підхід %2$d</string>
+    <string name="vibrate">Вібрація</string>
     <string name="volume">Обсяг</string>
     <string name="waiting_sync">Очікує синхронізації</string>
     <string name="warmup">Розминка</string>

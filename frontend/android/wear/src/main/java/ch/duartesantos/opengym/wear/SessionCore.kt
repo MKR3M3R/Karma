@@ -60,6 +60,8 @@ data class SessionState(
      * flicker back; each goes when its event is acked or the snapshot shows the change (SessionCore.overlayEdits).
      */
     val edits: Map<String, SetEdit> = emptyMap(),
+    /** Settings changed on the watch's settings page until the phone shows them, by key (SettingsCore.overlay). */
+    val settingEdits: Map<String, SettingEdit> = emptyMap(),
 )
 
 /** One set-menu change waiting for the phone. `op` is "add", "remove" or "kind". */
@@ -149,6 +151,8 @@ object SessionCore {
         snap.streak?.let { s = s.copy(streak = it) }
 
         val acked = snap.acked?.toSet() ?: emptySet()
+        // Settings changed here and not shown by the phone yet stay as they were set (a snapshot sent before it applied them).
+        SettingsCore.overlay(s.settings, s.settingEdits, acked).let { (st, left) -> s = s.copy(settings = st, settingEdits = left) }
         // The phone applied the start: it had this workout, whatever its snapshot shows now.
         if (s.startedHere != null && s.startId != null && s.startId in acked) s = s.copy(startedHere = null, startId = null)
         // Ticks the phone applied: its copy of those sets is the one that counts from now on.

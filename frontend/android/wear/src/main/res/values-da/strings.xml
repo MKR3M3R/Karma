@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Karma on Wear OS, da. Written by frontend/android/wear/wear-strings.mjs: change that, not this. -->
 <resources>
+    <string name="accent_color">Accentfarve</string>
     <string name="add_birth_year">Tilføj dit fødselsår i telefonappen</string>
     <string name="add_set">Tilføj sæt</string>
     <string name="added_weight">Ekstra vægt</string>
@@ -9,6 +10,7 @@
     <string name="all_synced">Alt synkroniseret</string>
     <string name="allow">Tillad</string>
     <string name="avg">gns.</string>
+    <string name="back">Tilbage</string>
     <string name="band_over">%1$d og op</string>
     <string name="band_to">%1$d til %2$d</string>
     <string name="band_under">under %1$d</string>
@@ -40,6 +42,7 @@
     <string name="hr_why">Tillad puls for at se den ved hvert sæt.</string>
     <string name="idle_ends_at">Intet logget i et stykke tid. Er du færdig, slutter den af sig selv kl. %1$s, gemt ved dit sidste sæt.</string>
     <string name="keep_going">Fortsæt</string>
+    <string name="language">Sprog</string>
     <string name="last_time">Sidste gang: %1$s</string>
     <string name="left">Venstre</string>
     <string name="left_ends_at">Afslut træningen nu? Ellers slutter den af sig selv kl. %1$s.</string>
@@ -62,6 +65,7 @@
     <string name="muscles">Muskler</string>
     <string name="n_more">+%1$d mere</string>
     <string name="n_sets">%1$s sæt</string>
+    <string name="next_exercise">Næste øvelse</string>
     <string name="next_set_btn">Næste sæt</string>
     <string name="no_age_set">Ingen alder angivet</string>
     <string name="no_effort_yet">Ingen anstrengelse vurderet endnu</string>
@@ -72,6 +76,8 @@
     <string name="not_now">Ikke nu</string>
     <string name="not_synced">Ikke synkroniseret endnu</string>
     <string name="notif_running">Træning i gang. Tryk for at hoppe ind igen.</string>
+    <string name="off">Fra</string>
+    <string name="on">Til</string>
     <string name="open_phone_once">Åbn Karma på telefonen én gang, så dukker dine rutiner op her.</string>
     <string name="overview">Overblik</string>
     <string name="personal_records">PRs</string>
@@ -94,6 +100,7 @@
     <string name="set_type">Sættype</string>
     <string name="sets">Sæt</string>
     <string name="sets_of">%1$d af %2$d sæt</string>
+    <string name="settings">Indstillinger</string>
     <string name="skip">Spring over</string>
     <string name="skip_set">Spring sæt over</string>
     <string name="skip_set_q">Spring dette sæt over?</string>
@@ -112,6 +119,7 @@
     <string name="today">I dag</string>
     <string name="up_next">Næste</string>
     <string name="up_next_set">%1$s, sæt %2$d</string>
+    <string name="vibrate">Vibrer</string>
     <string name="volume">Volumen</string>
     <string name="waiting_sync">Venter på synkronisering</string>
     <string name="warmup">Opvarmning</string>

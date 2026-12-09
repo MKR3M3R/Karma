@@ -20,6 +20,9 @@ object Paths {
     const val SNAPSHOT = "/opengym/snapshot"
     const val EVENT_PREFIX = "/opengym/event/"
     const val OPEN = "/opengym/open"
+    /** data item, phone → watch: "extras" (lib/watch-extras.js: settings and the other areas), apart from the snapshot. */
+    const val EXTRAS = "/opengym/extras"
+    const val KEY_EXTRAS = "extras"
     const val STILL_PREFIX = "/opengym/still/"
     const val KEY_IMG = "img"
     const val KEY_CLIP = "clip"

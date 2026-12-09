@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Karma on Wear OS, English. Written by frontend/android/wear/wear-strings.mjs: change that, not this. -->
 <resources>
+    <string name="accent_color">Accent color</string>
     <string name="add_birth_year">Add your birth year on the phone</string>
     <string name="add_set">Add set</string>
     <string name="added_weight">Added weight</string>
@@ -10,6 +11,7 @@
     <string name="allow">Allow</string>
     <string name="app_name">Karma</string>
     <string name="avg">avg</string>
+    <string name="back">Back</string>
     <string name="band_over">%1$d and up</string>
     <string name="band_to">%1$d to %2$d</string>
     <string name="band_under">under %1$d</string>
@@ -41,6 +43,7 @@
     <string name="hr_why">Allow heart rate to see your pulse on every set.</string>
     <string name="idle_ends_at">Nothing logged for a while. If you’re done, it ends by itself at %1$s, saved at your last set.</string>
     <string name="keep_going">Keep going</string>
+    <string name="language">Language</string>
     <string name="last_time">Last time: %1$s</string>
     <string name="left">Left</string>
     <string name="left_ends_at">Finish the workout now? Otherwise it ends by itself at %1$s.</string>
@@ -63,6 +66,7 @@
     <string name="muscles">Muscles</string>
     <string name="n_more">+%1$d more</string>
     <string name="n_sets">%1$s sets</string>
+    <string name="next_exercise">Next exercise</string>
     <string name="next_set_btn">Next set</string>
     <string name="no_age_set">No age set</string>
     <string name="no_effort_yet">No effort rated yet</string>
@@ -73,6 +77,8 @@
     <string name="not_now">Not now</string>
     <string name="not_synced">Not synced yet</string>
     <string name="notif_running">Workout running. Tap to jump back in.</string>
+    <string name="off">Off</string>
+    <string name="on">On</string>
     <string name="open_phone_once">Open Karma on your phone once and your routines show up here.</string>
     <string name="overview">Overview</string>
     <string name="personal_records">Personal records</string>
@@ -95,6 +101,7 @@
     <string name="set_type">Set type</string>
     <string name="sets">Sets</string>
     <string name="sets_of">%1$d of %2$d sets</string>
+    <string name="settings">Settings</string>
     <string name="skip">Skip</string>
     <string name="skip_set">Skip set</string>
     <string name="skip_set_q">Skip this set?</string>
@@ -113,6 +120,7 @@
     <string name="today">Today</string>
     <string name="up_next">Up next</string>
     <string name="up_next_set">%1$s, set %2$d</string>
+    <string name="vibrate">Vibrate</string>
     <string name="volume">Volume</string>
     <string name="waiting_sync">Waiting to sync</string>
     <string name="warmup">Warm-up</string>
