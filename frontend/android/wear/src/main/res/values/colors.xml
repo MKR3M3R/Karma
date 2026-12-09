@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The app's default accent for a new profile, the brand's green (frontend/src/index.css, data-accent brand). -->
-    <color name="accent">#FFA3E635</color>
-    <!-- The logo's own colours (assets/logo): brand green on the brand's dark, for the launcher icon. -->
-    <color name="brand">#FFA3E635</color>
+    <!-- The watch's accent until the phone says which one it wears: Karma violet (frontend/src/lib/accent.js, ACCENTS.violet). -->
+    <color name="accent">#FFBF5AF2</color>
+    <!-- The logo's own colours (frontend/resources/karma-symbol.svg): brand violet on the brand's dark, for the launcher icon. -->
+    <color name="brand">#FF7C3AED</color>
     <color name="launcher_bg">#FF0C0E12</color>
 </resources>

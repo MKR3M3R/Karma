@@ -309,24 +309,33 @@ private fun Stat(n: Int, label: String) {
     }
 }
 
-/** The logo mark (assets/logo/opengym-mark.svg) in brand green, for a screen with nothing else to show. */
+/** The Karma K symbol (frontend/resources/karma-symbol.svg) in the brand violet, for a screen with nothing else to show. */
 @Composable
 fun LogoMark() {
-    androidx.compose.foundation.Canvas(Modifier.size(60.dp, (60f * 174f / 352f).dp)) {
-        val s = size.width / 352f
-        val green = androidx.compose.ui.graphics.Color(0xFFA3E635)
-        // x, y, width, height on the mark's own 352 x 174 grid: square corners, these exact proportions.
-        for (r in arrayOf(floatArrayOf(0f, 73f, 352f, 28f), floatArrayOf(0f, 30f, 36f, 114f), floatArrayOf(51f, 0f, 47f, 174f),
-                floatArrayOf(254f, 0f, 47f, 174f), floatArrayOf(316f, 30f, 36f, 114f))) {
-            drawRect(green, androidx.compose.ui.geometry.Offset(r[0] * s, r[1] * s), androidx.compose.ui.geometry.Size(r[2] * s, r[3] * s))
+    androidx.compose.foundation.Canvas(Modifier.size(56.dp, (56f * 376f / 460f).dp)) {
+        val s = size.width / 460f
+        val violet = androidx.compose.ui.graphics.Color(0xFF7C3AED)
+        // The symbol's four polygons on its own 512 grid, shifted so the drawing starts at 0,0 (x - 28, y - 72).
+        for (poly in arrayOf(
+            floatArrayOf(110f, 72f, 218f, 72f, 153f, 207f, 48f, 286f),
+            floatArrayOf(264f, 72f, 458f, 72f, 273f, 224f, 174f, 224f),
+            floatArrayOf(165f, 268f, 270f, 268f, 132f, 448f, 28f, 448f),
+            floatArrayOf(292f, 268f, 378f, 268f, 488f, 448f, 366f, 448f))) {
+            val p = androidx.compose.ui.graphics.Path()
+            for (i in 0 until 4) {
+                val x = (poly[i * 2] - 28f) * s; val y = (poly[i * 2 + 1] - 72f) * s
+                if (i == 0) p.moveTo(x, y) else p.lineTo(x, y)
+            }
+            p.close()
+            drawPath(p, violet)
         }
     }
 }
 
-/** "openGym 1.4.5 (10032)", small at the end of the start screen: which build is on the watch. */
+/** "Karma 1.4.5 (10032)", small at the end of the start screen: which build is on the watch. */
 @Composable
 fun VersionLine() {
-    Text("openGym ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})", color = Og.Label3, fontSize = 12.sp,
+    Text("Karma ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})", color = Og.Label3, fontSize = 12.sp,
         modifier = Modifier.padding(top = 6.dp).semantics { contentDescription = "" })
 }
 

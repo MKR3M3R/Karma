@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The logo mark (assets/logo/opengym-mark.svg) in brand green, inside the round icon's safe circle. -->
+<!-- The Karma K symbol (frontend/resources/karma-symbol.svg) in the brand violet, inside the round icon's safe circle. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
@@ -7,5 +7,5 @@
     android:viewportHeight="108">
     <path
         android:fillColor="@color/brand"
-        android:pathData="M25.00,51.69h58.00v4.61h-58.00zM25.00,44.61h5.93v18.78h-5.93zM33.40,39.66h7.74v28.67h-7.74zM66.85,39.66h7.74v28.67h-7.74zM77.07,44.61h5.93v18.78h-5.93z" />
+        android:pathData="M34.70,29.48L48.78,29.48L40.30,47.09L26.61,57.39ZM54.78,29.48L80.09,29.48L55.96,49.30L43.04,49.30ZM41.87,55.04L55.57,55.04L37.57,78.52L24.00,78.52ZM58.43,55.04L69.65,55.04L84.00,78.52L68.09,78.52Z" />
 </vector>

@@ -1,4 +1,4 @@
-# openGym on Wear OS
+# Karma on Wear OS
 
 > **Karma:** the watch app follows the phone app's id. Its `applicationId` is the phone's,
 > `io.github.mkr3m3r.karma` (debug: `.test`), because the Data Layer links two apps only with the
@@ -6,7 +6,7 @@
 > `/opengym/...` Data Layer paths are unchanged (they are not ids). A watch app of the old openGym id
 > is a different app that does not pair with Karma's phone app: install both sides from the same
 > build. Checked here by unit tests and by the Gradle wiring in CI; **not tried on a real watch** by
-> this change. Labels still say "openGym" in places: see `docs/IDENTITY_INVENTORY.md`.
+> this change. The labels, icon (the Karma K), splash screen and default accent (violet) are Karma's; internal names (`opengym-wear`, the `/opengym/...` paths) stay.
 
 A watch app for Wear OS 3 and later: Samsung Galaxy Watch 4 and newer, Pixel Watch, OnePlus Watch,
 TicWatch, Fossil Gen 6 and the rest. It is the Apple Watch app's twin: the phone stays the source
@@ -15,7 +15,7 @@ routine by itself.
 
 **Status: beta since v1.4.4.** It builds, its tests pass and it runs end to end on the Wear OS
 emulators against the phone's real sync code, but it has met few real watches yet.
-On the watch it is labelled "openGym Beta"; on Google Play it ships to the Wear OS closed-testing
+On the watch it is labelled "Karma"; on Google Play it ships to the Wear OS closed-testing
 track first. Drop the label (`app_name` in `wear/wear-strings.mjs`) once testers confirm it.
 
 ## What it does
@@ -26,7 +26,7 @@ versions by @cubetes): one design on every wrist. The rules live in `WatchLogic.
 `WatchLogicTest.kt`; the screens are Compose for Wear OS (`ui/`).
 
 - **Look**: the phone's dark tokens and the accent the app wears (`settings.accent`/`onAccent`
-  from watchExtras), green until the phone has said. Always On draws outlines, no lit fills, and
+  from watchExtras), Karma violet until the phone has said. Always On draws outlines, no lit fills, and
   nothing moves.
 - **Start**: "Today" beside the clock, the routine's name, its exercises and sets, one wide Start,
   the other routines as rows, the build number at the bottom. Quick start on a day without a plan.
@@ -118,10 +118,10 @@ with the same package name **and the same signing key**, so:
 
 | Phone app | Watch app |
 | --- | --- |
-| Google Play | Play Store on the watch → "Apps on your phone" → openGym |
+| Google Play | Play Store on the watch → "Apps on your phone" → Karma |
 | The APK of a release (Karma has none yet) | `Karma-Wear-<version>.apk` of the same release (same key) |
 | A GitHub Actions test build (debug) | `Karma-<version>-WearOS-debug.apk`, the watch artifact of the **same run** as the phone `Karma-<version>-Android-debug.apk` (see below) |
-| F-Droid, openGym Offline | none: no Google Play services, no Wear OS link |
+| F-Droid, Karma Offline | none: no Google Play services, no Wear OS link |
 
 A watch with the other one looks to the phone exactly like a watch without the app. Settings →
 Wear OS watch on the phone says which of the two you need.
@@ -154,12 +154,12 @@ Sideloading the APK (Galaxy Watch 4 and newer, Pixel Watch):
 2. On a computer in the same Wi-Fi: `adb pair <ip>:<pair-port>` (the code is on the watch), then
    `adb connect <ip>:<port>` and `adb install Karma-<version>-WearOS-debug.apk` (or `Karma-Wear-<version>.apk` of a release). No computer? A
    sideloading app on the phone such as Wear Installer does the same over wireless debugging.
-3. Open openGym on the phone once, then on the watch. Settings → Wear OS watch on the phone should
-   say "openGym is on your watch and in reach" and, a moment later, when it last heard from the watch.
+3. Open Karma on the phone once, then on the watch. Settings → Wear OS watch on the phone should
+   say "Karma is on your watch and in reach" and, a moment later, when it last heard from the watch.
 
 If it does not connect:
 
-- "Your watch is here, openGym isn't on it yet" although it is installed: the two apps are from
+- "Your watch is here, Karma isn't on it yet" although it is installed: the two apps are from
   different sources (different keys). Install the matching one.
 - "Not synced yet" on the watch: open openGym on the phone once. The routines come with the first snapshot.
 - Sets arrive only when the phone app is opened: the phone keeps the app from running in the

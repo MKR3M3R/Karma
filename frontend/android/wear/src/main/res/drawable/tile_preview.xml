@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The Tile in the picker: the dark round face with the barbell. -->
+<!-- The Tile in the picker: the dark round face with the Karma K. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="oval">
