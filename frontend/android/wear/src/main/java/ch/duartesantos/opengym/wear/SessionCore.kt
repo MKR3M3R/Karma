@@ -54,6 +54,30 @@ data class SessionState(
     val synced: Boolean = false,
     /** Today's effort ratings made here, by SessionCore.effortKey (the Apple Watch's efforts, for the Effort page). */
     val efforts: Map<String, Double>? = null,
+    /**
+     * Set-menu changes made here (addSet, removeSet, setKind) until the phone shows them, by their event's id.
+     * A snapshot that left the phone before it applied one is laid over by these, so the change does not
+     * flicker back; each goes when its event is acked or the snapshot shows the change (SessionCore.overlayEdits).
+     */
+    val edits: Map<String, SetEdit> = emptyMap(),
+)
+
+/** One set-menu change waiting for the phone. `op` is "add", "remove" or "kind". */
+@Serializable
+data class SetEdit(
+    val op: String,
+    val sid: String,
+    val exId: String,
+    val entryIdx: Int = 0,
+    /** add: the id of the row it follows (null: at the end) and its numbers. */
+    val after: String? = null,
+    val w: Double? = null,
+    val r: Double? = null,
+    val sec: Double? = null,
+    /** kind: the final state of the three marks, as the event said. */
+    val warmup: Boolean? = null,
+    val drop: Boolean? = null,
+    val failure: Boolean? = null,
 )
 
 /** The end of a workout, on one screen. */
@@ -128,7 +152,7 @@ object SessionCore {
         // The phone applied the start: it had this workout, whatever its snapshot shows now.
         if (s.startedHere != null && s.startId != null && s.startId in acked) s = s.copy(startedHere = null, startId = null)
         // Ticks the phone applied: its copy of those sets is the one that counts from now on.
-        if (acked.isNotEmpty()) s = s.copy(pending = s.pending.filterValues { it.id == null || it.id !in acked })
+        if (acked.isNotEmpty()) s = s.copy(pending = s.pending.filterValues { it.id == null || it.id !in acked }, edits = s.edits.filterKeys { it !in acked })
         val wid = s.workout?.id
         val droppedThere = wid != null && snap.discarded?.contains(wid) == true
         if (droppedThere && wid == s.startedHere) s = s.copy(startedHere = null)
@@ -137,13 +161,13 @@ object SessionCore {
         if (next0 == null || (next0.id != null && s.finishedHere.contains(next0.id))) {
             // No workout on the phone, or one the watch has finished already.
             if (unconfirmed) return s
-            return s.copy(workout = null, pending = emptyMap(), efforts = null)
+            return s.copy(workout = null, pending = emptyMap(), efforts = null, edits = emptyMap())
         }
         val same = next0.id != null && next0.id == wid
         if (next0.id != null && next0.id == s.startedHere) s = s.copy(startedHere = null, startId = null)
         // The phone runs a different workout than the one started here: the watch keeps its own.
         if (!same && unconfirmed) return s
-        if (!same) s = s.copy(pending = emptyMap(), skipped = emptyList(), efforts = null, entryIndex = next0.cur)
+        if (!same) s = s.copy(pending = emptyMap(), skipped = emptyList(), efforts = null, edits = emptyMap(), entryIndex = next0.cur)
         // The phone moved to another exercise (its Next, or the last set of one ticked there): the watch
         // goes along, as after a tick here. A page opened on the wrist stays while the phone stays put.
         val was = s0.workout?.cur
@@ -152,7 +176,7 @@ object SessionCore {
         val pending = s.pending.toMutableMap()
         // The phone's `at` is on its clock, a pending tick's on this watch's: `off` brings them together.
         fun shownAtOrAfter(row0: SetRow, p: PendingTick) = (row0.at ?: Double.POSITIVE_INFINITY) + off >= p.at
-        val entries = next0.entries.mapIndexed { ei, e ->
+        val shownEntries = next0.entries.mapIndexed { ei, e ->
             val nth = nthOf(next0.entries, ei)
             e.copy(sets = e.sets.mapIndexed { si, row0 ->
                 var row = row0
@@ -171,6 +195,9 @@ object SessionCore {
                 row
             })
         }
+        // Set-menu changes the phone has not shown yet stay laid over its rows (a snapshot sent before it applied them).
+        val (entries, edits) = overlayEdits(shownEntries, s.edits)
+        s = s.copy(edits = edits)
         val next = next0.copy(entries = entries)
         // The phone put an exercise in, took one out or moved one (its own `cur` staying put): the
         // watch stays on the exercise it shows, wherever that is now. By the row's index alone the
@@ -189,6 +216,46 @@ object SessionCore {
                 .map { effortKey(entries, ei, it) }
         }.toSet()
         return s.copy(workout = next, pending = pending, entryIndex = at, efforts = s.efforts?.filterKeys { it in rated })
+    }
+
+    /**
+     * Lays the set-menu changes the phone has not shown yet over its entries, in the order they were made.
+     * Returns the entries and the changes still waiting: one the snapshot already shows is done with (the phone
+     * applied it), so a later change on the phone itself is not undone. Applying it again changes nothing.
+     */
+    fun overlayEdits(entries0: List<Entry>, edits: Map<String, SetEdit>): Pair<List<Entry>, Map<String, SetEdit>> {
+        if (edits.isEmpty()) return entries0 to edits
+        var entries = entries0
+        val waiting = LinkedHashMap<String, SetEdit>()
+        fun entryAt(ed: SetEdit): Int =
+            if (entries.getOrNull(ed.entryIdx)?.id == ed.exId) ed.entryIdx else entries.indexOfFirst { it.id == ed.exId }
+        for ((id, ed) in edits) {
+            val ei = entryAt(ed)
+            if (ei < 0) continue                       // the exercise is gone: nothing to lay it on, and nothing to wait for
+            val sets = entries[ei].sets
+            val at = sets.indexOfFirst { it.sid == ed.sid }
+            val newSets: List<SetRow> = when (ed.op) {
+                "add" -> if (at >= 0) { continue } else {
+                    val row = SetRow(w = ed.w, r = ed.r, sec = ed.sec, sid = ed.sid)
+                    val place = ed.after?.let { a -> sets.indexOfFirst { it.sid == a } }?.takeIf { it >= 0 }?.plus(1) ?: sets.size
+                    sets.toMutableList().also { it.add(place, row) }
+                }
+                "remove" -> if (at < 0) { continue } else if (sets[at].done) { continue } else sets.toMutableList().also { it.removeAt(at) }
+                "kind" -> {
+                    if (at < 0) continue
+                    val row = sets[at]
+                    var next = row.copy(warmup = ed.warmup ?: row.warmup, drop = ed.drop ?: row.drop, failure = ed.failure ?: row.failure)
+                    if (next.warmup) next = next.copy(drop = false, failure = false)
+                    if (next == row || row.done) continue
+                    sets.toMutableList().also { it[at] = next }
+                }
+                else -> continue
+            }
+            entries = entries.toMutableList().also { it[ei] = it[ei].copy(sets = newSets) }
+            waiting[id] = ed
+        }
+        // At most 50 wait: an event the phone never acks (a poison one the outbox gave up on) cannot pile up for ever.
+        return entries to (if (waiting.size > 50) waiting.entries.toList().takeLast(50).associate { it.key to it.value } else waiting)
     }
 
     /** One side of a per-side set done, the row following both sides (the phone's syncSideAggregate). */
@@ -361,7 +428,7 @@ object SessionCore {
     fun finish(s0: SessionState, at: Double, id: String, discard: Boolean = false, idle: Boolean = false, left: Boolean = false): Pair<SessionState, Event?> {
         val w = s0.workout ?: return s0 to null
         val s = s0.copy(
-            workout = null, pending = emptyMap(), skipped = emptyList(), efforts = null, startedHere = null, startId = null,
+            workout = null, pending = emptyMap(), skipped = emptyList(), efforts = null, edits = emptyMap(), startedHere = null, startId = null,
             finishedHere = if (w.id != null) (s0.finishedHere + w.id).takeLast(5) else s0.finishedHere,
         )
         val event = buildJsonObject {
@@ -407,7 +474,8 @@ object SessionCore {
             if (row.r != null) put("r", row.r)
             if (row.sec != null) put("sec", row.sec)
         }
-        return s0.copy(workout = w.copy(entries = entries)) to event
+        val edit = SetEdit("add", sid, e.id, ei, after = row.sid, w = row.w, r = row.r, sec = row.sec)
+        return s0.copy(workout = w.copy(entries = entries), edits = s0.edits + (id to edit)) to event
     }
 
     /** A set taken out: never one that is done, never the last of its exercise (the phone refuses both too). */
@@ -422,7 +490,7 @@ object SessionCore {
             put("id", id); put("type", "removeSet"); put("wid", w.id ?: ""); put("exId", e.id)
             put("entryIdx", ei); put("sid", row.sid ?: ""); put("at", at.toLong())
         }
-        return s0.copy(workout = w.copy(entries = entries)) to event
+        return s0.copy(workout = w.copy(entries = entries), edits = s0.edits + (id to SetEdit("remove", row.sid ?: "", e.id, ei))) to event
     }
 
     /**
@@ -445,7 +513,8 @@ object SessionCore {
             if (drop != null || next.drop != row.drop) put("drop", next.drop)
             if (failure != null || next.failure != row.failure) put("failure", next.failure)
         }
-        return s0.copy(workout = w.copy(entries = entries)) to event
+        val edit = SetEdit("kind", row.sid ?: "", e.id, ei, warmup = next.warmup.takeIf { warmup != null }, drop = next.drop, failure = next.failure)
+        return s0.copy(workout = w.copy(entries = entries), edits = s0.edits + (id to edit)) to event
     }
 
     /** Work sets done and in all, for the Tile's and the complication's ring. */

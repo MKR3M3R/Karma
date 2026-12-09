@@ -58,3 +58,19 @@ describe('the snapshot carries the kinds', () => {
     expect('failure' in rows[1]).toBe(false)
   })
 })
+
+describe('idempotence of the watch\'s set changes', () => {
+  it('the same event again changes nothing, whatever arrives between', async () => {
+    const { addWatchSet, removeWatchSet } = await import('./watch-sync.js')
+    const S = S1()
+    expect(setWatchKind(S, { sid: 'a', warmup: true, drop: false })).toBe(true)
+    const once = JSON.stringify(S.active)
+    expect(setWatchKind(S, { sid: 'a', warmup: true, drop: false })).toBe(false)
+    expect(JSON.stringify(S.active)).toBe(once)
+    expect(addWatchSet(S, { sid: 'n1', exId: '0025', entryIdx: 0, after: 'a' })).toBe(true)
+    expect(addWatchSet(S, { sid: 'n1', exId: '0025', entryIdx: 0, after: 'a' })).toBe(false)
+    expect(removeWatchSet(S, { sid: 'n1' })).toBe(true)
+    expect(removeWatchSet(S, { sid: 'n1' })).toBe(false)
+    expect(S.active.entries[0].sets.map(r => r.sid)).toEqual(['a', 'b'])
+  })
+})
