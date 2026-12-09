@@ -2,6 +2,7 @@
 <!-- Karma on Wear OS, vi. Written by frontend/android/wear/wear-strings.mjs: change that, not this. -->
 <resources>
     <string name="add_birth_year">Thêm năm sinh trong ứng dụng trên điện thoại</string>
+    <string name="add_set">Thêm hiệp</string>
     <string name="added_weight">Tạ thêm</string>
     <string name="all_done_q">Xong chưa?</string>
     <string name="all_sets_done">Đã xong tất cả hiệp</string>
@@ -21,6 +22,7 @@
     <string name="discard_workout">Hủy buổi tập</string>
     <string name="discard_workout_q">Hủy buổi tập?</string>
     <string name="done">Xong</string>
+    <string name="drop_set">Drop set</string>
     <string name="edit">Chỉnh sửa</string>
     <string name="effort">Độ gắng sức</string>
     <string name="ended_on_phone">Đã kết thúc trên điện thoại</string>
@@ -79,6 +81,7 @@
     <string name="prs">PR</string>
     <string name="quick_checkin">Ghi nhận nhanh</string>
     <string name="quick_start">Bắt đầu nhanh</string>
+    <string name="remove_set">Xóa hiệp</string>
     <string name="reps">Reps</string>
     <string name="rest">Nghỉ</string>
     <string name="rest_day">Không có kế hoạch. Tùy bạn.</string>
@@ -88,6 +91,7 @@
     <string name="save">Lưu</string>
     <string name="save_and_start">Lưu &amp; bắt đầu buổi tập</string>
     <string name="set_of">Hiệp %1$d / %2$d</string>
+    <string name="set_type">Kiểu hiệp</string>
     <string name="sets">Hiệp</string>
     <string name="sets_of">%1$d / %2$d hiệp</string>
     <string name="skip">Bỏ qua</string>
@@ -104,6 +108,7 @@
     <string name="tap_to_change">Chạm để thay đổi.</string>
     <string name="tile_desc">Chuỗi tuần của bạn và kế hoạch hôm nay.</string>
     <string name="time">Thời gian</string>
+    <string name="to_failure">Tập đến ngưỡng thất bại (Failure)</string>
     <string name="today">Hôm nay</string>
     <string name="up_next">Tiếp theo</string>
     <string name="up_next_set">%1$s, hiệp %2$d</string>

@@ -39,6 +39,7 @@ const FROM_APP = {
   finish_and_save: 'Finish and save', discard_workout: 'Discard workout', continue_workout: 'Continue workout',
   cancel: 'Cancel', rest_over: 'Rest’s over. Next set!', left: 'Left', right: 'Right', bodyweight: 'Bodyweight',
   superset: 'Superset', weight: 'Weight', sets: 'Sets', volume: 'Volume', time: 'Time', skip_set: 'Skip set',
+  add_set: 'Add set', remove_set: 'Remove set', drop_set: 'Drop set', to_failure: 'Taken to failure', set_type: 'Set type',
   prs: 'PRs', routines: 'Routines', heart_rate: 'Heart rate', week_streak: 'Week streak', allow: 'Allow',
   not_now: 'Not now', workout: 'Workout', muscles: 'Muscles', less: 'Less', more: 'More',
   // Forgotten workouts (1.4.5), the phone's own words.

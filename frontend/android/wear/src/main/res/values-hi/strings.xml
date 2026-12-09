@@ -2,6 +2,7 @@
 <!-- Karma on Wear OS, hi. Written by frontend/android/wear/wear-strings.mjs: change that, not this. -->
 <resources>
     <string name="add_birth_year">फ़ोन ऐप में अपना जन्म वर्ष जोड़ें</string>
+    <string name="add_set">सेट जोड़ें</string>
     <string name="added_weight">अतिरिक्त वज़न</string>
     <string name="all_done_q">हो गया?</string>
     <string name="all_sets_done">सारे सेट पूरे</string>
@@ -21,6 +22,7 @@
     <string name="discard_workout">वर्कआउट छोड़ें</string>
     <string name="discard_workout_q">वर्कआउट छोड़ें?</string>
     <string name="done">हो गया</string>
+    <string name="drop_set">ड्रॉप सेट</string>
     <string name="edit">संपादित करें</string>
     <string name="effort">मेहनत</string>
     <string name="ended_on_phone">फ़ोन पर खत्म हुआ</string>
@@ -79,6 +81,7 @@
     <string name="prs">रिकॉर्ड</string>
     <string name="quick_checkin">झटपट वज़न चेक</string>
     <string name="quick_start">क्विक स्टार्ट</string>
+    <string name="remove_set">सेट हटाएँ</string>
     <string name="reps">रेप्स</string>
     <string name="rest">आराम</string>
     <string name="rest_day">कुछ तय नहीं। आपकी मर्ज़ी।</string>
@@ -88,6 +91,7 @@
     <string name="save">सहेजें</string>
     <string name="save_and_start">सहेजें और वर्कआउट शुरू करें</string>
     <string name="set_of">सेट %1$d / %2$d</string>
+    <string name="set_type">सेट का प्रकार</string>
     <string name="sets">सेट</string>
     <string name="sets_of">%1$d / %2$d सेट</string>
     <string name="skip">छोड़ें</string>
@@ -104,6 +108,7 @@
     <string name="tap_to_change">बदलने के लिए टैप करें।</string>
     <string name="tile_desc">आपकी स्ट्रीक और आज का प्लान।</string>
     <string name="time">समय</string>
+    <string name="to_failure">फेलियर तक</string>
     <string name="today">आज</string>
     <string name="up_next">अगला</string>
     <string name="up_next_set">%1$s, सेट %2$d</string>

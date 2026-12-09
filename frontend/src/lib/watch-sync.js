@@ -41,7 +41,7 @@ import { getState as animPacks } from './anim-packs.js'
 import { getLang, baseLang, onLangChange, t } from './i18n.js'
 import { loadOf, MUSCLES, MUSCLE_NAME } from './muscles.js'
 import { modeOf, setLabel, lastEntryFor, effectiveRoutineIds, isBw, isPerSide, EFFORT, effortOf } from './history.js'
-import { isWarmupRow, isSideSet, syncSideAggregate } from './workout-model.js'
+import { isWarmupRow, isSideSet, syncSideAggregate, isDropSet, isFailureSet, setType } from './workout-model.js'
 import { bestSetFor } from './exercise-history.js'
 import { weightIncrement } from './progression.js'
 import { sessionHistory } from './backfill.js'
@@ -323,6 +323,9 @@ function watchSet (s) {
     // (phone and watch), the later wins
     ...(setStamp(s) ? { at: setStamp(s) } : {}),
     ...(isSideSet(s) ? { sides: { L: sideRow(s.sides.L), R: sideRow(s.sides.R) } } : {}),
+    // Drop set and to failure (Wear OS set menu): only when on, so older watch apps read the same rows.
+    ...(isDropSet(s) ? { drop: true } : {}),
+    ...(isFailureSet(s) ? { failure: true } : {}),
     // Its bands by name (lib/bands.js), shown as text; a watch app that does not know it ignores it.
     ...(setBandsOf(s).length ? { band: bandText(setBandsOf(s)) } : {}),
     ...(num(s.m) > 0 ? { m: num(s.m) } : {}),
@@ -665,6 +668,34 @@ export function removeWatchSet (s, ev) {
   return true
 }
 
+/**
+ * A set's kind changed on the watch (Wear OS set menu), by its id: any of `warmup` (true: a
+ * warm-up, false: a work set), `drop` (a drop set or a straight one) and `failure` (to failure or
+ * not). A warm-up is never a drop set or to failure, as on the phone. A set done is left as it
+ * is, like a removed one. Returns whether the workout changed.
+ */
+export function setWatchKind (s, ev) {
+  const A = s?.active
+  if (!A || A.editingWorkoutId) return false
+  const hit = rowBySid(A, ev?.sid)
+  if (!hit) return false
+  const row = A.entries[hit[0]].sets[hit[1]]
+  if (row.done || row.sides?.L?.done || row.sides?.R?.done) return false
+  const before = JSON.stringify([row.phase, row.warmup, row.type, row.failure])
+  if (typeof ev.warmup === 'boolean') {
+    if (ev.warmup) { row.phase = 'warmup'; row.warmup = true } else { row.phase = 'work'; delete row.warmup }
+  }
+  if (typeof ev.drop === 'boolean') {
+    if (ev.drop && setType(row) === 'straight') row.type = 'dropset'
+    else if (!ev.drop && row.type === 'dropset') delete row.type
+  }
+  if (typeof ev.failure === 'boolean') {
+    if (ev.failure) row.failure = true; else delete row.failure
+  }
+  if (isWarmupRow(row)) { if (row.type === 'dropset') delete row.type; delete row.failure }
+  return JSON.stringify([row.phase, row.warmup, row.type, row.failure]) !== before
+}
+
 /* ---------- which workouts the watch has (lib/phone-workout.js) ---------- */
 
 // Workouts the watch said it runs: it sent a heart rate for them, or anything at all about them
@@ -699,6 +730,8 @@ function claim (ev) {
  *   discard { wid, at }              the workout screen's own Discard (confirmed on the watch)
  *   stillHere { wid, at }            "Keep going" on the watch's "Still training?" (1.4.5)
  *   setHr   { wid, exId, entryIdx, setIdx, hr?, restHr? }   heart rate on a set (lib/heart-rate.js)
+ *   addSet / removeSet { wid, sid, ... }  the Wear OS set menu (addWatchSet, removeWatchSet)
+ *   setKind { wid, sid, warmup?, drop?, failure? }   the set menu's kind (setWatchKind)
  *
  * A tick for a workout already saved (finished on the phone while the watch was away) is written
  * into that saved workout, stamped so the next sync keeps it. A tick while the workout screen is
@@ -707,7 +740,7 @@ function claim (ev) {
  */
 // The events about one workout: they wait for a watch-started workout's start, and they tell that
 // the watch runs that workout.
-const WORKOUT_EVENTS = ['setDone', 'setHr', 'finish', 'discard', 'rest', 'addSet', 'removeSet']
+const WORKOUT_EVENTS = ['setDone', 'setHr', 'finish', 'discard', 'rest', 'addSet', 'removeSet', 'setKind']
 export function applyEvents (events, getState, now) {
   if (!Array.isArray(events)) return []
   // What the watch's events change in the workout is the watch's activity, not the phone's.
@@ -807,6 +840,10 @@ function applyEach (events, getState, now = Date.now()) {
         // The watch's set menu (#1139, #1185), by the set's id (#1162).
         if (!appHandlers?.edit) break
         if (!A.editingWorkoutId) appHandlers.edit(s => (ev.type === 'addSet' ? addWatchSet(s, ev) : removeWatchSet(s, ev)))
+      } else if (ev.type === 'setKind' && ours) {
+        // The watch's set menu: warm-up, drop set, to failure.
+        if (!appHandlers?.edit) break
+        if (!A.editingWorkoutId) appHandlers.edit(s => setWatchKind(s, ev))
       } else if (ev.type === 'weighIn') {
         // The weigh-in the watch asks for before a workout it starts: a body weight entry on its
         // day, as the phone's own check-in makes one (today's replaces today's).

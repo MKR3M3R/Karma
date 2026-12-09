@@ -380,6 +380,74 @@ object SessionCore {
         return buildJsonObject { put("id", id); put("type", "stillHere"); put("wid", w.id ?: ""); put("at", at.toLong()) }
     }
 
+    /* ---------- the set menu (#1185): add, remove and mark a set from the wrist ---------- */
+
+    /** Most rows an exercise can have, as on the phone (addWatchSet). */
+    const val MAX_SETS = 100
+
+    /** Whether the menu may change this row: not done on either side, with an id the phone can name it by. */
+    fun editable(e: Entry, si: Int): Boolean {
+        val row = e.sets.getOrNull(si) ?: return false
+        return !e.isCardio && !row.done && row.sides?.let { !it.L.done && !it.R.done } != false && !row.sid.isNullOrEmpty()
+    }
+
+    /** A set added after set `si`, a copy of its numbers, not done. Needs the row's id (the phone places it after that row). */
+    fun addSet(s0: SessionState, ei: Int, si: Int, sid: String, at: Double, id: String): Pair<SessionState, Event?> {
+        val w = s0.workout ?: return s0 to null
+        val e = w.entries.getOrNull(ei) ?: return s0 to null
+        val row = e.sets.getOrNull(si) ?: return s0 to null
+        if (e.isCardio || e.sets.size >= MAX_SETS || row.sid.isNullOrEmpty() || sid.isEmpty()) return s0 to null
+        val added = SetRow(w = row.w, r = row.r, sec = row.sec, sid = sid)
+        val entries = w.entries.toMutableList()
+        entries[ei] = e.copy(sets = e.sets.toMutableList().also { it.add(si + 1, added) })
+        val event = buildJsonObject {
+            put("id", id); put("type", "addSet"); put("wid", w.id ?: ""); put("exId", e.id)
+            put("entryIdx", ei); put("sid", sid); put("after", row.sid); put("at", at.toLong())
+            if (row.w != null) put("w", row.w)
+            if (row.r != null) put("r", row.r)
+            if (row.sec != null) put("sec", row.sec)
+        }
+        return s0.copy(workout = w.copy(entries = entries)) to event
+    }
+
+    /** A set taken out: never one that is done, never the last of its exercise (the phone refuses both too). */
+    fun removeSet(s0: SessionState, ei: Int, si: Int, at: Double, id: String): Pair<SessionState, Event?> {
+        val w = s0.workout ?: return s0 to null
+        val e = w.entries.getOrNull(ei) ?: return s0 to null
+        if (!editable(e, si) || e.sets.size <= 1) return s0 to null
+        val row = e.sets[si]
+        val entries = w.entries.toMutableList()
+        entries[ei] = e.copy(sets = e.sets.toMutableList().also { it.removeAt(si) })
+        val event = buildJsonObject {
+            put("id", id); put("type", "removeSet"); put("wid", w.id ?: ""); put("exId", e.id)
+            put("entryIdx", ei); put("sid", row.sid ?: ""); put("at", at.toLong())
+        }
+        return s0.copy(workout = w.copy(entries = entries)) to event
+    }
+
+    /**
+     * A set marked as a warm-up, a drop set or to failure (null: as it is). A warm-up is neither of the
+     * others, as on the phone (setWatchKind). Nothing changes, and no event goes, when nothing would.
+     */
+    fun setKind(s0: SessionState, ei: Int, si: Int, warmup: Boolean?, drop: Boolean?, failure: Boolean?, at: Double, id: String): Pair<SessionState, Event?> {
+        val w = s0.workout ?: return s0 to null
+        val e = w.entries.getOrNull(ei) ?: return s0 to null
+        if (!editable(e, si)) return s0 to null
+        val row = e.sets[si]
+        var next = row.copy(warmup = warmup ?: row.warmup, drop = drop ?: row.drop, failure = failure ?: row.failure)
+        if (next.warmup) next = next.copy(drop = false, failure = false)
+        if (next == row) return s0 to null
+        val entries = w.entries.toMutableList()
+        entries[ei] = e.copy(sets = e.sets.toMutableList().also { it[si] = next })
+        val event = buildJsonObject {
+            put("id", id); put("type", "setKind"); put("wid", w.id ?: ""); put("sid", row.sid ?: ""); put("at", at.toLong())
+            if (warmup != null) put("warmup", next.warmup)
+            if (drop != null || next.drop != row.drop) put("drop", next.drop)
+            if (failure != null || next.failure != row.failure) put("failure", next.failure)
+        }
+        return s0.copy(workout = w.copy(entries = entries)) to event
+    }
+
     /** Work sets done and in all, for the Tile's and the complication's ring. */
     fun progress(s: SessionState): Pair<Int, Int> {
         val all = s.workout?.entries?.flatMap { it.sets }?.filter { !it.warmup } ?: return 0 to 0

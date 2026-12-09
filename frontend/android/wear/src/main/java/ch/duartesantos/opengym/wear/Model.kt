@@ -142,6 +142,9 @@ data class SetRow(
     val sec: Double? = null,
     val done: Boolean = false,
     val warmup: Boolean = false,
+    /** A drop set, and a set taken to failure (the phone's `type: dropset` and `failure`): only on when the phone says so. */
+    val drop: Boolean = false,
+    val failure: Boolean = false,
     val at: Double? = null,
     val sides: Sides? = null,
     /** The set's id (protocol 2, #1162): events name it, pending ticks are kept by it. */

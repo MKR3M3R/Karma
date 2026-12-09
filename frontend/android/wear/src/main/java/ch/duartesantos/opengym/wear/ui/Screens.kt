@@ -507,6 +507,7 @@ fun SetPanel(onScreen: Boolean) {
     var sel by remember(ref, fixing) { mutableStateOf(first) }
     var keypad by remember(ref, fixing) { mutableStateOf<Field?>(null) }
     var confirmSkip by remember(ref) { mutableStateOf(false) }
+    var menu by remember(ref) { mutableStateOf(false) }
     fun value(f: Field): Double = when (f) {
         Field.W -> fix?.w ?: draft.w
         Field.R -> fix?.r ?: draft.r
@@ -533,6 +534,10 @@ fun SetPanel(onScreen: Boolean) {
             range = when (f) { Field.W -> 0.0..hi; Field.R -> 0.0..200.0; Field.SEC -> 1.0..3600.0 },
             start = value(f), onSave = { set(f, it); keypad = null }, onClose = { keypad = null },
         )
+        return
+    }
+    if (menu && !fixing) {
+        SetMenu(e, ref.set, onClose = { menu = false })
         return
     }
     if (confirmSkip) {
@@ -595,8 +600,10 @@ fun SetPanel(onScreen: Boolean) {
                             ClipView(clipFile!!, animating = onScreen && !reduce, modifier = Modifier.size(28.dp))
                             Spacer(Modifier.width(6.dp))
                         }
+                        // A long press opens the set menu (warm-up, drop set, to failure, add, remove).
                         Text(e.name, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center,
-                            maxLines = if (twoLines) 2 else 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                            maxLines = if (twoLines) 2 else 1, overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false).combinedClickable(onClick = {}, onLongClick = { if (!fixing && !e.isCardio) menu = true }))
                     }
                     PlaceLine(e, ref, fixing, fix?.side ?: row.sideUp, if (partnerLine) null else partners, rest,
                         effortKind.takeIf { !effortLine && !tight }, fix, sideSwitch = tight)

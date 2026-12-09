@@ -1,0 +1,60 @@
+// @vitest-environment happy-dom
+// The Wear OS set menu: a set's kind (warm-up, drop set, to failure) goes to the phone by the set's id,
+// and comes back in the snapshot's rows.
+import { beforeEach, describe, expect, it } from 'vitest'
+import { buildSnapshot, setWatchKind, _resetWatchSync } from './watch-sync.js'
+
+beforeEach(() => { localStorage.clear(); _resetWatchSync() })
+
+const S1 = () => ({
+  unit: 'kg', restSec: 90, workouts: [], routines: [],
+  active: { id: 'w1', start: 1, cur: 0, entries: [
+    { id: '0025', target: null, sets: [{ w: 60, r: 8, done: false, sid: 'a' }, { w: 60, r: 8, done: true, sid: 'b' }] },
+  ] },
+})
+
+describe('setWatchKind', () => {
+  it('marks a set as a warm-up and back, and as a drop set and to failure', () => {
+    const S = S1()
+    expect(setWatchKind(S, { sid: 'a', warmup: true })).toBe(true)
+    expect(S.active.entries[0].sets[0]).toMatchObject({ phase: 'warmup', warmup: true })
+    expect(setWatchKind(S, { sid: 'a', warmup: false })).toBe(true)
+    expect(S.active.entries[0].sets[0].phase).toBe('work')
+    expect(S.active.entries[0].sets[0].warmup).toBeUndefined()
+    expect(setWatchKind(S, { sid: 'a', drop: true, failure: true })).toBe(true)
+    expect(S.active.entries[0].sets[0]).toMatchObject({ type: 'dropset', failure: true })
+    expect(setWatchKind(S, { sid: 'a', drop: false, failure: false })).toBe(true)
+    expect(S.active.entries[0].sets[0].type).toBeUndefined()
+    expect(S.active.entries[0].sets[0].failure).toBeUndefined()
+  })
+
+  it('a warm-up is never a drop set or to failure', () => {
+    const S = S1()
+    setWatchKind(S, { sid: 'a', drop: true, failure: true })
+    setWatchKind(S, { sid: 'a', warmup: true })
+    expect(S.active.entries[0].sets[0].type).toBeUndefined()
+    expect(S.active.entries[0].sets[0].failure).toBeUndefined()
+  })
+
+  it('leaves done sets, unknown ids and a saved workout alone; says nothing changed when nothing did', () => {
+    const S = S1()
+    expect(setWatchKind(S, { sid: 'b', warmup: true })).toBe(false)
+    expect(setWatchKind(S, { sid: 'nope', warmup: true })).toBe(false)
+    expect(setWatchKind(S, { sid: 'a' })).toBe(false)
+    expect(setWatchKind(S, { sid: 'a', failure: false })).toBe(false)
+    expect(setWatchKind({ ...S, active: { ...S.active, editingWorkoutId: 'x' } }, { sid: 'a', warmup: true })).toBe(false)
+    expect(setWatchKind({}, { sid: 'a', warmup: true })).toBe(false)
+  })
+})
+
+describe('the snapshot carries the kinds', () => {
+  it('drop and failure only when on', () => {
+    const S = S1()
+    S.active.entries[0].sets[0].type = 'dropset'
+    S.active.entries[0].sets[0].failure = true
+    const rows = buildSnapshot(S).active.entries[0].sets
+    expect(rows[0]).toMatchObject({ drop: true, failure: true })
+    expect('drop' in rows[1]).toBe(false)
+    expect('failure' in rows[1]).toBe(false)
+  })
+})

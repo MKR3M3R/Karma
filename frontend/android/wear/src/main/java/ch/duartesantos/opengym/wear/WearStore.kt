@@ -522,6 +522,44 @@ object WearStore {
         if (Overview.atEnd(_state.value)) page.value = Page.OVERVIEW
     }
 
+    /* ---------- the set menu: add, remove, mark ---------- */
+
+    private fun menuRef(): SetRef? = shownRef()
+
+    fun addSetAfterCurrent() {
+        if (!touchAllowed()) return
+        val ref = menuRef() ?: return
+        val (s1, event) = SessionCore.addSet(_state.value, ref.entry, ref.set, newSid(), now().toDouble(), UUID.randomUUID().toString())
+        event ?: return
+        PhoneLink.send(app, event)
+        commit(s1)
+        Haptics.skip(app)
+    }
+
+    fun removeCurrentSet() {
+        if (!touchAllowed()) return
+        val ref = menuRef() ?: return
+        val (s1, event) = SessionCore.removeSet(_state.value, ref.entry, ref.set, now().toDouble(), UUID.randomUUID().toString())
+        event ?: return
+        PhoneLink.send(app, event)
+        picked.remove(ref.entry)
+        commit(s1)
+        Haptics.skip(app)
+    }
+
+    fun markCurrentSet(warmup: Boolean? = null, drop: Boolean? = null, failure: Boolean? = null) {
+        if (!touchAllowed()) return
+        val ref = menuRef() ?: return
+        val (s1, event) = SessionCore.setKind(_state.value, ref.entry, ref.set, warmup, drop, failure, now().toDouble(), UUID.randomUUID().toString())
+        event ?: return
+        PhoneLink.send(app, event)
+        commit(s1)
+        loadTargets(force = true)
+    }
+
+    /** A new set's id: letters and digits, what the phone's sid check (watch-sync.js sidOk) takes. */
+    private fun newSid(): String = "w" + UUID.randomUUID().toString().replace("-", "").take(11)
+
     /* ---------- starting: the weigh-in, the 3-2-1, Go! ---------- */
 
     /** A routine started here: first the weigh-in, as on the phone, unless it is off there. */
