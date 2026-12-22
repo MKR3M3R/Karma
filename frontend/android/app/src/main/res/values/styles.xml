@@ -24,6 +24,10 @@
         <!-- Android 12+ draws its own splash first: the icon on the brand's dark, like drawable/splash
              after it, instead of the system's white in light mode. -->
         <item name="windowSplashScreenBackground">#FF0C0E12</item>
+        <!-- And its icon: without this Android 12+ draws the app icon, the old green one, and the
+             page's violet only takes over afterwards. The violet launcher icon (the same artwork as
+             the Violet choice in Look & Home) keeps the first frame Karma's colour. -->
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_violet</item>
     </style>
 
     <!-- The accent laid over the theme at start and on every change (AccentTheme.java, #980):

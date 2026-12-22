@@ -12,13 +12,16 @@ import { api } from '../lib/api.js'
 import {
   SLOTS, GOALS, DIETS, foodsOf, withFood, foodProblem, searchFoods, itemFromFood, macrosOf, sumMacros,
   mealsOf, withMeal, dayOf, waterOf, addWater, profileOf, dayProgress, nutritionDays, nutritionAverages,
-  plansOf, withPlan, planTotals, planToMeals, shoppingList, shoppingText, exportNutrition, nutritionCSV, avoidHit, clearedNutrition,
+  plansOf, withPlan, planTotals, planToMeals, planLooseCount, exportNutrition, nutritionCSV, avoidHit, clearedNutrition,
 } from '../lib/nutrition.js'
+import { itemsFromPlans, formatQty, listText, listFromPlans, withList, withShopItem, listsOf, exportShopping, MAX_LISTS } from '../lib/shopping.js'
 import { nt } from '../lib/nutrition-ui.js'
 import Icon from '../components/Icon.jsx'
 import EmptyState from '../components/EmptyState.jsx'
 import { Button, Segmented, Stepper, TextField, Section, Row } from '../components/ui.jsx'
 import { confirmSheet } from '../sheets.jsx'
+import { openMealPlanImport } from '../components/NutritionImport.jsx'
+import { ShoppingListsSection, openList } from '../components/ShoppingLists.jsx'
 
 // Nutrition (Stats → More → Nutrition; lib/nutrition.js has the logic, lib/nutrition-foods.js the
 // reference foods): a diary of meals, water, your own foods, plans with a shopping list, and what
@@ -341,33 +344,47 @@ function PlanSheet({ id = null, close }) {
   const had = id ? plansOf(S).find(p => p.id === id) : null
   const [name, setName] = useState(had?.name || '')
   const [meals, setMeals] = useState(had?.meals || [])
+  // A plan made by hand has one meal per slot; an imported one can have several of the same slot
+  // (three snacks), so meals are shown one by one, each with its own hour and name.
   const addItem = (slot, item) => setMeals(ms => {
     const at = ms.findIndex(m => m.slot === slot)
     return at < 0 ? [...ms, { slot, items: [item] }] : ms.map((m, i) => (i === at ? { ...m, items: [...m.items, item] } : m))
   })
-  const dropItem = (mi, ii) => setMeals(ms => ms.map((m, i) => (i === mi ? { ...m, items: m.items.filter((_, k) => k !== ii) } : m)).filter(m => m.items.length))
+  const addTo = (mi, item) => setMeals(ms => ms.map((m, i) => (i === mi ? { ...m, items: [...m.items, item] } : m)))
+  const keep = m => m.items.length || (m.loose && m.loose.length)
+  const dropItem = (mi, ii) => setMeals(ms => ms.map((m, i) => (i === mi ? { ...m, items: m.items.filter((_, k) => k !== ii) } : m)).filter(keep))
+  const dropLoose = (mi, li) => setMeals(ms => ms.map((m, i) => (i === mi ? { ...m, loose: (m.loose || []).filter((_, k) => k !== li) } : m)).filter(keep))
   const save = () => {
     if (!name.trim() || !meals.length) return
-    update(s => { s.nutritionPlans = withPlan(s.nutritionPlans, id || uid(), { name: name.trim(), meals }) })
+    update(s => { s.nutritionPlans = withPlan(s.nutritionPlans, id || uid(), { ...(had ? { note: had.note, imported: had.imported } : {}), name: name.trim(), meals }) })
     close(); ui().toast(nt('saved'))
   }
   const remove = () => confirmSheet({ title: nt('deletePlan'), message: name, confirmText: t('Delete'), danger: true,
     onConfirm: () => { update(s => { s.nutritionPlans = withPlan(s.nutritionPlans, id, null) }); close() } })
+  const loose = meals.reduce((n, m) => n + (m.loose ? m.loose.length : 0), 0)
   return <>
     <h3>{had ? nt('editPlan') : nt('newPlan')}</h3>
     <TextField value={name} maxLength={80} onChange={e => setName(e.target.value)} placeholder={nt('planName')} aria-label={nt('planName')} />
     <div className="muted small" style={{ margin: '8px 0' }}>{nt('planDay')}{meals.length ? ' · ' + macroLine(planTotals({ meals })) : ''}</div>
-    {SLOTS.map(slot => {
-      const mi = meals.findIndex(m => m.slot === slot)
-      return <div key={slot} style={{ marginBottom: 10 }}>
-        <div className="small muted">{nt('slot_' + slot)}</div>
-        {mi >= 0 && meals[mi].items.map((it, ii) => <div key={ii} className="row" style={{ gap: 8, alignItems: 'center' }}>
-          <div className="grow small">{it.name} · {it.amt} {baseLabel(it.base)}</div>
-          <button type="button" className="iconbtn" aria-label={nt('removeItem') + ': ' + it.name} onClick={() => dropItem(mi, ii)}><Icon name="trash" /></button>
-        </div>)}
-        <Button variant="tinted" size="sm" icon="plus" onClick={() => pickFood(item => addItem(slot, item))}>{nt('addFood')}</Button>
-      </div>
-    })}
+    {loose > 0 && <div className="muted small" role="note" style={{ marginBottom: 8, lineHeight: 1.4 }}>{nt('looseCount', loose)}</div>}
+    {had?.imported?.file && <div className="muted small" style={{ marginBottom: 8 }}>{nt('importedFrom', had.imported.file)}</div>}
+    {meals.map((m, mi) => <div key={mi} style={{ marginBottom: 10 }}>
+      <div className="small muted">{m.label || nt('slot_' + m.slot)}{m.time ? ' · ' + m.time : ''}</div>
+      {m.note && <div className="small muted" style={{ fontStyle: 'italic' }}>{m.note}</div>}
+      {m.items.map((it, ii) => <div key={'i' + ii} className="row" style={{ gap: 8, alignItems: 'center' }}>
+        <div className="grow small">{it.name} · {it.amt} {baseLabel(it.base)}{it.note ? ' · ' + it.note : ''}</div>
+        <button type="button" className="iconbtn" aria-label={nt('removeItem') + ': ' + it.name} onClick={() => dropItem(mi, ii)}><Icon name="trash" /></button>
+      </div>)}
+      {(m.loose || []).map((l, li) => <div key={'l' + li} className="row" style={{ gap: 8, alignItems: 'center' }}>
+        <div className="grow small dim">{l.name}{l.n ? ' · ' + l.n + (l.unit ? ' ' + l.unit : '') : ''}{l.note ? ' · ' + l.note : ''} · {nt('looseTag')}</div>
+        <button type="button" className="iconbtn" aria-label={nt('removeItem') + ': ' + l.name} onClick={() => dropLoose(mi, li)}><Icon name="trash" /></button>
+      </div>)}
+      <Button variant="tinted" size="sm" icon="plus" onClick={() => pickFood(item => addTo(mi, item))}>{nt('addMealFood')}</Button>
+    </div>)}
+    {SLOTS.filter(slot => !meals.some(m => m.slot === slot)).map(slot => <div key={slot} style={{ marginBottom: 10 }}>
+      <div className="small muted">{nt('slot_' + slot)}</div>
+      <Button variant="tinted" size="sm" icon="plus" onClick={() => pickFood(item => addItem(slot, item))}>{nt('addFood')}</Button>
+    </div>)}
     <div className="row" style={{ gap: 8, marginTop: 12 }}>
       <Button variant="primary" onClick={save} disabled={!name.trim() || !meals.length}>{t('Save')}</Button>
       {had && <Button variant="ghost" className="dim" onClick={remove}>{t('Delete')}</Button>}
@@ -377,12 +394,25 @@ function PlanSheet({ id = null, close }) {
 
 function ShoppingSheet({ close }) {
   const S = useStore(s => s.S)
+  const update = useStore(s => s.update)
   const plans = plansOf(S)
   const [on, setOn] = useState(() => new Set(plans.map(p => p.id)))
   const [days, setDays] = useState(7)
-  const list = shoppingList(plans.filter(p => on.has(p.id)), days)
+  const [people, setPeople] = useState(1)
+  const chosen = plans.filter(p => on.has(p.id))
+  const list = itemsFromPlans(chosen, { days, people })
   const copy = async () => {
-    try { await navigator.clipboard.writeText(shoppingText(list)); ui().toast(nt('copied')) } catch { /* no clipboard: the list is on screen */ }
+    try { await navigator.clipboard.writeText(listText(list.map(i => ({ ...i, bought: false })))); ui().toast(nt('copied')) } catch { /* no clipboard: the list is on screen */ }
+  }
+  // The quick view above is a preview; saving it makes a list of its own that no longer follows the plans.
+  const saveAsList = () => {
+    if (!chosen.length || listsOf(S).length >= MAX_LISTS) return
+    const made = listFromPlans(S, chosen, { name: chosen.map(p => p.name).join(', ').slice(0, 80), days, people, makeId: uid })
+    update(s => {
+      s.shoppingLists = withList(s.shoppingLists, made.id, made.list)
+      for (const it of made.items) { const { id: itemId, ...rest } = it; s.shoppingItems = withShopItem(s.shoppingItems, itemId, rest) }
+    })
+    ui().toast(nt('listCreated')); close(); openList(made.id)
   }
   return <>
     <h3>{nt('shopping')}</h3>
@@ -391,10 +421,14 @@ function ShoppingSheet({ close }) {
     </div>
     <div className="small muted" style={{ marginBottom: 6 }}>{nt('shoppingDays')}</div>
     <Stepper value={days} min={1} max={31} step={1} decimal={false} ariaLabel={nt('shoppingDays')} onChange={setDays} />
+    <div className="small muted" style={{ margin: '10px 0 6px' }}>{nt('listPeople')}</div>
+    <Stepper value={people} min={1} max={20} step={1} decimal={false} ariaLabel={nt('listPeople')} onChange={setPeople} />
+    <div className="muted small" style={{ margin: '8px 0', lineHeight: 1.4 }}>{nt('planPerPerson')}</div>
     <div style={{ margin: '12px 0' }}>{list.length === 0 ? <div className="muted small">{nt('shoppingEmpty')}</div>
-      : list.map(l => <Row key={l.key} title={l.name} value={l.amt >= 1000 ? (Math.round(l.amt / 100) / 10) + (l.base === 'g' ? ' kg' : ' l') : l.amt + ' ' + l.base} />)}</div>
-    <div className="row" style={{ gap: 8 }}>
-      <Button variant="primary" disabled={!list.length} onClick={copy}>{nt('copyList')}</Button>
+      : list.map((l, i) => <Row key={l.name + i} title={l.name} value={formatQty(l)} />)}</div>
+    <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+      <Button variant="primary" disabled={!list.length} onClick={saveAsList}>{nt('createList')}</Button>
+      <Button variant="tinted" disabled={!list.length} onClick={copy}>{nt('copyList')}</Button>
       <Button variant="ghost" className="dim" onClick={close}>{t('Done')}</Button>
     </div>
   </>
@@ -406,10 +440,13 @@ function PlansTab() {
   return <>
     <Section>
       {plans.length === 0 && <div className="muted small" style={{ padding: '10px 14px' }}>{nt('noPlans')}</div>}
-      {plans.map(p => <Row key={p.id} icon="note" title={p.name} subtitle={nt('itemsN', p.meals.reduce((n, m) => n + m.items.length, 0)) + ' · ' + macroLine(planTotals(p))}
+      {plans.map(p => <Row key={p.id} icon="note" title={p.name}
+        subtitle={nt('itemsN', p.meals.reduce((n, m) => n + m.items.length + (m.loose ? m.loose.length : 0), 0)) + ' · ' + macroLine(planTotals(p)) + (planLooseCount(p) ? ' · ' + nt('looseCount', planLooseCount(p)) : '')}
         accessory="chevron" onClick={() => ui().openSheet(close => <PlanSheet id={p.id} close={close} />)} />)}
       <Row icon="plus" title={nt('newPlan')} onClick={() => ui().openSheet(close => <PlanSheet close={close} />)} />
+      <Row icon="note" title={nt('importPlan')} subtitle={nt('importPlanSub')} accessory="chevron" onClick={() => openMealPlanImport({ pickFood })} />
     </Section>
+    <ShoppingListsSection />
     <Section><Row icon="list" title={nt('shopping')} accessory="chevron" onClick={() => ui().openSheet(close => <ShoppingSheet close={close} />)} /></Section>
   </>
 }
@@ -426,7 +463,7 @@ function TrendsTab() {
   const avg = useMemo(() => nutritionAverages(S, from, today), [S.nutritionMeals, S.nutritionWater, range])
   const fed = days.filter(x => x.meals)
   const max = Math.max(1, ...fed.map(x => x.kcal))
-  const hasAny = Object.keys(S.nutritionMeals || {}).length + Object.keys(S.nutritionFoods || {}).length + Object.keys(S.nutritionPlans || {}).length + Object.keys(S.nutritionWater || {}).length > 0
+  const hasAny = Object.keys(S.nutritionMeals || {}).length + Object.keys(S.nutritionFoods || {}).length + Object.keys(S.nutritionPlans || {}).length + Object.keys(S.nutritionWater || {}).length + Object.keys(S.shoppingLists || {}).length > 0
   const exportJson = () => saveText(JSON.stringify(exportNutrition(S), null, 2), 'karma-nutrition.json', 'application/json')
   const exportCsv = () => saveText(nutritionCSV(S), 'karma-nutrition-diary.csv', 'text/csv')
   const wipe = () => confirmSheet({ title: nt('deleteAllAsk'), message: nt('deleteAllNote'), confirmText: t('Delete'), danger: true,

@@ -4331,6 +4331,8 @@ export const PT_BR_OVERRIDES = {
   "The programme has no exercises to import.": "O programa não tem exercícios para importar.",
   "Couldn’t find an “Exercise” column in that CSV.": "Não encontrei uma coluna “Exercise” nesse CSV.",
   "{0} values were adjusted to fit the app’s limits.": "{0} valores foram ajustados aos limites do app.",
+  // "lima" is a different fruit in Brazil; the colour is "verde-limão" (pt-PT's "Verde lima" is not used here)
+  "Lime green": "Verde-limão",
 }
 
 export default { ...pt, ...PT_BR_OVERRIDES }

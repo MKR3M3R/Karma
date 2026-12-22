@@ -2,13 +2,13 @@
 // The Nutrition screen: a food is added to a meal and counted, water adds up, an invalid food is
 // refused with a reason, a plan builds a shopping list, and nothing needs a profile or target.
 import React, { act } from 'react'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import Nutrition from './Nutrition.jsx'
-import { mealsOf, foodsOf, waterOf, dayOf } from '../lib/nutrition.js'
+import { mealsOf, foodsOf, waterOf, dayOf, macrosOf } from '../lib/nutrition.js'
 import { todayISO } from '../lib/format.js'
 
 const clone = v => JSON.parse(JSON.stringify(v))
@@ -42,7 +42,11 @@ beforeEach(() => {
   S.nutritionProfile = {}
   useStore.setState({ S, user: null })
 })
-afterEach(() => { act(() => { mounted.splice(0).forEach(r => r.unmount()) }) })
+afterEach(() => {
+  act(() => { mounted.splice(0).forEach(r => r.unmount()) })
+  vi.unstubAllGlobals()
+  vi.useRealTimers()
+})
 
 describe('Nutrition screen', () => {
   it('opens empty, with the notice and no targets or made-up numbers', () => {
@@ -64,6 +68,51 @@ describe('Nutrition screen', () => {
     expect(meals[0]).toMatchObject({ slot: 'breakfast', d: todayISO() })
     expect(meals[0].items[0]).toMatchObject({ name: 'Banana', amt: 100, foodId: 'ref-banana' })
     expect(host.textContent).toContain('89')
+  })
+
+  it('searches external foods on submit and adds the selected quantity to a meal', async () => {
+    const remoteFood = { id: 'off-5449000000996', src: 'external', source: 'Open Food Facts', name: 'Cola', brand: 'Example', barcode: '5449000000996', base: 'g', kcal: 42, p: 0, c: 10.6, f: 0, fiber: null }
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ foods: [remoteFood], partial: false }) })
+    vi.stubGlobal('fetch', fetchMock)
+    vi.useFakeTimers()
+    const host = mount()
+    act(() => { btn(host, 'Add food').click() })
+    const sheet = topSheet()
+    typeInto(sheet.querySelector('input'), 'cola')
+    expect(fetchMock).not.toHaveBeenCalled()
+    act(() => { btn(sheet, 'Search').click() })
+    await act(async () => { await vi.advanceTimersByTimeAsync(300) })
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(fetchMock.mock.calls[0][0]).toContain('/api/nutrition/foods/search?q=cola')
+    expect(sheet.textContent).toContain('Open Food Facts')
+    act(() => { rowWith(sheet, 'Cola').click() })
+    expect(sheet.textContent).toContain('5449000000996')
+    expect(sheet.textContent).toContain('fiber data unavailable')
+    const amount = sheet.querySelector('input[aria-label="Amount"]')
+    typeInto(amount, '150')
+    expect(sheet.textContent).toContain('63 kcal')
+    act(() => { btn(sheet, 'Add').click() })
+    const item = mealsOf(useStore.getState().S)[0].items[0]
+    expect(item).toMatchObject({ name: 'Cola', amt: 150, per: { kcal: 42, c: 10.6 }, source: 'Open Food Facts', barcode: '5449000000996' })
+    expect(macrosOf(item)).toMatchObject({ kcal: 63, c: 15.9 })
+  })
+
+  it('prefills and saves an external lookup in the personal food library', async () => {
+    const remoteFood = { id: 'usda-123', src: 'external', source: 'USDA FoodData Central', name: 'Plain yogurt', brand: 'Farm', barcode: '', base: 'g', kcal: 61, p: 3.5, c: 4.7, f: 3.3, fiber: 0 }
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ foods: [remoteFood], partial: false }) }))
+    const host = mount()
+    act(() => { btn(host, 'Foods').click() })
+    act(() => { rowWith(host, 'New food').click() })
+    const sheet = topSheet()
+    typeInto(sheet.querySelector('input[aria-label="Search foods"]'), 'yogurt')
+    act(() => { btn(sheet, 'Search').click() })
+    await act(async () => { await Promise.resolve(); await Promise.resolve() })
+    expect(sheet.textContent).toContain('USDA FoodData Central')
+    act(() => { rowWith(sheet, 'Plain yogurt').click() })
+    expect(sheet.querySelector('input[aria-label="Name"]').value).toBe('Plain yogurt')
+    expect(sheet.textContent).toContain('Data source: USDA FoodData Central')
+    act(() => { btn(sheet, 'Save').click() })
+    expect(foodsOf(useStore.getState().S)[0]).toMatchObject({ name: 'Plain yogurt', brand: 'Farm', kcal: 61, p: 3.5, c: 4.7, f: 3.3, source: 'USDA FoodData Central', src: 'user' })
   })
 
   it('adds water in steps and does not go below zero', () => {

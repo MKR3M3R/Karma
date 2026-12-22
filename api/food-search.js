@@ -9,8 +9,13 @@ let offNextAt = 0;
 const finite = value => Number.isFinite(Number(value)) ? Number(value) : null;
 function fdcFood(food) {
   const nutrients = Array.isArray(food?.foodNutrients) ? food.foodNutrients : [];
-  const find = (number, name) => finite(nutrients.find(n => String(n.nutrientNumber) === number || n.nutrientName?.toLowerCase() === name)?.value);
-  const kcal = find('1008', 'energy');
+  // The nutrient number wins; the name is only a fallback. "Energy" appears twice in many foods,
+  // in kcal (1008) and in kJ (1062), so a name match must never pick the kJ row as kcal.
+  const isKj = n => String(n?.unitName || '').toLowerCase() === 'kj' || String(n?.nutrientNumber) === '1062';
+  const find = (number, name) => finite((nutrients.find(n => String(n.nutrientNumber) === number)
+    || nutrients.find(n => n.nutrientName?.toLowerCase() === name && !isKj(n)))?.value);
+  const kj = finite(nutrients.find(isKj)?.value);
+  const kcal = find('1008', 'energy') ?? (kj == null ? null : kj / 4.184);
   const p = find('1003', 'protein');
   const c = find('1005', 'carbohydrate, by difference');
   const f = find('1004', 'total lipid (fat)');

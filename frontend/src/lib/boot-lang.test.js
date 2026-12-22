@@ -19,9 +19,15 @@ function firstPaint(state, language) {
 }
 
 describe('direction before the app loads', () => {
-  it.each([...RTL_LANGS])('%s is RTL for a saved profile and for a new browser', lang => {
+  // RTL follows a language somebody picked; a profile that never picked one starts in pt-BR (LTR),
+  // whatever the browser speaks.
+  it.each([...RTL_LANGS])('%s is RTL for a saved profile, whatever the browser says', lang => {
     expect(firstPaint({ lang }, 'en-US')).toEqual({ lang, dir: 'rtl' })
-    expect(firstPaint({}, `${lang}-IR`)).toEqual({ lang, dir: 'rtl' })
+    expect(firstPaint({ lang }, `${lang}-IR`)).toEqual({ lang, dir: 'rtl' })
+  })
+
+  it.each([...RTL_LANGS])('%s browser: a new profile starts in pt-BR and LTR', lang => {
+    expect(firstPaint({}, `${lang}-IR`)).toEqual({ lang: 'pt-BR', dir: 'ltr' })
   })
 
   it('keeps an explicit English choice on a Persian browser', () => {
@@ -29,6 +35,6 @@ describe('direction before the app loads', () => {
   })
 
   it('uses LTR for other browsers', () => {
-    expect(firstPaint({}, 'de-DE')).toEqual({ lang: 'en', dir: 'ltr' })
+    expect(firstPaint({}, 'de-DE')).toEqual({ lang: 'pt-BR', dir: 'ltr' })
   })
 })

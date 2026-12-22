@@ -19,7 +19,27 @@ class MainViewController: CAPBridgeViewController {
         // page's first line runs, so nothing jumps. A WKWebView never scales our own font with it.
         config.userContentController.addUserScript(WKUserScript(source: MainViewController.textScaleScript(event: false),
                                                                 injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        if let script = MainViewController.uiTestLangScript(arguments: ProcessInfo.processInfo.arguments) {
+            config.userContentController.addUserScript(WKUserScript(source: script, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
         return config
+    }
+
+    /**
+     * For the UI tests only (ios/App/AppUITests): launched with `-OpenGymUITestLang en`, the page
+     * starts in that language, because the tests look for the app's English labels while a new
+     * profile starts in Brazilian Portuguese. It sets the language this device last saw as the
+     * instance default (localStorage gym_default_lang, lib/default-lang.js), the same input an
+     * instance's DEFAULT_LANG gives a profile that never picked one. The product default, a
+     * saved choice and every other language are untouched; without the argument nothing runs.
+     */
+    static let uiTestLangArgument = "-OpenGymUITestLang"
+
+    static func uiTestLangScript(arguments: [String]) -> String? {
+        guard let i = arguments.firstIndex(of: uiTestLangArgument), i + 1 < arguments.count else { return nil }
+        let tag = arguments[i + 1]
+        guard tag.range(of: "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?$", options: .regularExpression) != nil else { return nil }
+        return "try{localStorage.setItem('gym_default_lang','\(tag)')}catch(e){}"
     }
 
     /// Dynamic Type as a factor of the default size (Large, 17 pt body = 1), read through
